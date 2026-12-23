@@ -42,6 +42,12 @@ The weights total 100. A session earns its points when its completion evidence i
 - **Next** Use the [Stage 1 Verse source](uefn/Verse) to assemble and compile the first playable island in UEFN, then verify solo and co-op in Fortnite. Live checks need access to a Windows workstation with UEFN and Fortnite.
 - **Overall completion** 6% of the Zodiac release. The campaign prep is source work. Live gate verification and the difficulty selector remain part of Session 4.
 
+## Stage 1 difficulty preparation report
+
+- **Completed** Added a prototype Intermediate route. Each wing verifies two records, spots a decoy, and recovers a hidden Codex page for the other wing. The final apparatus uses the same answers as Easy. Local device simulations passed both solve orders and a partner leaving mid-puzzle. The Blender blockout marks the six record and drawer locations, all reachable before the exits open.
+- **Next** Compile Stage 1 in UEFN and play Easy and Intermediate solo and in co-op in Fortnite. The live checks require a connected Windows workstation with UEFN and Fortnite. Expert remains in the difficulty milestone.
+- **Overall completion** 6% of the Zodiac release. The new preparation work is ready for the first live build and playtests.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

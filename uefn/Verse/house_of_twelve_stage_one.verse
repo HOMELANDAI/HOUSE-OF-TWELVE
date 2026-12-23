@@ -40,6 +40,8 @@ cold_forge_devices := class<concrete>():
     ExtinguishedCues : []trigger_device = array{}
     @editable
     SealCues : []trigger_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 hall_of_scales_devices := class<concrete>():
     @editable
@@ -66,6 +68,8 @@ hall_of_scales_devices := class<concrete>():
     PageArrivalCues : []trigger_device = array{}
     @editable
     SealCues : []trigger_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 StageOneSolo<localizes> : message = "Solo. Use the foyer to work in both wings. Send a Codex page from each bridge console."
 StageOneDay<localizes> : message = "Day Wing. Work the Cold Forge and use its bridge console to send the scales page."
@@ -118,6 +122,8 @@ house_of_twelve_stage_one := class(creative_device):
     # Leave empty for the standalone prototype. Use one controller in campaign play.
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
+    @editable
+    Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
 
     PairNumber : int = 1
     Weekdays : []message = array{MondayName, TuesdayName, WednesdayName, ThursdayName, FridayName, SaturdayName, SundayName}
@@ -139,6 +145,8 @@ house_of_twelve_stage_one := class(creative_device):
     var ForgeSolved : logic = false
     var ScalesSolved : logic = false
     var StageSolved : logic = false
+    var AriesStudy : ?stage_one_codex_study = false
+    var LibraStudy : ?stage_one_codex_study = false
 
     OnBegin<override>()<suspends> : void =
         Aries.ExitBarrier.Enable()
@@ -156,6 +164,7 @@ house_of_twelve_stage_one := class(creative_device):
         for (Member : Playspace.GetPlayers()):
             AssignWing(Member)
         AnnounceWingAssignments()
+        SetUpCodexStudies()
 
         Aries.SendScalesPage.InteractedWithEvent.Subscribe(SendScalesPage)
         Aries.WeekdayWheel.InteractedWithEvent.Subscribe(CycleWeekday)
@@ -227,8 +236,41 @@ house_of_twelve_stage_one := class(creative_device):
             return Progression.CanPlayPair(PairNumber)
         true
 
-    CanWorkOnPuzzle(Actor : agent, Wing : zodiac_wing) : logic =
+    SetUpCodexStudies() : void =
+        if (Difficulty = stage_one_difficulty.Intermediate):
+            if (AriesDevices := Aries.Study[0], LibraDevices := Libra.Study[0]):
+                ColdForgeStudy := MakeColdForgeStudy(Self, AriesDevices)
+                HallOfScalesStudy := MakeHallOfScalesStudy(Self, LibraDevices)
+                set AriesStudy = option{ColdForgeStudy}
+                set LibraStudy = option{HallOfScalesStudy}
+                ColdForgeStudy.SetUp()
+                HallOfScalesStudy.SetUp()
+                return
+            else:
+                Print("Stage 1 is using Easy. Intermediate needs a Codex study setup in each wing.")
+
+        for (Setup : Aries.Study):
+            Setup.Disable()
+        for (Setup : Libra.Study):
+            Setup.Disable()
+
+    StudyForWing(Wing : zodiac_wing) : ?stage_one_codex_study =
+        if (Wing = zodiac_wing.Day):
+            return AriesStudy
+        return LibraStudy
+
+    CanActAfterStudy(Actor : agent, Wing : zodiac_wing) : logic =
         Allowed := CanUseWing(Actor, Wing)
+        if (not Allowed?):
+            return false
+        Study := StudyForWing(Wing)
+        if (LocalStudy := Study?, not LocalStudy.PageRecovered?):
+            Notify(Actor, StudyPageRequired)
+            return false
+        true
+
+    CanWorkOnPuzzle(Actor : agent, Wing : zodiac_wing) : logic =
+        Allowed := CanActAfterStudy(Actor, Wing)
         if (not Allowed?):
             return false
         if (StageSolved?):
@@ -251,10 +293,10 @@ house_of_twelve_stage_one := class(creative_device):
                 return false
         true
 
-    # Each console can send its page from the start. A received page stays on
-    # the board so a solo player or a late joiner can read it on arrival.
+    # A received page stays on the board so a solo player or a late joiner
+    # can read it on arrival.
     SendScalesPage(Actor : agent) : void =
-        Allowed := CanUseWing(Actor, zodiac_wing.Day)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day)
         if (not Allowed?):
             return
         Page := HallOfScalesPage(RequiredCopperTotal)
@@ -267,7 +309,7 @@ house_of_twelve_stage_one := class(creative_device):
             FireCues(Libra.PageArrivalCues, Actor)
 
     SendForgePage(Actor : agent) : void =
-        Allowed := CanUseWing(Actor, zodiac_wing.Night)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night)
         if (not Allowed?):
             return
         Feedback.Show(Actor, ColdForgePage, 10.0)

@@ -1,0 +1,176 @@
+using { /Fortnite.com/Devices }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+stage_one_difficulty := enum{Easy, Intermediate}
+
+codex_study_station := class<concrete>():
+    @editable
+    Board : billboard_device = billboard_device{}
+    @editable
+    ChangeChoice : button_device = button_device{}
+    @editable
+    ConfirmChoice : button_device = button_device{}
+
+    Show() : void =
+        Board.ShowText()
+        ChangeChoice.Enable()
+        ConfirmChoice.Enable()
+
+    Hide() : void =
+        Board.HideText()
+        ChangeChoice.Disable()
+        ConfirmChoice.Disable()
+
+stage_one_study_devices := class<concrete>():
+    @editable
+    FirstStation : codex_study_station = codex_study_station{}
+    @editable
+    SecondStation : codex_study_station = codex_study_station{}
+    @editable
+    RecoverPage : button_device = button_device{}
+    @editable
+    RevealPageCues : []trigger_device = array{}
+
+    Disable() : void =
+        FirstStation.Hide()
+        SecondStation.Hide()
+        RecoverPage.Disable()
+
+StudySelection<localizes>(Prompt : string, Choice : string) : message = "{Prompt}\nSelected {Choice}"
+StudyAccepted<localizes>(Choice : string) : message = "Record verified\n{Choice}"
+StudyWrongChoice<localizes> : message = "The record rejects this choice. Check its evidence and try again."
+StudyPageRevealed<localizes> : message = "Both records agree. The Codex drawer is open."
+StudyPageRecovered<localizes> : message = "You recovered the other wing's page. Send it from your bridge console."
+StudyPageRequired<localizes> : message = "Verify both records and recover the page from your Codex drawer."
+
+# Draft 3 supplies the difficulty structure. These Intermediate records are
+# prototype clues for the opposite wing, derived from the Stage 1 answers.
+CopperLedger<localizes> : message = "Venus's sealed tag marks the copper crate. The iron tag copies the mark with a break in its circle. Which tag is genuine?"
+CopperChoice<localizes> : message = "Copper"
+IronChoice<localizes> : message = "Iron"
+WeightsLedger<localizes> : message = "The crate holds two trays of three weights. Count every weight in one crate."
+FourWeights<localizes> : message = "Four weights"
+SixWeights<localizes> : message = "Six weights"
+EightWeights<localizes> : message = "Eight weights"
+MarsCalendar<localizes> : message = "The sealed calendar starts on Monday. Mars owns slot two. An unsealed note reads Friday. Find Mars's day."
+EmperorLedger<localizes> : message = "The Emperor's mark shows I before V. Subtract one from five. Which drum number matches?"
+ThirdDrum<localizes> : message = "Drum III"
+FourthDrum<localizes> : message = "Drum IV"
+FifthDrum<localizes> : message = "Drum V"
+
+codex_study_question := class:
+    Station : codex_study_station
+    Prompt : message
+    Options : []message
+    CorrectChoice : int
+    var Selection : int = 0
+    var Verified : logic = false
+
+    Refresh() : void =
+        if (Choice := Options[Selection]):
+            if (Verified?):
+                Station.Board.SetText(StudyAccepted(Localize(Choice)))
+            else:
+                Station.Board.SetText(StudySelection(Localize(Prompt), Localize(Choice)))
+            Station.Board.UpdateDisplay()
+
+stage_one_codex_study := class:
+    Stage : house_of_twelve_stage_one
+    Wing : zodiac_wing
+    Devices : stage_one_study_devices
+    First : codex_study_question
+    Second : codex_study_question
+    var DrawerOpened : logic = false
+    var PageRecovered : logic = false
+
+    SetUp() : void =
+        Devices.RecoverPage.Disable()
+        First.Refresh()
+        Second.Refresh()
+        Devices.FirstStation.Show()
+        Devices.SecondStation.Show()
+        First.Station.ChangeChoice.InteractedWithEvent.Subscribe(ChangeFirst)
+        First.Station.ConfirmChoice.InteractedWithEvent.Subscribe(ConfirmFirst)
+        Second.Station.ChangeChoice.InteractedWithEvent.Subscribe(ChangeSecond)
+        Second.Station.ConfirmChoice.InteractedWithEvent.Subscribe(ConfirmSecond)
+        Devices.RecoverPage.InteractedWithEvent.Subscribe(Recover)
+
+    ChangeFirst(Actor : agent) : void =
+        Change(Actor, First)
+
+    ChangeSecond(Actor : agent) : void =
+        Change(Actor, Second)
+
+    ConfirmFirst(Actor : agent) : void =
+        Confirm(Actor, First)
+
+    ConfirmSecond(Actor : agent) : void =
+        Confirm(Actor, Second)
+
+    Change(Actor : agent, Question : codex_study_question) : void =
+        Allowed := Stage.CanUseWing(Actor, Wing)
+        if (Allowed?, not Question.Verified?):
+            set Question.Selection = Stage.NextOption(Question.Selection, Question.Options.Length)
+            Question.Refresh()
+
+    Confirm(Actor : agent, Question : codex_study_question) : void =
+        Allowed := Stage.CanUseWing(Actor, Wing)
+        if (not Allowed? or Question.Verified?):
+            return
+        if (Question.Selection <> Question.CorrectChoice):
+            Stage.Notify(Actor, StudyWrongChoice)
+            return
+
+        set Question.Verified = true
+        Question.Refresh()
+        if (First.Verified?, Second.Verified?, not DrawerOpened?):
+            set DrawerOpened = true
+            Devices.RecoverPage.Enable()
+            Stage.Notify(Actor, StudyPageRevealed)
+            Stage.FireCues(Devices.RevealPageCues, Actor)
+
+    Recover(Actor : agent) : void =
+        Allowed := Stage.CanUseWing(Actor, Wing)
+        if (Allowed?, DrawerOpened?, not PageRecovered?):
+            set PageRecovered = true
+            Devices.RecoverPage.Disable()
+            Stage.Notify(Actor, StudyPageRecovered)
+
+MakeColdForgeStudy(Stage : house_of_twelve_stage_one, Devices : stage_one_study_devices) : stage_one_codex_study =
+    stage_one_codex_study{
+        Stage := Stage,
+        Wing := zodiac_wing.Day,
+        Devices := Devices,
+        First := codex_study_question{
+            Station := Devices.FirstStation,
+            Prompt := CopperLedger,
+            Options := array{CopperChoice, IronChoice},
+            CorrectChoice := 0
+        },
+        Second := codex_study_question{
+            Station := Devices.SecondStation,
+            Prompt := WeightsLedger,
+            Options := array{FourWeights, EightWeights, SixWeights},
+            CorrectChoice := 2
+        }
+    }
+
+MakeHallOfScalesStudy(Stage : house_of_twelve_stage_one, Devices : stage_one_study_devices) : stage_one_codex_study =
+    stage_one_codex_study{
+        Stage := Stage,
+        Wing := zodiac_wing.Night,
+        Devices := Devices,
+        First := codex_study_question{
+            Station := Devices.FirstStation,
+            Prompt := MarsCalendar,
+            Options := array{MondayName, TuesdayName, FridayName},
+            CorrectChoice := 1
+        },
+        Second := codex_study_question{
+            Station := Devices.SecondStation,
+            Prompt := EmperorLedger,
+            Options := array{FifthDrum, FourthDrum, ThirdDrum},
+            CorrectChoice := 1
+        }
+    }
