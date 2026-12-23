@@ -30,6 +30,12 @@ The weights total 100. A session earns its points when its completion evidence i
 - **Next** Assemble and compile Stage 1 in UEFN, then play it solo and with a second player in Fortnite. The current Cloud desktop runs Linux. This step needs access to a Windows machine with UEFN and Fortnite installed.
 - **Overall completion** 6% of the Zodiac release. Session 1 earns all six source and asset points. Live build, playtest, and release points are pending.
 
+## Session 2 preparation report
+
+- **Completed** Published the game framework and Verse source to GitHub. Built and locally checked Libra's scale props and the code that moves them. The FBX checks confirmed the beam pivot, hanging pan pivots, and room collision. Simulated input covered both tilt directions, equal weights, and rapid changes. The meshes and audio are in the development workspace.
+- **Next** Assemble the Stage 1 island in UEFN and verify both rooms, the moving scales, and the paired exits in solo and two-player Fortnite sessions. The live session requires a connected Windows workstation with UEFN and Fortnite.
+- **Overall completion** 6% of the Zodiac release. Session 2 points are earned after the live build and playtests.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

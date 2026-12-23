@@ -57,6 +57,9 @@ hall_of_scales_devices := class<concrete>():
     @editable
     ExitBarrier : barrier_device = barrier_device{}
 
+    # Moving prop references in beam, left pan, right pan order.
+    @editable
+    ScaleParts : []creative_prop = array{}
     @editable
     PanTones : []audio_player_device = array{}
     @editable
@@ -127,6 +130,7 @@ house_of_twelve_stage_one := class(creative_device):
     var ForgeLit : logic = false
     var LeftWeight : int = 0
     var RightWeight : int = 0
+    var ScaleMotion : ?libra_scale_motion = false
     var ForgeSolved : logic = false
     var ScalesSolved : logic = false
     var StageSolved : logic = false
@@ -137,6 +141,7 @@ house_of_twelve_stage_one := class(creative_device):
         Aries.ForgeLight.TurnOff()
         WriteBoard(Aries.Codex, ColdForgeWaitingForPage)
         WriteBoard(Libra.Codex, HallOfScalesWaitingForPage)
+        set ScaleMotion = MakeLibraScaleMotion(Libra.ScaleParts)
         UpdateForgeStatus()
         UpdateScalesStatus()
 
@@ -360,6 +365,8 @@ house_of_twelve_stage_one := class(creative_device):
             WriteBoard(Libra.Status, ScalesSealed)
         else:
             WriteBoard(Libra.Status, ScalesWeight(LeftWeight, RightWeight))
+        if (Motion := ScaleMotion?):
+            Motion.RequestBalance(LeftWeight - RightWeight)
 
     # Button callbacks do not suspend. Latch completion before firing any
     # device events so repeated interactions cannot grant another pair.
