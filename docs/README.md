@@ -34,7 +34,7 @@ The Day Wing draws from warm gold and iron. The Night Wing uses blue stone, moon
 
 ## Fortnite implementation
 
-Verse owns the stage state, including each wing's role, received clues, solved locks, and shared sigils. A stage validates its two chambers before firing the paired exit event. UEFN devices handle the inputs and present the state through the Codex boards, props, audio, and barriers. This gives additional stages the same progression rules and room-specific puzzle mechanics.
+Verse owns the stage state, including each wing's role, received clues, and solved locks. A stage validates both chambers before reporting completion. The Zodiac progression controller accepts each pair in order, grants two shared sigils per accepted clear, and opens both entrances to the next pair. The sixth clear opens the Ophiuchus entrance. UEFN devices present this state through the Codex boards, props, audio, and barriers.
 
 The first prototype is the Easy Aries–Libra pair. Its controller and assets have been checked locally. The next evidence milestone is a compiled UEFN project and a completed solo and two-player Fortnite playtest. [Stage 1 Verse source](../uefn/Verse)
 

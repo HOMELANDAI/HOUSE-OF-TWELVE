@@ -70,6 +70,7 @@ hall_of_scales_devices := class<concrete>():
 StageOneSolo<localizes> : message = "Solo. Use the foyer to work in both wings. Send a Codex page from each bridge console."
 StageOneDay<localizes> : message = "Day Wing. Work the Cold Forge and use its bridge console to send the scales page."
 StageOneNight<localizes> : message = "Night Wing. Work the Hall of Scales and use its bridge console to send the forge page."
+StageOneEntranceClosed<localizes> : message = "The Zodiac Wing is waiting to open."
 
 ColdForgeWaitingForPage<localizes> : message = "The Cold Forge needs the Codex page from the Night Wing."
 HallOfScalesWaitingForPage<localizes> : message = "The Hall of Scales needs the Codex page from the Day Wing."
@@ -114,7 +115,11 @@ house_of_twelve_stage_one := class(creative_device):
     Sigils : tracker_device = tracker_device{}
     @editable
     StageCleared : trigger_device = trigger_device{}
+    # Leave empty for the standalone prototype. Use one controller in campaign play.
+    @editable
+    Campaign : []house_of_twelve_zodiac_progression = array{}
 
+    PairNumber : int = 1
     Weekdays : []message = array{MondayName, TuesdayName, WednesdayName, ThursdayName, FridayName, SaturdayName, SundayName}
     TuesdayIndex : int = 1
     EmperorDrum : int = 4
@@ -202,6 +207,11 @@ house_of_twelve_stage_one := class(creative_device):
 
     CanUseWing(Actor : agent, Wing : zodiac_wing) : logic =
         if (Member := player[Actor]):
+            if (not StageSolved?):
+                Open := CanPlayStageOne()
+                if (not Open?):
+                    Notify(Actor, StageOneEntranceClosed)
+                    return false
             if (DayOwner := DayPlayer?, DayOwner = Member):
                 if (Wing = zodiac_wing.Day or not NightPlayer?):
                     return true
@@ -211,6 +221,11 @@ house_of_twelve_stage_one := class(creative_device):
                     return true
                 Notify(Actor, StageOneNight)
         false
+
+    CanPlayStageOne() : logic =
+        if (Progression := Campaign[0]):
+            return Progression.CanPlayPair(PairNumber)
+        true
 
     CanWorkOnPuzzle(Actor : agent, Wing : zodiac_wing) : logic =
         Allowed := CanUseWing(Actor, Wing)
@@ -374,11 +389,17 @@ house_of_twelve_stage_one := class(creative_device):
         if (StageSolved?):
             return
         if (ForgeSolved?, ScalesSolved?):
+            Open := CanPlayStageOne()
+            if (not Open?):
+                return
             set StageSolved = true
             Aries.ExitBarrier.Disable()
             Libra.ExitBarrier.Disable()
-            NewSigilTotal := Sigils.GetValue(Actor) + 2
-            Sigils.SetValue(Actor, NewSigilTotal)
+            if (Progression := Campaign[0]):
+                Progression.TryCompletePair(PairNumber)
+            else:
+                NewSigilTotal := Sigils.GetValue(Actor) + 2
+                Sigils.SetValue(Actor, NewSigilTotal)
             Feedback.Show(StageOneCleared, 8.0)
             StageCleared.Trigger(Actor)
         else:

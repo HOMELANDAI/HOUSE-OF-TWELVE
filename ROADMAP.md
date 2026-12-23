@@ -36,6 +36,12 @@ The weights total 100. A session earns its points when its completion evidence i
 - **Next** Assemble the Stage 1 island in UEFN and verify both rooms, the moving scales, and the paired exits in solo and two-player Fortnite sessions. The live session requires a connected Windows workstation with UEFN and Fortnite.
 - **Overall completion** 6% of the Zodiac release. Session 2 points are earned after the live build and playtests.
 
+## Campaign progression preparation report
+
+- **Completed** Added the shared Verse controller for the six Zodiac pairs and linked the Aries–Libra controller to it. Local simulations cleared all six pairs in order, exercised duplicate and out-of-order completions, restored the shared count for returning players, and opened the Ophiuchus entrance at twelve sigils. The standalone Stage 1 route passed both solve orders as well.
+- **Next** Use the [Stage 1 Verse source](uefn/Verse) to assemble and compile the first playable island in UEFN, then verify solo and co-op in Fortnite. Live checks need access to a Windows workstation with UEFN and Fortnite.
+- **Overall completion** 6% of the Zodiac release. The campaign prep is source work. Live gate verification and the difficulty selector remain part of Session 4.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
