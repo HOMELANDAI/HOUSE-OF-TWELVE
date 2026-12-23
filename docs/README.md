@@ -42,6 +42,8 @@ The Cold Forge calendar pointer follows the selected weekday and returns to Mond
 
 On Intermediate, verifying both records opens that wing's Codex drawer. The tray and folio move together, then the assigned player can collect the folio and send the page at the bridge. The drawer meshes and device placements are in the import kit.
 
+When both Stage 1 rooms are solved, the Aries and Libra doors swing toward the shared landing. The paired barriers release and the two sigils are awarded after the leaves finish opening.
+
 ## Later editions
 
 | Edition | Framework |

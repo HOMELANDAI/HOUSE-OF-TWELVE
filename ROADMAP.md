@@ -60,6 +60,12 @@ The weights total 100. A session earns its points when its completion evidence i
 - **Next** Compile in UEFN and run the solo Fortnite playtest on Easy and Intermediate. Verify record order, the drawer reveal and pickup, the bridge exchange, and the paired exits. Invite the second player once the solo routes pass.
 - **Overall completion** 6% of the Zodiac release. The live build and playtest milestones are pending.
 
+## Paired exit presentation report
+
+- **Completed** Modeled the Aries and Libra double doors with individual hinge pivots and split zodiac medallions. Both room solves start the four leaves together. The exit barriers release and the stage awards its two sigils after the doors finish. The Blender reimport verified the pivots, the clearance around the arches, and an open route from either wing to the landing. Local simulations covered both solve orders, missing or interrupted leaves, a departure during the opening, and Stage 2 activation.
+- **Next** Import and compile the updated kit in UEFN. Test the full solo route through both exits on Easy and Intermediate, then repeat with two players in Fortnite.
+- **Overall completion** 6% of the Zodiac release. Live UEFN and Fortnite verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

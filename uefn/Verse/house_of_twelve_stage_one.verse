@@ -28,6 +28,8 @@ cold_forge_devices := class<concrete>():
     ForgeLight : customizable_light_device = customizable_light_device{}
     @editable
     ExitBarrier : barrier_device = barrier_device{}
+    @editable
+    ExitLeaves : []creative_prop = array{}
 
     # Optional pointer prop with its origin at the calendar spindle.
     @editable
@@ -62,6 +64,8 @@ hall_of_scales_devices := class<concrete>():
     SealScales : button_device = button_device{}
     @editable
     ExitBarrier : barrier_device = barrier_device{}
+    @editable
+    ExitLeaves : []creative_prop = array{}
 
     # Moving prop references in beam, left pan, right pan order.
     @editable
@@ -109,6 +113,7 @@ ScalesSealed<localizes> : message = "Libra sigil set"
 ScalesUneven<localizes> : message = "The pans are uneven. Balance them before you seal."
 ScalesWrongTotal<localizes> : message = "The pans balance. Check how many weights the Codex calls for."
 LibraAwaitingAries<localizes> : message = "Libra sigil set. Both passages open when Aries's forge is sealed."
+StageOneExitsOpening<localizes> : message = "Both sigils set. The paired passages are opening."
 StageOneCleared<localizes> : message = "Stage 1 cleared. Aries and Libra sigils collected. Both passages are open."
 
 # One instance owns both rooms and their shared progress for the round.
@@ -149,7 +154,9 @@ house_of_twelve_stage_one := class(creative_device):
     var ScaleMotion : ?libra_scale_motion = false
     var ForgeSolved : logic = false
     var ScalesSolved : logic = false
+    var ExitsOpening : logic = false
     var StageSolved : logic = false
+    var StandaloneSigilsDue : logic = false
     var AriesStudy : ?stage_one_codex_study = false
     var LibraStudy : ?stage_one_codex_study = false
 
@@ -187,7 +194,10 @@ house_of_twelve_stage_one := class(creative_device):
     OnPlayerAdded(Member : player) : void =
         AssignWing(Member)
         if (StageSolved?):
+            AwardStandaloneSigils(Member)
             Feedback.Show(Member, StageOneCleared, 8.0)
+        else if (ExitsOpening?):
+            Notify(Member, StageOneExitsOpening)
         else:
             AnnounceWingAssignments()
 
@@ -210,7 +220,7 @@ house_of_twelve_stage_one := class(creative_device):
             set NightPlayer = option{Member}
 
     AnnounceWingAssignments() : void =
-        if (StageSolved?):
+        if (StageSolved? or ExitsOpening?):
             return
         if (DayOwner := DayPlayer?, NightOwner := NightPlayer?):
             Feedback.Show(DayOwner, StageOneDay, 8.0)
@@ -284,6 +294,9 @@ house_of_twelve_stage_one := class(creative_device):
             return false
         if (StageSolved?):
             Notify(Actor, StageOneCleared)
+            return false
+        if (ExitsOpening?):
+            Notify(Actor, StageOneExitsOpening)
             return false
 
         if (Wing = zodiac_wing.Day):
@@ -436,27 +449,58 @@ house_of_twelve_stage_one := class(creative_device):
         if (Motion := ScaleMotion?):
             Motion.RequestBalance(LeftWeight - RightWeight)
 
-    # Button callbacks do not suspend. Latch completion before firing any
-    # device events so repeated interactions cannot grant another pair.
+    # Latch the opening before any suspension. The barriers stay active
+    # until both exits finish presenting the clear.
     CheckStage(Actor : agent, WaitingForPartner : message) : void =
-        if (StageSolved?):
+        if (StageSolved? or ExitsOpening?):
             return
         if (ForgeSolved?, ScalesSolved?):
             Open := CanPlayStageOne()
             if (not Open?):
                 return
-            set StageSolved = true
-            Aries.ExitBarrier.Disable()
-            Libra.ExitBarrier.Disable()
-            if (Progression := Campaign[0]):
-                Progression.TryCompletePair(PairNumber)
+            set ExitsOpening = true
+            if (Aries.ExitLeaves.Length > 0 or Libra.ExitLeaves.Length > 0):
+                Feedback.Show(StageOneExitsOpening, 4.0)
+                spawn{OpenPairedExits(Actor)}
             else:
-                NewSigilTotal := Sigils.GetValue(Actor) + 2
-                Sigils.SetValue(Actor, NewSigilTotal)
-            Feedback.Show(StageOneCleared, 8.0)
-            StageCleared.Trigger(Actor)
+                FinishClear(Actor)
         else:
             Feedback.Show(WaitingForPartner, 6.0)
+
+    OpenPairedExits(Actor : agent)<suspends> : void =
+        sync:
+            OpenZodiacExit(Aries.ExitLeaves, Aries.ExitBarrier)
+            OpenZodiacExit(Libra.ExitLeaves, Libra.ExitBarrier)
+        FinishClear(Actor)
+
+    FinishClear(Actor : agent) : void =
+        set StageSolved = true
+        set ExitsOpening = false
+        Aries.ExitBarrier.Disable()
+        Libra.ExitBarrier.Disable()
+        var Recipient : ?agent = false
+        for (Member : GetPlayspace().GetPlayers()):
+            if (Member = Actor or not Recipient?):
+                set Recipient = option{Member}
+
+        if (Progression := Campaign[0]):
+            Progression.TryCompletePair(PairNumber)
+        else:
+            set StandaloneSigilsDue = true
+            if (Present := Recipient?):
+                AwardStandaloneSigils(Present)
+
+        Feedback.Show(StageOneCleared, 8.0)
+        if (Present := Recipient?):
+            StageCleared.Trigger(Present)
+        else:
+            StageCleared.Trigger()
+
+    AwardStandaloneSigils(Recipient : agent) : void =
+        if (StandaloneSigilsDue?):
+            set StandaloneSigilsDue = false
+            NewSigilTotal := Sigils.GetValue(Recipient) + 2
+            Sigils.SetValue(Recipient, NewSigilTotal)
 
     FireCues(Cues : []trigger_device, Actor : agent) : void =
         for (Cue : Cues):
