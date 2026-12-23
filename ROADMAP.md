@@ -48,6 +48,12 @@ The weights total 100. A session earns its points when its completion evidence i
 - **Next** Compile Stage 1 in UEFN and play Easy and Intermediate solo and in co-op in Fortnite. The live checks require a connected Windows workstation with UEFN and Fortnite. Expert remains in the difficulty milestone.
 - **Overall completion** 6% of the Zodiac release. The new preparation work is ready for the first live build and playtests.
 
+## Cold Forge presentation preparation report
+
+- **Completed** Modeled the seven-day calendar, four numbered drums, and hearth details. The optional Verse-controlled pointer advances with the weekday selection and returns to Monday when the forge resets. Local checks exercised the pointer and existing puzzle routes. The Blender FBX reimport verified the pointer pivot, exported labels, and clear approaches to the controls.
+- **Next** Use a local Windows desktop session to assemble and compile Stage 1 in UEFN. Run Easy and Intermediate in Fortnite with one player, then with two accounts and two players. Check label readability, pointer direction, both solve orders, and rejoining.
+- **Overall completion** 6% of the Zodiac release. The live build, gameplay checks, and presentation acceptance checks are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

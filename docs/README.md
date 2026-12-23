@@ -38,6 +38,8 @@ Verse owns the stage state, including each wing's role, received clues, and solv
 
 The first prototype is the Aries–Libra pair with Easy and a draft Intermediate path. Intermediate adds two records and a hidden outgoing page per wing. The next evidence milestone is a compiled UEFN project and completed solo and two-player Fortnite playtests. [Stage 1 Verse source](../uefn/Verse)
 
+The Cold Forge calendar pointer follows the selected weekday and returns to Monday on a forge reset. Its model and the numbered drum meshes are in the private UEFN import kit.
+
 ## Later editions
 
 | Edition | Framework |

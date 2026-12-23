@@ -29,6 +29,10 @@ cold_forge_devices := class<concrete>():
     @editable
     ExitBarrier : barrier_device = barrier_device{}
 
+    # Optional pointer prop with its origin at the calendar spindle.
+    @editable
+    CalendarPointer : []creative_prop = array{}
+
     # Presentation devices are optional. Drum audio is ordered I through IV.
     @editable
     DrumTones : []audio_player_device = array{}
@@ -139,6 +143,7 @@ house_of_twelve_stage_one := class(creative_device):
     var ScalesPageReceived : logic = false
     var WeekdayIndex : int = 0
     var ForgeLit : logic = false
+    var CalendarMotion : ?forge_calendar_motion = false
     var LeftWeight : int = 0
     var RightWeight : int = 0
     var ScaleMotion : ?libra_scale_motion = false
@@ -154,6 +159,7 @@ house_of_twelve_stage_one := class(creative_device):
         Aries.ForgeLight.TurnOff()
         WriteBoard(Aries.Codex, ColdForgeWaitingForPage)
         WriteBoard(Libra.Codex, HallOfScalesWaitingForPage)
+        set CalendarMotion = MakeForgeCalendarMotion(Aries.CalendarPointer, Weekdays.Length)
         set ScaleMotion = MakeLibraScaleMotion(Libra.ScaleParts)
         UpdateForgeStatus()
         UpdateScalesStatus()
@@ -381,6 +387,8 @@ house_of_twelve_stage_one := class(creative_device):
         UpdateForgeStatus()
 
     UpdateForgeStatus() : void =
+        if (Motion := CalendarMotion?):
+            Motion.ShowWeekday(WeekdayIndex)
         if (ForgeSolved?):
             WriteBoard(Aries.Status, ColdForgeSealed)
         else if (Day := Weekdays[WeekdayIndex]):
