@@ -1,0 +1,54 @@
+# The House of Twelve
+
+An eerie escape-room adventure by **HomelandAI**. Twelve strangers awaken in a house that knows when they were born. Each Zodiac chamber turns a sign's fictional blind spot into a lock. Players study the room, interpret its lore, and help a teammate act on a clue they could never find alone.
+
+The first Fortnite release follows the **Zodiac Wing** in Unreal Editor for Fortnite (UEFN). See the [release roadmap](../ROADMAP.md) for the build sessions, acceptance checks, and current completion percentage.
+
+## Zodiac Wing
+
+| Stage | Day Wing | Night Wing |
+| --- | --- | --- |
+| 1 | Aries · The Cold Forge | Libra · The Hall of Scales |
+| 2 | Taurus | Scorpio |
+| 3 | Gemini | Sagittarius |
+| 4 | Cancer | Capricorn |
+| 5 | Leo | Aquarius |
+| 6 | Virgo | Pisces |
+
+- **Co-op** assigns one player to each wing. Both hold pages from the Codex that help solve the opposite room. The bridge carries the missing evidence or puzzle piece across the hall.
+- **Solo** gives one player access to three teammates with complementary abilities. Switching teammates supplies the perspective or action a chamber requires.
+- **Progression** waits for both locks in a pair. The two exits open together and grant two sigils. Twelve sigils open the Ophiuchus door.
+- **Relics** form an optional collection leading to the projection room. The hunt runs alongside the main progression.
+
+## Puzzle framework
+
+Gather evidence, interpret the lore, coordinate, then resolve the lock. Every room has a readable objective, purposeful clues, apparatus that responds to input, and feedback that makes a mistake recoverable. A room's intended answer remains consistent across difficulty levels.
+
+| Difficulty | Puzzle structure | Evidence |
+| --- | --- | --- |
+| Easy | Three steps | Codex available |
+| Intermediate | Six steps across two threads | Hidden pages and one decoy |
+| Expert | Nine steps across three threads plus a meta-lock | Environmental evidence and three decoys |
+
+The Day Wing draws from warm gold and iron. The Night Wing uses blue stone, moonlight, and copper. A successful action should be legible in the room itself through changes to the machinery, lighting, or sound.
+
+## Fortnite implementation
+
+Verse owns the stage state, including each wing's role, received clues, solved locks, and shared sigils. A stage validates its two chambers before firing the paired exit event. UEFN devices handle the inputs and present the state through the Codex boards, props, audio, and barriers. This gives additional stages the same progression rules and room-specific puzzle mechanics.
+
+The first prototype is the Easy Aries–Libra pair. Its controller and assets have been checked locally. The next evidence milestone is a compiled UEFN project and a completed solo and two-player Fortnite playtest.
+
+## Later editions
+
+| Edition | Framework |
+| --- | --- |
+| Twelve Lunar Seals | A separate lunar edition |
+| Twelve Keys of Alchemy | A separate alchemy edition |
+| The Great Race: Twelve Animal Gates | Twelve self-contained animal chambers |
+| City Edition: Twelve Lost Dispatches | Twelve stand-alone historical mystery chambers |
+| Tarot Wing | Chambers built around the Major Arcana |
+| Elements Wing | Chambers built around classical and alchemical elements |
+| Pantheon Wing | Chambers built around the Olympian gods |
+| The Thirteenth Floor | A later cross-wing finale |
+
+The ordinary editions share the twelve-chamber structure. Each edition defines its own evidence, mechanics, and progression. The first Fortnite release covers the Zodiac Wing and its Ophiuchus finale.

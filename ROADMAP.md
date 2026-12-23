@@ -1,0 +1,35 @@
+# The House of Twelve Fortnite roadmap
+
+The first Fortnite release is the full Zodiac Wing. It has twelve chambers in six Day and Night pairs, solo and two-player co-op, the split Codex bridge, three difficulty paths, twelve sigils, the Ophiuchus finale, and the optional relic collection and projection room. The finish line is a published island that can be joined and completed in Fortnite.
+
+The House of Twelve brief and Codex handoff govern the puzzle structure. The cover art sets the look of the house. The full Libra lock, the other original Zodiac lock chains, and the solo teammate roster still need source recovery. Prototype answers and room layouts are development decisions recorded where they are used.
+
+## Sessions
+
+| Session | Create | Completion evidence | Release points |
+| --- | --- | --- | ---: |
+| 1. Stage 1 source and layout | The session roadmap, the Easy Aries–Libra controller, original sounds and room effects events, and a blockout of the two rooms and their routes. | Source, editor wiring, local gameplay and audio checks, and a collision check of the exported FBX. | 6 |
+| 2. Stage 1 playable build | A UEFN island project with a playable foyer, Cold Forge, Hall of Scales, bridge, and paired exits. Import the Verse and audio and place their devices. | Build Verse Code succeeds. Solo and two-player Fortnite sessions clear both rooms, including both solve orders, a wrong input, and a reconnect. | 10 |
+| 3. Stage 1 art and interaction | A readable calendar, four forge drums, copper scales and pan motion, Codex consoles, doors, visual effects, and gold-and-blue room lighting inspired by the cover art. | In-game captures and controller playtests show readable controls and distinct feedback for a successful action, mistake, and reset. | 8 |
+| 4. Zodiac progression | A reusable controller for pair activation, the sigil ledger, stage transitions, round resets, and difficulty selection. | Test gates out of order and with repeated signals. Demonstrate that each pair grants exactly two sigils and that twelve unlock the finale. | 8 |
+| 5. Taurus and Scorpio | The second pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
+| 6. Gemini and Sagittarius | The third pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
+| 7. Cancer and Capricorn | The fourth pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
+| 8. Leo and Aquarius | The fifth pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
+| 9. Virgo and Pisces | The sixth pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
+| 10. Solo and difficulty finish | Three-teammate switching, onboarding, and the full Easy, Intermediate, and Expert routes across all pairs. | Finish the Zodiac Wing solo using the authored teammate abilities. Confirm that difficulty changes the reasoning path and preserves puzzle answers. | 6 |
+| 11. Ophiuchus and relics | The thirteenth door, Ophiuchus finale, 26 relics, and the optional projection room. | Complete the finale with twelve sigils. Verify the projection room unlock separately with all relics. | 6 |
+| 12. Release candidate | Full-campaign playtests, controller and text readability checks, performance and memory passes, and final listing media based on the playable island. | Reproduce the release tests through Fortnite and clear UEFN validation and Creator Portal requirements for the build. | 7 |
+| 13. Fortnite release | Publish the island through Creator Portal and verify the published version. | Join through the published island code in Fortnite and verify the start, progression, and finale. | 4 |
+
+The weights total 100. A session earns its points when its completion evidence is recorded. Each session report states what was completed, what comes next, and the percentage of the Zodiac release earned so far.
+
+## Session 1 report
+
+- **Completed** The Easy paired-room Verse source, presentation events, ten original Stage 1 WAVs, and a foyer-to-exit blockout with 20 device landmarks. Local simulations covered duplicate effects, both solve orders, and player departures and rejoins. The WAVs decode as 48 kHz mono PCM. Reimporting the FBX preserved the 30 collision volumes, including clear routes from the foyer to each room and a landing reachable through either open exit.
+- **Next** Assemble and compile Stage 1 in UEFN, then play it solo and with a second player in Fortnite. The current Cloud desktop runs Linux. This step needs access to a Windows machine with UEFN and Fortnite installed.
+- **Overall completion** 6% of the Zodiac release. Session 1 earns all six source and asset points. Live build, playtest, and release points are pending.
+
+## Later editions
+
+The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
