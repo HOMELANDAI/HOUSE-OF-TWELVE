@@ -1,0 +1,400 @@
+using { /Fortnite.com/Devices }
+using { /Fortnite.com/Playspaces }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+zodiac_wing := enum{Day, Night}
+
+cold_forge_devices := class<concrete>():
+    @editable
+    SendScalesPage : button_device = button_device{}
+    @editable
+    Codex : billboard_device = billboard_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    WeekdayWheel : button_device = button_device{}
+    @editable
+    SetWeekday : button_device = button_device{}
+    @editable
+    DrumI : button_device = button_device{}
+    @editable
+    DrumII : button_device = button_device{}
+    @editable
+    DrumIII : button_device = button_device{}
+    @editable
+    DrumIV : button_device = button_device{}
+    @editable
+    ForgeLight : customizable_light_device = customizable_light_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+
+    # Presentation devices are optional. Drum audio is ordered I through IV.
+    @editable
+    DrumTones : []audio_player_device = array{}
+    @editable
+    PageArrivalCues : []trigger_device = array{}
+    @editable
+    IgnitionCues : []trigger_device = array{}
+    @editable
+    ExtinguishedCues : []trigger_device = array{}
+    @editable
+    SealCues : []trigger_device = array{}
+
+hall_of_scales_devices := class<concrete>():
+    @editable
+    SendForgePage : button_device = button_device{}
+    @editable
+    Codex : billboard_device = billboard_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    LeftPan : button_device = button_device{}
+    @editable
+    RightPan : button_device = button_device{}
+    @editable
+    SealScales : button_device = button_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+
+    @editable
+    PanTones : []audio_player_device = array{}
+    @editable
+    PageArrivalCues : []trigger_device = array{}
+    @editable
+    SealCues : []trigger_device = array{}
+
+StageOneSolo<localizes> : message = "Solo. Use the foyer to work in both wings. Send a Codex page from each bridge console."
+StageOneDay<localizes> : message = "Day Wing. Work the Cold Forge and use its bridge console to send the scales page."
+StageOneNight<localizes> : message = "Night Wing. Work the Hall of Scales and use its bridge console to send the forge page."
+
+ColdForgeWaitingForPage<localizes> : message = "The Cold Forge needs the Codex page from the Night Wing."
+HallOfScalesWaitingForPage<localizes> : message = "The Hall of Scales needs the Codex page from the Day Wing."
+ColdForgePage<localizes> : message = "Mars rules Aries, and his forge wakes on Tuesday. Once it is lit, sound the drum of the Emperor, IV."
+HallOfScalesPage<localizes>(Total : int) : message = "Venus lends copper to the scales. Divide {Total} copper weights evenly between the pans, then seal your choice."
+ColdForgePageArrived<localizes> : message = "The Night Wing's page is on the Cold Forge Codex board."
+HallOfScalesPageArrived<localizes> : message = "The Day Wing's page is on the Hall of Scales Codex board."
+
+MondayName<localizes> : message = "Monday"
+TuesdayName<localizes> : message = "Tuesday"
+WednesdayName<localizes> : message = "Wednesday"
+ThursdayName<localizes> : message = "Thursday"
+FridayName<localizes> : message = "Friday"
+SaturdayName<localizes> : message = "Saturday"
+SundayName<localizes> : message = "Sunday"
+ColdForgeUnlit<localizes>(Day : string) : message = "{Day}\nForge cold"
+ColdForgeLit<localizes>(Day : string) : message = "{Day}\nForge lit"
+ColdForgeSealed<localizes> : message = "Aries sigil set"
+WrongWeekday<localizes> : message = "The forge stays cold. Check Mars's weekday in the Codex."
+ForgeReady<localizes> : message = "Tuesday is set and the forge is lit. Sound a drum."
+PrematureStrike<localizes> : message = "You struck too soon. The wheel returns to Monday. Set the weekday before sounding a drum."
+WrongDrum<localizes> : message = "The forge went cold and the wheel returned to Monday. Check the Emperor's number in the Codex."
+ForgeLockedIn<localizes> : message = "The weekday is set while the forge is lit. Choose a drum."
+AriesAwaitingLibra<localizes> : message = "Aries sigil set. Both passages open when Libra's scales are sealed."
+
+ScalesWeight<localizes>(Left : int, Right : int) : message = "Copper weights\nLeft {Left}    Right {Right}"
+ScalesSealed<localizes> : message = "Libra sigil set"
+ScalesUneven<localizes> : message = "The pans are uneven. Balance them before you seal."
+ScalesWrongTotal<localizes> : message = "The pans balance. Check how many weights the Codex calls for."
+LibraAwaitingAries<localizes> : message = "Libra sigil set. Both passages open when Aries's forge is sealed."
+StageOneCleared<localizes> : message = "Stage 1 cleared. Aries and Libra sigils collected. Both passages are open."
+
+# One instance owns both rooms and their shared progress for the round.
+house_of_twelve_stage_one := class(creative_device):
+    @editable
+    Aries : cold_forge_devices = cold_forge_devices{}
+    @editable
+    Libra : hall_of_scales_devices = hall_of_scales_devices{}
+    @editable
+    Feedback : hud_message_device = hud_message_device{}
+    @editable
+    Sigils : tracker_device = tracker_device{}
+    @editable
+    StageCleared : trigger_device = trigger_device{}
+
+    Weekdays : []message = array{MondayName, TuesdayName, WednesdayName, ThursdayName, FridayName, SaturdayName, SundayName}
+    TuesdayIndex : int = 1
+    EmperorDrum : int = 4
+    # Prototype balance lock for the bridge test. The original chain is still missing.
+    MaximumPanWeight : int = 4
+    RequiredCopperTotal : int = 6
+
+    var DayPlayer : ?player = false
+    var NightPlayer : ?player = false
+    var ForgePageReceived : logic = false
+    var ScalesPageReceived : logic = false
+    var WeekdayIndex : int = 0
+    var ForgeLit : logic = false
+    var LeftWeight : int = 0
+    var RightWeight : int = 0
+    var ForgeSolved : logic = false
+    var ScalesSolved : logic = false
+    var StageSolved : logic = false
+
+    OnBegin<override>()<suspends> : void =
+        Aries.ExitBarrier.Enable()
+        Libra.ExitBarrier.Enable()
+        Aries.ForgeLight.TurnOff()
+        WriteBoard(Aries.Codex, ColdForgeWaitingForPage)
+        WriteBoard(Libra.Codex, HallOfScalesWaitingForPage)
+        UpdateForgeStatus()
+        UpdateScalesStatus()
+
+        Playspace := GetPlayspace()
+        Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
+        Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
+        for (Member : Playspace.GetPlayers()):
+            AssignWing(Member)
+        AnnounceWingAssignments()
+
+        Aries.SendScalesPage.InteractedWithEvent.Subscribe(SendScalesPage)
+        Aries.WeekdayWheel.InteractedWithEvent.Subscribe(CycleWeekday)
+        Aries.SetWeekday.InteractedWithEvent.Subscribe(ConfirmWeekday)
+        Aries.DrumI.InteractedWithEvent.Subscribe(StrikeDrumI)
+        Aries.DrumII.InteractedWithEvent.Subscribe(StrikeDrumII)
+        Aries.DrumIII.InteractedWithEvent.Subscribe(StrikeDrumIII)
+        Aries.DrumIV.InteractedWithEvent.Subscribe(StrikeDrumIV)
+        Libra.SendForgePage.InteractedWithEvent.Subscribe(SendForgePage)
+        Libra.LeftPan.InteractedWithEvent.Subscribe(CycleLeftPan)
+        Libra.RightPan.InteractedWithEvent.Subscribe(CycleRightPan)
+        Libra.SealScales.InteractedWithEvent.Subscribe(SealScales)
+
+    OnPlayerAdded(Member : player) : void =
+        AssignWing(Member)
+        if (StageSolved?):
+            Feedback.Show(Member, StageOneCleared, 8.0)
+        else:
+            AnnounceWingAssignments()
+
+    OnPlayerRemoved(Member : player) : void =
+        if (DayOwner := DayPlayer?, DayOwner = Member):
+            set DayPlayer = false
+        if (NightOwner := NightPlayer?, NightOwner = Member):
+            set NightPlayer = false
+        # The remaining player can use both wings without resetting the rooms.
+        AnnounceWingAssignments()
+
+    AssignWing(Member : player) : void =
+        if (DayOwner := DayPlayer?, DayOwner = Member):
+            return
+        if (NightOwner := NightPlayer?, NightOwner = Member):
+            return
+        if (not DayPlayer?):
+            set DayPlayer = option{Member}
+        else if (not NightPlayer?):
+            set NightPlayer = option{Member}
+
+    AnnounceWingAssignments() : void =
+        if (StageSolved?):
+            return
+        if (DayOwner := DayPlayer?, NightOwner := NightPlayer?):
+            Feedback.Show(DayOwner, StageOneDay, 8.0)
+            Feedback.Show(NightOwner, StageOneNight, 8.0)
+        else if (SoloDay := DayPlayer?):
+            Feedback.Show(SoloDay, StageOneSolo, 8.0)
+        else if (SoloNight := NightPlayer?):
+            Feedback.Show(SoloNight, StageOneSolo, 8.0)
+
+    CanUseWing(Actor : agent, Wing : zodiac_wing) : logic =
+        if (Member := player[Actor]):
+            if (DayOwner := DayPlayer?, DayOwner = Member):
+                if (Wing = zodiac_wing.Day or not NightPlayer?):
+                    return true
+                Notify(Actor, StageOneDay)
+            else if (NightOwner := NightPlayer?, NightOwner = Member):
+                if (Wing = zodiac_wing.Night or not DayPlayer?):
+                    return true
+                Notify(Actor, StageOneNight)
+        false
+
+    CanWorkOnPuzzle(Actor : agent, Wing : zodiac_wing) : logic =
+        Allowed := CanUseWing(Actor, Wing)
+        if (not Allowed?):
+            return false
+        if (StageSolved?):
+            Notify(Actor, StageOneCleared)
+            return false
+
+        if (Wing = zodiac_wing.Day):
+            if (ForgeSolved?):
+                Notify(Actor, AriesAwaitingLibra)
+                return false
+            if (not ForgePageReceived?):
+                Notify(Actor, ColdForgeWaitingForPage)
+                return false
+        else:
+            if (ScalesSolved?):
+                Notify(Actor, LibraAwaitingAries)
+                return false
+            if (not ScalesPageReceived?):
+                Notify(Actor, HallOfScalesWaitingForPage)
+                return false
+        true
+
+    # Each console can send its page from the start. A received page stays on
+    # the board so a solo player or a late joiner can read it on arrival.
+    SendScalesPage(Actor : agent) : void =
+        Allowed := CanUseWing(Actor, zodiac_wing.Day)
+        if (not Allowed?):
+            return
+        Page := HallOfScalesPage(RequiredCopperTotal)
+        Feedback.Show(Actor, Page, 10.0)
+        if (not ScalesPageReceived?):
+            set ScalesPageReceived = true
+            WriteBoard(Libra.Codex, Page)
+            if (DayPlayer?, Recipient := NightPlayer?):
+                Notify(Recipient, HallOfScalesPageArrived)
+            FireCues(Libra.PageArrivalCues, Actor)
+
+    SendForgePage(Actor : agent) : void =
+        Allowed := CanUseWing(Actor, zodiac_wing.Night)
+        if (not Allowed?):
+            return
+        Feedback.Show(Actor, ColdForgePage, 10.0)
+        if (not ForgePageReceived?):
+            set ForgePageReceived = true
+            WriteBoard(Aries.Codex, ColdForgePage)
+            if (NightPlayer?, Recipient := DayPlayer?):
+                Notify(Recipient, ColdForgePageArrived)
+            FireCues(Aries.PageArrivalCues, Actor)
+
+    CycleWeekday(Actor : agent) : void =
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day)
+        if (Allowed?):
+            if (ForgeLit?):
+                Notify(Actor, ForgeLockedIn)
+            else:
+                set WeekdayIndex = NextOption(WeekdayIndex, Weekdays.Length)
+                UpdateForgeStatus()
+
+    ConfirmWeekday(Actor : agent) : void =
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day)
+        if (not Allowed?):
+            return
+        if (ForgeLit?):
+            Notify(Actor, ForgeLockedIn)
+        else if (WeekdayIndex = TuesdayIndex):
+            set ForgeLit = true
+            Aries.ForgeLight.TurnOn()
+            UpdateForgeStatus()
+            Notify(Actor, ForgeReady)
+            FireCues(Aries.IgnitionCues, Actor)
+        else:
+            Notify(Actor, WrongWeekday)
+
+    StrikeDrumI(Actor : agent) : void =
+        StrikeDrum(Actor, 1)
+
+    StrikeDrumII(Actor : agent) : void =
+        StrikeDrum(Actor, 2)
+
+    StrikeDrumIII(Actor : agent) : void =
+        StrikeDrum(Actor, 3)
+
+    StrikeDrumIV(Actor : agent) : void =
+        StrikeDrum(Actor, 4)
+
+    StrikeDrum(Actor : agent, Drum : int) : void =
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day)
+        if (not Allowed?):
+            return
+        PlayTone(Aries.DrumTones, Drum - 1)
+        if (not ForgeLit?):
+            ResetForge()
+            Notify(Actor, PrematureStrike)
+        else if (Drum <> EmperorDrum):
+            ResetForge()
+            Notify(Actor, WrongDrum)
+            FireCues(Aries.ExtinguishedCues, Actor)
+        else:
+            set ForgeSolved = true
+            UpdateForgeStatus()
+            FireCues(Aries.SealCues, Actor)
+            CheckStage(Actor, AriesAwaitingLibra)
+
+    ResetForge() : void =
+        set WeekdayIndex = 0
+        set ForgeLit = false
+        Aries.ForgeLight.TurnOff()
+        UpdateForgeStatus()
+
+    UpdateForgeStatus() : void =
+        if (ForgeSolved?):
+            WriteBoard(Aries.Status, ColdForgeSealed)
+        else if (Day := Weekdays[WeekdayIndex]):
+            if (ForgeLit?):
+                WriteBoard(Aries.Status, ColdForgeLit(Localize(Day)))
+            else:
+                WriteBoard(Aries.Status, ColdForgeUnlit(Localize(Day)))
+
+    CycleLeftPan(Actor : agent) : void =
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night)
+        if (Allowed?):
+            set LeftWeight = NextOption(LeftWeight, MaximumPanWeight + 1)
+            UpdateScalesStatus()
+            PlayTone(Libra.PanTones, 0)
+
+    CycleRightPan(Actor : agent) : void =
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night)
+        if (Allowed?):
+            set RightWeight = NextOption(RightWeight, MaximumPanWeight + 1)
+            UpdateScalesStatus()
+            PlayTone(Libra.PanTones, 1)
+
+    SealScales(Actor : agent) : void =
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night)
+        if (not Allowed?):
+            return
+        if (LeftWeight <> RightWeight):
+            Notify(Actor, ScalesUneven)
+        else if (LeftWeight + RightWeight <> RequiredCopperTotal):
+            Notify(Actor, ScalesWrongTotal)
+        else:
+            set ScalesSolved = true
+            UpdateScalesStatus()
+            FireCues(Libra.SealCues, Actor)
+            CheckStage(Actor, LibraAwaitingAries)
+
+    UpdateScalesStatus() : void =
+        if (ScalesSolved?):
+            WriteBoard(Libra.Status, ScalesSealed)
+        else:
+            WriteBoard(Libra.Status, ScalesWeight(LeftWeight, RightWeight))
+
+    # Button callbacks do not suspend. Latch completion before firing any
+    # device events so repeated interactions cannot grant another pair.
+    CheckStage(Actor : agent, WaitingForPartner : message) : void =
+        if (StageSolved?):
+            return
+        if (ForgeSolved?, ScalesSolved?):
+            set StageSolved = true
+            Aries.ExitBarrier.Disable()
+            Libra.ExitBarrier.Disable()
+            NewSigilTotal := Sigils.GetValue(Actor) + 2
+            Sigils.SetValue(Actor, NewSigilTotal)
+            Feedback.Show(StageOneCleared, 8.0)
+            StageCleared.Trigger(Actor)
+        else:
+            Feedback.Show(WaitingForPartner, 6.0)
+
+    FireCues(Cues : []trigger_device, Actor : agent) : void =
+        for (Cue : Cues):
+            Cue.Trigger(Actor)
+
+    PlayTone(Tones : []audio_player_device, Index : int) : void =
+        if (Tone := Tones[Index]):
+            Tone.Play()
+
+    NextOption(Current : int, OptionCount : int) : int =
+        Next := Current + 1
+        if (Next < OptionCount):
+            Next
+        else:
+            0
+
+    WriteBoard(Board : billboard_device, Text : message) : void =
+        Board.SetText(Text)
+        Board.UpdateDisplay()
+
+    Notify(Actor : agent, Text : message) : void =
+        Feedback.Show(Actor, Text, 5.0)
