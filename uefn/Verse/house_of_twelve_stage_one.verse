@@ -271,7 +271,10 @@ house_of_twelve_stage_one := class(creative_device):
             return false
         Study := StudyForWing(Wing)
         if (LocalStudy := Study?, not LocalStudy.PageRecovered?):
-            Notify(Actor, StudyPageRequired)
+            if (LocalStudy.DrawerOpened?):
+                Notify(Actor, StudyFolioReady)
+            else:
+                Notify(Actor, StudyPageRequired)
             return false
         true
 

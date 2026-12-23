@@ -40,6 +40,8 @@ The first prototype is the Aries–Libra pair with Easy and a draft Intermediate
 
 The Cold Forge calendar pointer follows the selected weekday and returns to Monday on a forge reset. Its model and the numbered drum meshes are in the private UEFN import kit.
 
+On Intermediate, verifying both records opens that wing's Codex drawer. The tray and folio move together, then the assigned player can collect the folio and send the page at the bridge. The drawer meshes and device placements are in the import kit.
+
 ## Later editions
 
 | Edition | Framework |

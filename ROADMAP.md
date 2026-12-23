@@ -54,6 +54,12 @@ The weights total 100. A session earns its points when its completion evidence i
 - **Next** Use a local Windows desktop session to assemble and compile Stage 1 in UEFN. Run Easy and Intermediate in Fortnite with one player, then with two accounts and two players. Check label readability, pointer direction, both solve orders, and rejoining.
 - **Overall completion** 6% of the Zodiac release. The live build, gameplay checks, and presentation acceptance checks are pending.
 
+## Codex drawer preparation report
+
+- **Completed** Added a physical Codex cabinet to each wing. On Intermediate, verifying both records slides out the tray and folio. Collection activates after the slide and removes the folio from the scene. Local device simulations covered premature pickup, repeat confirmation, the wrong wing, and a player departure. The exported meshes passed visibility and approach checks in Blender.
+- **Next** Compile in UEFN and run the solo Fortnite playtest on Easy and Intermediate. Verify record order, the drawer reveal and pickup, the bridge exchange, and the paired exits. Invite the second player once the solo routes pass.
+- **Overall completion** 6% of the Zodiac release. The live build and playtest milestones are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

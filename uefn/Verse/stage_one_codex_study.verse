@@ -1,4 +1,5 @@
 using { /Fortnite.com/Devices }
+using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
 
@@ -31,6 +32,9 @@ stage_one_study_devices := class<concrete>():
     RecoverPage : button_device = button_device{}
     @editable
     RevealPageCues : []trigger_device = array{}
+    # Optional props in tray, folio order. The tray's local +X faces the player.
+    @editable
+    DrawerParts : []creative_prop = array{}
 
     Disable() : void =
         FirstStation.Hide()
@@ -43,6 +47,7 @@ StudyWrongChoice<localizes> : message = "The record rejects this choice. Check i
 StudyPageRevealed<localizes> : message = "Both records agree. The Codex drawer is open."
 StudyPageRecovered<localizes> : message = "You recovered the other wing's page. Send it from your bridge console."
 StudyPageRequired<localizes> : message = "Verify both records and recover the page from your Codex drawer."
+StudyFolioReady<localizes> : message = "Your Codex drawer is open. Take the folio, then use the bridge console."
 
 # Draft 3 supplies the difficulty structure. These Intermediate records are
 # prototype clues for the opposite wing, derived from the Stage 1 answers.
@@ -81,11 +86,15 @@ stage_one_codex_study := class:
     Devices : stage_one_study_devices
     First : codex_study_question
     Second : codex_study_question
+    DrawerTravelCm : float = 38.0
+    DrawerTravelTime : float = 0.34
     var DrawerOpened : logic = false
     var PageRecovered : logic = false
 
     SetUp() : void =
         Devices.RecoverPage.Disable()
+        if (Folio := Devices.DrawerParts[1], Folio.IsValid[]):
+            Folio.Show()
         First.Refresh()
         Second.Refresh()
         Devices.FirstStation.Show()
@@ -124,17 +133,35 @@ stage_one_codex_study := class:
 
         set Question.Verified = true
         Question.Refresh()
-        if (First.Verified?, Second.Verified?, not DrawerOpened?):
-            set DrawerOpened = true
-            Devices.RecoverPage.Enable()
-            Stage.Notify(Actor, StudyPageRevealed)
-            Stage.FireCues(Devices.RevealPageCues, Actor)
+        # Both records are latched before the first suspension. Only the final
+        # verification can start the reveal.
+        if (First.Verified?, Second.Verified?):
+            spawn{OpenDrawer(Actor)}
+
+    OpenDrawer(Actor : agent)<suspends> : void =
+        if (Tray := Devices.DrawerParts[0], Tray.IsValid[]):
+            TrayPose := Tray.GetTransform()
+            Travel := TrayPose.Rotation.RotateVector(vector3{X := DrawerTravelCm})
+            if (Folio := Devices.DrawerParts[1], Folio.IsValid[]):
+                FolioPose := Folio.GetTransform()
+                sync:
+                    Tray.MoveTo(TrayPose.Translation + Travel, TrayPose.Rotation, DrawerTravelTime)
+                    Folio.MoveTo(FolioPose.Translation + Travel, FolioPose.Rotation, DrawerTravelTime)
+            else:
+                Tray.MoveTo(TrayPose.Translation + Travel, TrayPose.Rotation, DrawerTravelTime)
+
+        set DrawerOpened = true
+        Devices.RecoverPage.Enable()
+        Stage.Notify(Actor, StudyPageRevealed)
+        Stage.FireCues(Devices.RevealPageCues, Actor)
 
     Recover(Actor : agent) : void =
         Allowed := Stage.CanUseWing(Actor, Wing)
         if (Allowed?, DrawerOpened?, not PageRecovered?):
             set PageRecovered = true
             Devices.RecoverPage.Disable()
+            if (Folio := Devices.DrawerParts[1], Folio.IsValid[]):
+                Folio.Hide()
             Stage.Notify(Actor, StudyPageRecovered)
 
 MakeColdForgeStudy(Stage : house_of_twelve_stage_one, Devices : stage_one_study_devices) : stage_one_codex_study =
