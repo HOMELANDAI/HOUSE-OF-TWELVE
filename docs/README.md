@@ -12,7 +12,7 @@ The first Fortnite release follows the **Zodiac Wing** in Unreal Editor for Fort
 | 2 | Taurus | Scorpio |
 | 3 | Gemini · Twin Lantern Hall | Sagittarius · Archer's Meridian |
 | 4 | Cancer · The Tide Cistern | Capricorn · The Summit Winch |
-| 5 | Leo | Aquarius |
+| 5 | Leo · The Sun Gallery | Aquarius · The Windwell |
 | 6 | Virgo | Pisces |
 
 - **Co-op** assigns one player to each wing. Both hold pages from the Codex that help solve the opposite room. The bridge carries the missing evidence or puzzle piece across the hall.
@@ -57,6 +57,8 @@ Stage 3 Expert uses four wall references for orbital directions, the sight rail,
 Stage 4 pairs Cancer's Tide Cistern with Capricorn's Summit Winch. The cistern gauges the difference between the selected inlet and drain. The winch combines a counterweight and an anchored climbing path. The split Codex gives each side the rule for its apparatus. On Intermediate, the Rigging Warrant, Hook Survey, Inlet Charter, and High Water Roll lead to the two hidden folios. Local campaign checks reach eight sigils on both difficulties. [Stage 4 controller](../uefn/Verse/house_of_twelve_stage_four.verse) · [Intermediate evidence source](../uefn/Verse/stage_four_codex_records.verse)
 
 The standalone Stage 4 Expert build uses engraved anchor positions, lever states, hauling rules, and fill rules. Matching the four wall references to their registers rules out three decoys in each wing. Both signals are required before the cistern and winch will respond. [Stage 4 Expert source](../uefn/Verse/stage_four_expert_evidence.verse)
+
+Stage 5 pairs Leo's Sun Gallery with Aquarius's Windwell in the Easy prototype. Leo uses a shadow chart and three lens samples to focus the lion seal. Aquarius uses an elemental vent chart and a flume map to prime the well. The incoming Codex pages identify the rule for each apparatus. [Stage 5 controller](../uefn/Verse/house_of_twelve_stage_five.verse)
 
 ## Later editions
 

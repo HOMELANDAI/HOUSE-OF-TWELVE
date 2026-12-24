@@ -126,6 +126,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create the blank `HouseOfTwelve` island in UEFN when the editor is connected, then import Stage 1, build Verse, and run the solo Fortnite playtest. Build the Leo–Aquarius Easy prototype with its two apparatuses, split Codex clues, and room blockout while editor access is pending.
 - **Overall completion** 10% of the Zodiac release roadmap. The first four pairs have all three local difficulty prototypes. The Cancer–Capricorn milestone requires live solo and co-op checks of all three routes.
 
+## Leo and Aquarius Easy report
+
+- **Completed** Built the Sun Gallery and Windwell as provisional rooms for the recovered fifth pairing. A shadow chart and lens samples lead Leo to the lion seal. An elemental vent chart and flume map guide Aquarius's well. Local simulations verified every lock setting, both page and solve orders, either partner's departure and return, and a solo and co-op Easy clear through ten sigils. Blender reimport confirmed 31 collision hulls and 33 device landmarks, with approaches to all five clue stations, eight controls, and both exits.
+- **Next** Build the Leo–Aquarius Intermediate evidence and hidden folios. Once the native UEFN editor is reachable, create the blank `HouseOfTwelve` island, record its exact editor version, import and wire Stage 1, build Verse, and run the solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. The fifth pair's milestone requires all three difficulty paths and live solo and co-op Fortnite tests.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

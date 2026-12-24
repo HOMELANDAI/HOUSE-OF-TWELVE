@@ -1,0 +1,279 @@
+using { /Fortnite.com/Devices }
+using { /Fortnite.com/Playspaces }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+sun_gallery_devices := class<concrete>():
+    @editable
+    Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
+    @editable
+    Mirror : button_device = button_device{}
+    @editable
+    Lens : button_device = button_device{}
+    @editable
+    Focus : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lights in East, Zenith, West order.
+    @editable
+    MirrorLamps : []customizable_light_device = array{}
+    # Optional lights in Amber, Clear, Violet order.
+    @editable
+    LensLamps : []customizable_light_device = array{}
+    @editable
+    FocusedLamps : []customizable_light_device = array{}
+
+windwell_devices := class<concrete>():
+    @editable
+    Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
+    @editable
+    Vent : button_device = button_device{}
+    @editable
+    Flume : button_device = button_device{}
+    @editable
+    Prime : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lights in Low, Middle, High order.
+    @editable
+    VentLamps : []customizable_light_device = array{}
+    # Optional lights in Left, Center, Right order.
+    @editable
+    FlumeLamps : []customizable_light_device = array{}
+    @editable
+    PrimedLamps : []customizable_light_device = array{}
+
+# The handoff identifies the pairing. Both rooms and the evidence below are prototypes.
+SunGalleryPage<localizes> : message = "Aim for the station of the shortest shadow. Choose the lens that casts a full disk. Focus the beam."
+WindwellPage<localizes> : message = "Open the vent for the Water-Bearer's element. Route the flow under two arches, then prime the well."
+StageFiveLocked<localizes> : message = "Clear Cancer and Capricorn to open the fifth pair."
+StageFiveEasyOnly<localizes> : message = "This fifth-pair build is available on Easy."
+StageFiveWrongWing<localizes> : message = "Your co-op partner operates the other wing."
+StageFiveCleared<localizes> : message = "Stage 5 cleared. Leo and Aquarius sigils collected. Both exits are open."
+StageFiveClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
+StageFiveUnset<localizes> : message = "Unset"
+GalleryEast<localizes> : message = "East"
+GalleryZenith<localizes> : message = "Zenith"
+GalleryWest<localizes> : message = "West"
+GalleryAmber<localizes> : message = "Amber"
+GalleryClear<localizes> : message = "Clear"
+GalleryViolet<localizes> : message = "Violet"
+WindwellLow<localizes> : message = "Low"
+WindwellMiddle<localizes> : message = "Middle"
+WindwellHigh<localizes> : message = "High"
+WindwellLeft<localizes> : message = "Left"
+WindwellCenter<localizes> : message = "Center"
+WindwellRight<localizes> : message = "Right"
+GalleryStatus<localizes>(Mirror : string, Lens : string) : message = "MIRROR  {Mirror}\nLENS  {Lens}"
+WindwellStatus<localizes>(Vent : string, Flume : string) : message = "VENT  {Vent}\nFLUME  {Flume}"
+GalleryWrong<localizes> : message = "The beam misses the seal. Check the mirror station and the lens image."
+WindwellWrong<localizes> : message = "The well stays unprimed. Check the vent and the flume's arches."
+LeoFocused<localizes> : message = "Leo sigil set. Both exits open when Aquarius primes the well."
+AquariusPrimed<localizes> : message = "Aquarius sigil set. Both exits open when Leo focuses the beam."
+
+house_of_twelve_stage_five := class(creative_device, codex_study_host):
+    @editable
+    Leo : sun_gallery_devices = sun_gallery_devices{}
+    @editable
+    Aquarius : windwell_devices = windwell_devices{}
+    @editable
+    Feedback : hud_message_device = hud_message_device{}
+    @editable
+    Sigils : tracker_device = tracker_device{}
+    @editable
+    StageCleared : trigger_device = trigger_device{}
+    @editable
+    Campaign : []house_of_twelve_zodiac_progression = array{}
+
+    PairNumber : int = 5
+    MirrorOptions : []message = array{StageFiveUnset, GalleryEast, GalleryZenith, GalleryWest}
+    LensOptions : []message = array{StageFiveUnset, GalleryAmber, GalleryClear, GalleryViolet}
+    VentOptions : []message = array{StageFiveUnset, WindwellLow, WindwellMiddle, WindwellHigh}
+    FlumeOptions : []message = array{StageFiveUnset, WindwellLeft, WindwellCenter, WindwellRight}
+    ZenithIndex : int = 2
+    ClearIndex : int = 2
+    HighIndex : int = 3
+    CenterIndex : int = 2
+
+    var Wings : zodiac_wing_roster = zodiac_wing_roster{}
+    var Ready : logic = false
+    var ToLeo : ?zodiac_codex_route = false
+    var ToAquarius : ?zodiac_codex_route = false
+    var MirrorIndex : int = 0
+    var LensIndex : int = 0
+    var VentIndex : int = 0
+    var FlumeIndex : int = 0
+    var BeamFocused : logic = false
+    var WellPrimed : logic = false
+    var PairCleared : logic = false
+
+    OnBegin<override>()<suspends> : void =
+        Leo.ExitBarrier.Enable()
+        Aquarius.ExitBarrier.Enable()
+        RefreshGallery()
+        RefreshWindwell()
+        for (Lamp : Leo.FocusedLamps):
+            Lamp.TurnOff()
+        for (Lamp : Aquarius.PrimedLamps):
+            Lamp.TurnOff()
+        if (Progression := Campaign[0]):
+            set Wings = Progression.Wings
+        Playspace := GetPlayspace()
+        Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+        Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        for (Member : Playspace.GetPlayers()):
+            Wings.Assign(Member)
+
+        Mode := ResolveZodiacDifficulty(stage_one_difficulty.Easy, Campaign)
+        if (Mode <> stage_one_difficulty.Easy):
+            WriteZodiacBoard(Leo.Status, StageFiveEasyOnly)
+            WriteZodiacBoard(Aquarius.Status, StageFiveEasyOnly)
+            WriteZodiacBoard(Leo.Bridge.Incoming, StageFiveEasyOnly)
+            WriteZodiacBoard(Aquarius.Bridge.Incoming, StageFiveEasyOnly)
+            return
+
+        GalleryRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Aquarius.Bridge, Leo.Bridge, SunGalleryPage, false)
+        WellRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Leo.Bridge, Aquarius.Bridge, WindwellPage, false)
+        set ToLeo = option{GalleryRoute}
+        set ToAquarius = option{WellRoute}
+        GalleryRoute.SetUp()
+        WellRoute.SetUp()
+        Leo.Mirror.InteractedWithEvent.Subscribe(ChangeMirror)
+        Leo.Lens.InteractedWithEvent.Subscribe(ChangeLens)
+        Leo.Focus.InteractedWithEvent.Subscribe(FocusBeam)
+        Aquarius.Vent.InteractedWithEvent.Subscribe(ChangeVent)
+        Aquarius.Flume.InteractedWithEvent.Subscribe(ChangeFlume)
+        Aquarius.Prime.InteractedWithEvent.Subscribe(PrimeWell)
+        set Ready = true
+
+    AssignPlayer(Member : player) : void =
+        Wings.Assign(Member)
+
+    RemovePlayer(Member : player) : void =
+        Wings.Remove(Member)
+
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+        if (PairCleared?):
+            Notify(Actor, StageFiveCleared)
+            return false
+        if (not Ready?):
+            return false
+        if (Progression := Campaign[0]):
+            Open := Progression.CanPlayPair(PairNumber)
+            if (not Open?):
+                Notify(Actor, StageFiveLocked)
+                return false
+        if (Member := player[Actor]):
+            Allowed := Wings.CanUse(Member, Wing)
+            if (Allowed?):
+                return true
+            Notify(Actor, StageFiveWrongWing)
+        false
+
+    CanWork(Actor : agent, Wing : zodiac_wing, Solved : logic, Waiting : message, Route : ?zodiac_codex_route) : logic =
+        Allowed := CanUseWing(Actor, Wing)
+        if (not Allowed?):
+            return false
+        if (Solved?):
+            Notify(Actor, Waiting)
+            return false
+        if (Incoming := Route?):
+            return Incoming.CanRead(Actor)
+        false
+
+    ChangeMirror(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, ToLeo)
+        if (Allowed?):
+            set MirrorIndex = NextZodiacOption(MirrorIndex, MirrorOptions.Length)
+            RefreshGallery()
+
+    ChangeLens(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, ToLeo)
+        if (Allowed?):
+            set LensIndex = NextZodiacOption(LensIndex, LensOptions.Length)
+            RefreshGallery()
+
+    FocusBeam(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, ToLeo)
+        if (not Allowed?):
+            return
+        if (MirrorIndex = ZenithIndex, LensIndex = ClearIndex):
+            set BeamFocused = true
+            WriteZodiacBoard(Leo.Status, LeoFocused)
+            for (Lamp : Leo.FocusedLamps):
+                Lamp.TurnOn()
+            CheckPair(Actor, LeoFocused)
+        else:
+            Notify(Actor, GalleryWrong)
+
+    ChangeVent(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, ToAquarius)
+        if (Allowed?):
+            set VentIndex = NextZodiacOption(VentIndex, VentOptions.Length)
+            RefreshWindwell()
+
+    ChangeFlume(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, ToAquarius)
+        if (Allowed?):
+            set FlumeIndex = NextZodiacOption(FlumeIndex, FlumeOptions.Length)
+            RefreshWindwell()
+
+    PrimeWell(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, ToAquarius)
+        if (not Allowed?):
+            return
+        if (VentIndex = HighIndex, FlumeIndex = CenterIndex):
+            set WellPrimed = true
+            WriteZodiacBoard(Aquarius.Status, AquariusPrimed)
+            for (Lamp : Aquarius.PrimedLamps):
+                Lamp.TurnOn()
+            CheckPair(Actor, AquariusPrimed)
+        else:
+            Notify(Actor, WindwellWrong)
+
+    RefreshGallery() : void =
+        SetSelection(Leo.MirrorLamps, MirrorIndex)
+        SetSelection(Leo.LensLamps, LensIndex)
+        if (Station := MirrorOptions[MirrorIndex], Filter := LensOptions[LensIndex]):
+            WriteZodiacBoard(Leo.Status, GalleryStatus(Localize(Station), Localize(Filter)))
+
+    RefreshWindwell() : void =
+        SetSelection(Aquarius.VentLamps, VentIndex)
+        SetSelection(Aquarius.FlumeLamps, FlumeIndex)
+        if (Height := VentOptions[VentIndex], Channel := FlumeOptions[FlumeIndex]):
+            WriteZodiacBoard(Aquarius.Status, WindwellStatus(Localize(Height), Localize(Channel)))
+
+    SetSelection(Lamps : []customizable_light_device, Selection : int) : void =
+        for (Index -> Lamp : Lamps):
+            if (Index + 1 = Selection):
+                Lamp.TurnOn()
+            else:
+                Lamp.TurnOff()
+
+    CheckPair(Actor : agent, WaitingForPartner : message) : void =
+        if (PairCleared?):
+            return
+        if (BeamFocused?, WellPrimed?):
+            if (Progression := Campaign[0]):
+                Accepted := Progression.TryCompletePair(PairNumber)
+                if (not Accepted?):
+                    return
+            else:
+                NewSigilTotal := Sigils.GetValue(Actor) + 2
+                Sigils.SetValue(Actor, NewSigilTotal)
+            set PairCleared = true
+            Leo.ExitBarrier.Disable()
+            Aquarius.ExitBarrier.Disable()
+            WriteZodiacBoard(Leo.Status, StageFiveClearBoard)
+            WriteZodiacBoard(Aquarius.Status, StageFiveClearBoard)
+            Feedback.Show(StageFiveCleared, 8.0)
+            StageCleared.Trigger(Actor)
+        else:
+            Notify(Actor, WaitingForPartner)
+
+    Notify<override>(Actor : agent, Text : message) : void =
+        Feedback.Show(Actor, Text, 5.0)
