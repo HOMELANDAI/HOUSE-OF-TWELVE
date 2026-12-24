@@ -1,6 +1,7 @@
 using { /Fortnite.com/Devices }
 using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
 
 ZodiacGatesOpening<localizes> : message = "Both sigils set. The paired passages are opening."
 
@@ -22,11 +23,32 @@ RestoreZodiacPropPoses(Poses : []zodiac_prop_pose) : void =
         if (Prop.IsValid[], Prop.TeleportTo[Pose.Rest.Translation, Pose.Rest.Rotation]):
             Prop.Show()
 
-# Own the latch across the suspended gate motion and defer a standalone
-# award if the playspace empties midway through the presentation.
+# Keep the pair's controls and gate motion scoped to one run.
 zodiac_pair_exit_flow := class:
     var Opening : logic = false
     var StandaloneSigilsDue : logic = false
+    var RoundRevision : int = 0
+    var Home : []zodiac_prop_pose = array{}
+    var Subscriptions : []cancelable = array{}
+    RoundStopped : event(logic) = event(logic){}
+
+    Stop() : void =
+        set Opening = false
+        set StandaloneSigilsDue = false
+        set RoundRevision = RoundRevision + 1
+        RoundStopped.Signal(true)
+        for (Subscription : Subscriptions):
+            Subscription.Cancel()
+        set Subscriptions = array{}
+
+    RestoreExits(DayLeaves : []creative_prop, DayBarrier : barrier_device,
+        NightLeaves : []creative_prop, NightBarrier : barrier_device) : void =
+        DayBarrier.Enable()
+        NightBarrier.Enable()
+        if (Home.Length = 0):
+            set Home = CaptureZodiacPropPoses(DayLeaves + NightLeaves)
+        else:
+            RestoreZodiacPropPoses(Home)
 
     Begin(Campaign : []house_of_twelve_zodiac_progression, PairNumber : int) : logic =
         if (Opening?):
@@ -38,7 +60,24 @@ zodiac_pair_exit_flow := class:
         set Opening = true
         true
 
+    OpenForRound(StartingRevision : int, DayLeaves : []creative_prop, DayBarrier : barrier_device,
+        NightLeaves : []creative_prop, NightBarrier : barrier_device)<suspends> : logic =
+        if (StartingRevision <> RoundRevision or not Opening?):
+            return false
+        Opened := race:
+            block:
+                RoundStopped.Await()
+                false
+            block:
+                OpenZodiacPairExits(DayLeaves, DayBarrier, NightLeaves, NightBarrier)
+                true
+        if (Opened?, StartingRevision = RoundRevision, Opening?):
+            return true
+        false
+
     Finish(Campaign : []house_of_twelve_zodiac_progression, PairNumber : int, Sigils : tracker_device, Recipient : ?agent) : logic =
+        if (not Opening?):
+            return false
         set Opening = false
         if (Progression := Campaign[0]):
             return Progression.TryCompletePair(PairNumber)

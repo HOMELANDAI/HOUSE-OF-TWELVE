@@ -270,6 +270,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create the native `HouseOfTwelve` island, record its UEFN version, and compile Verse. In the first solo Fortnite session, restart during a drawer reveal and gate opening, then check the replay and invite a second player after solo passes. Extend the same restart checks to the later pairs during full-wing integration.
 - **Overall completion** 10% of the Zodiac release roadmap. The first native build, live playtests, release checks, and verified publication are still pending.
 
+## Full Zodiac replay report
+
+- **Completed** Extended round cleanup to Taurus through Pisces and restored the Ophiuchus door poses on restart. Six consecutive local campaigns on the same devices covered all three difficulties and both play counts. Each run reset the relic count, chamber controls, and finale, awarded twelve sigils, and finished once. Local motion tests restarted every later pair and the sanctuary during a door move and then cleared the new run. Blender rechecked the packaged gate and sanctuary meshes.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile Verse. Start with the Stage 1 solo playtest, then add the second player. Verify the same-session restart and full-wing progression in Fortnite after assembling the rest of the island.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verification of the published island remain pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

@@ -126,35 +126,74 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     OnBegin<override>()<suspends> : void =
-        Cancer.ExitBarrier.Enable()
-        Capricorn.ExitBarrier.Enable()
-        RefreshCistern()
-        RefreshSummit()
+        StopRound()
+        Revision := ExitFlow.RoundRevision
+        ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
+        else:
+            set Wings = zodiac_wing_roster{}
         Playspace := GetPlayspace()
-        Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
-        Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        Joined := Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+        Left := Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        set ExitFlow.Subscriptions = array{Joined, Left}
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        if (Revision <> ExitFlow.RoundRevision):
+            return
         Configured := PrepareEvidence(Mode)
         if (not Configured?):
             return
 
         if (not ExpertBridge?):
             SetUpCodex()
-        Cancer.Inlet.InteractedWithEvent.Subscribe(ChangeInlet)
-        Cancer.Drain.InteractedWithEvent.Subscribe(ChangeDrain)
-        Cancer.SealCistern.InteractedWithEvent.Subscribe(SealCistern)
-        Capricorn.Iron.InteractedWithEvent.Subscribe(LoadIron)
-        Capricorn.Tin.InteractedWithEvent.Subscribe(LoadTin)
-        Capricorn.Lead.InteractedWithEvent.Subscribe(LoadLead)
-        Capricorn.Ridge.InteractedWithEvent.Subscribe(BraceRidge)
-        Capricorn.Scree.InteractedWithEvent.Subscribe(BraceScree)
-        Capricorn.Hoist.InteractedWithEvent.Subscribe(Hoist)
+        set ExitFlow.Subscriptions = ExitFlow.Subscriptions + array{
+            Cancer.Inlet.InteractedWithEvent.Subscribe(ChangeInlet),
+            Cancer.Drain.InteractedWithEvent.Subscribe(ChangeDrain),
+            Cancer.SealCistern.InteractedWithEvent.Subscribe(SealCistern),
+            Capricorn.Iron.InteractedWithEvent.Subscribe(LoadIron),
+            Capricorn.Tin.InteractedWithEvent.Subscribe(LoadTin),
+            Capricorn.Lead.InteractedWithEvent.Subscribe(LoadLead),
+            Capricorn.Ridge.InteractedWithEvent.Subscribe(BraceRidge),
+            Capricorn.Scree.InteractedWithEvent.Subscribe(BraceScree),
+            Capricorn.Hoist.InteractedWithEvent.Subscribe(Hoist)
+        }
         set Ready = true
+
+    OnEnd<override>() : void =
+        StopRound()
+
+    StopRound() : void =
+        set Ready = false
+        ExitFlow.Stop()
+        StopZodiacEvidence(CancerStudy, CapricornStudy, ExpertBridge)
+        set CancerStudy = false
+        set CapricornStudy = false
+        set ExpertBridge = false
+        if (Route := ToCancer?):
+            Route.Stop()
+            set ToCancer = false
+        if (Route := ToCapricorn?):
+            Route.Stop()
+            set ToCapricorn = false
+
+    ResetPuzzle() : void =
+        if (PairCleared?, Campaign.Length = 0):
+            Sigils.SetValue(0)
+        set InletIndex = 0
+        set DrainIndex = 0
+        set WeightIndex = 0
+        set AnchorIndex = 0
+        set CisternSealed = false
+        set WinchHoisted = false
+        set PairCleared = false
+        ExitFlow.RestoreExits(Cancer.ExitLeaves, Cancer.ExitBarrier, Capricorn.ExitLeaves, Capricorn.ExitBarrier)
+        Cancer.Bridge.Reset()
+        Capricorn.Bridge.Reset()
+        RefreshCistern()
+        RefreshSummit()
 
     PrepareEvidence(Mode : stage_one_difficulty) : logic =
         for (Devices : Cancer.Study):
@@ -352,7 +391,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
                 Lamp.TurnOff()
 
     CheckPair(Actor : agent, WaitingForPartner : message) : void =
-        if (PairCleared?):
+        if (not Ready? or PairCleared?):
             return
         if (CisternSealed?, WinchHoisted?):
             Starting := ExitFlow.Begin(Campaign, PairNumber)
@@ -360,15 +399,17 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
                 return
             if (Cancer.ExitLeaves.Length > 0 or Capricorn.ExitLeaves.Length > 0):
                 Feedback.Show(ZodiacGatesOpening, 4.0)
-                spawn{OpenPairedExits(Actor)}
+                Revision := ExitFlow.RoundRevision
+                spawn{OpenPairedExits(Actor, Revision)}
             else:
                 FinishPairClear(Actor)
         else:
             Notify(Actor, WaitingForPartner)
 
-    OpenPairedExits(Actor : agent)<suspends> : void =
-        OpenZodiacPairExits(Cancer.ExitLeaves, Cancer.ExitBarrier, Capricorn.ExitLeaves, Capricorn.ExitBarrier)
-        FinishPairClear(Actor)
+    OpenPairedExits(Actor : agent, Revision : int)<suspends> : void =
+        Opened := ExitFlow.OpenForRound(Revision, Cancer.ExitLeaves, Cancer.ExitBarrier, Capricorn.ExitLeaves, Capricorn.ExitBarrier)
+        if (Opened?):
+            FinishPairClear(Actor)
 
     FinishPairClear(Actor : agent) : void =
         Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)

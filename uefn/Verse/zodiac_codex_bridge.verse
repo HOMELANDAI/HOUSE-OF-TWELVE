@@ -8,6 +8,11 @@ zodiac_codex_console_devices := class<concrete>():
     @editable
     Incoming : billboard_device = billboard_device{}
 
+    Reset() : void =
+        Send.Disable()
+        Incoming.ShowText()
+        WriteZodiacBoard(Incoming, BridgeWaitingForPage)
+
 BridgeWaitingForPage<localizes> : message = "Your Codex page is at the opposite wing's bridge console."
 BridgePageSent<localizes> : message = "Your page is on the opposite wing's Codex board."
 
@@ -19,10 +24,18 @@ zodiac_codex_route := class:
     Page : message
     SenderStudy : ?zodiac_codex_study
     var Sent : logic = false
+    var Subscription : ?cancelable = false
 
     SetUp() : void =
-        WriteZodiacBoard(ReceiverBoard, BridgeWaitingForPage)
-        SendButton.InteractedWithEvent.Subscribe(Send)
+        SendButton.Enable()
+        Handle := SendButton.InteractedWithEvent.Subscribe(Send)
+        set Subscription = option{Handle}
+
+    Stop() : void =
+        if (Handle := Subscription?):
+            Handle.Cancel()
+            set Subscription = false
+        SendButton.Disable()
 
     Send(Actor : agent) : void =
         Allowed := Stage.CanUseWing(Actor, SenderWing, zodiac_teammate.Reader)

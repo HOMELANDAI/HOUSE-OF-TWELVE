@@ -131,38 +131,77 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     OnBegin<override>()<suspends> : void =
-        Virgo.ExitBarrier.Enable()
-        Pisces.ExitBarrier.Enable()
-        RefreshHerbarium()
-        RefreshCurrent()
-        for (Lamp : Virgo.SealedLamps):
-            Lamp.TurnOff()
-        for (Lamp : Pisces.JoinedLamps):
-            Lamp.TurnOff()
+        StopRound()
+        Revision := ExitFlow.RoundRevision
+        ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
+        else:
+            set Wings = zodiac_wing_roster{}
         Playspace := GetPlayspace()
-        Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
-        Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        Joined := Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+        Left := Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        set ExitFlow.Subscriptions = array{Joined, Left}
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        if (Revision <> ExitFlow.RoundRevision):
+            return
         Configured := PrepareEvidence(Mode)
         if (not Configured?):
             return
 
         if (not ExpertBridge?):
             SetUpCodex()
-        Virgo.Aster.InteractedWithEvent.Subscribe(ChooseAster)
-        Virgo.Mint.InteractedWithEvent.Subscribe(ChooseMint)
-        Virgo.Clover.InteractedWithEvent.Subscribe(ChooseClover)
-        Virgo.Drawer.InteractedWithEvent.Subscribe(ChangeDrawer)
-        Virgo.Seal.InteractedWithEvent.Subscribe(SealHerbarium)
-        Pisces.Silver.InteractedWithEvent.Subscribe(TurnSilver)
-        Pisces.Bronze.InteractedWithEvent.Subscribe(TurnBronze)
-        Pisces.Join.InteractedWithEvent.Subscribe(JoinCurrents)
+        set ExitFlow.Subscriptions = ExitFlow.Subscriptions + array{
+            Virgo.Aster.InteractedWithEvent.Subscribe(ChooseAster),
+            Virgo.Mint.InteractedWithEvent.Subscribe(ChooseMint),
+            Virgo.Clover.InteractedWithEvent.Subscribe(ChooseClover),
+            Virgo.Drawer.InteractedWithEvent.Subscribe(ChangeDrawer),
+            Virgo.Seal.InteractedWithEvent.Subscribe(SealHerbarium),
+            Pisces.Silver.InteractedWithEvent.Subscribe(TurnSilver),
+            Pisces.Bronze.InteractedWithEvent.Subscribe(TurnBronze),
+            Pisces.Join.InteractedWithEvent.Subscribe(JoinCurrents)
+        }
         set Ready = true
+
+    OnEnd<override>() : void =
+        StopRound()
+
+    StopRound() : void =
+        set Ready = false
+        ExitFlow.Stop()
+        StopZodiacEvidence(VirgoStudy, PiscesStudy, ExpertBridge)
+        set VirgoStudy = false
+        set PiscesStudy = false
+        set ExpertBridge = false
+        if (Route := ToVirgo?):
+            Route.Stop()
+            set ToVirgo = false
+        if (Route := ToPisces?):
+            Route.Stop()
+            set ToPisces = false
+
+    ResetPuzzle() : void =
+        if (PairCleared?, Campaign.Length = 0):
+            Sigils.SetValue(0)
+        set SpecimenIndex = 0
+        set DrawerIndex = 0
+        set SilverIndex = 0
+        set BronzeIndex = 0
+        set HerbariumSealed = false
+        set CurrentsJoined = false
+        set PairCleared = false
+        ExitFlow.RestoreExits(Virgo.ExitLeaves, Virgo.ExitBarrier, Pisces.ExitLeaves, Pisces.ExitBarrier)
+        Virgo.Bridge.Reset()
+        Pisces.Bridge.Reset()
+        RefreshHerbarium()
+        RefreshCurrent()
+        for (Lamp : Virgo.SealedLamps):
+            Lamp.TurnOff()
+        for (Lamp : Pisces.JoinedLamps):
+            Lamp.TurnOff()
 
     PrepareEvidence(Mode : stage_one_difficulty) : logic =
         for (Devices : Virgo.Study):
@@ -338,7 +377,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
                 Lamp.TurnOff()
 
     CheckPair(Actor : agent, WaitingForPartner : message) : void =
-        if (PairCleared?):
+        if (not Ready? or PairCleared?):
             return
         if (HerbariumSealed?, CurrentsJoined?):
             Starting := ExitFlow.Begin(Campaign, PairNumber)
@@ -346,15 +385,17 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
                 return
             if (Virgo.ExitLeaves.Length > 0 or Pisces.ExitLeaves.Length > 0):
                 Feedback.Show(ZodiacGatesOpening, 4.0)
-                spawn{OpenPairedExits(Actor)}
+                Revision := ExitFlow.RoundRevision
+                spawn{OpenPairedExits(Actor, Revision)}
             else:
                 FinishPairClear(Actor)
         else:
             Notify(Actor, WaitingForPartner)
 
-    OpenPairedExits(Actor : agent)<suspends> : void =
-        OpenZodiacPairExits(Virgo.ExitLeaves, Virgo.ExitBarrier, Pisces.ExitLeaves, Pisces.ExitBarrier)
-        FinishPairClear(Actor)
+    OpenPairedExits(Actor : agent, Revision : int)<suspends> : void =
+        Opened := ExitFlow.OpenForRound(Revision, Virgo.ExitLeaves, Virgo.ExitBarrier, Pisces.ExitLeaves, Pisces.ExitBarrier)
+        if (Opened?):
+            FinishPairClear(Actor)
 
     FinishPairClear(Actor : agent) : void =
         Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)

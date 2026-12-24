@@ -131,36 +131,75 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     OnBegin<override>()<suspends> : void =
-        Leo.ExitBarrier.Enable()
-        Aquarius.ExitBarrier.Enable()
-        RefreshGallery()
-        RefreshWindwell()
-        for (Lamp : Leo.FocusedLamps):
-            Lamp.TurnOff()
-        for (Lamp : Aquarius.PrimedLamps):
-            Lamp.TurnOff()
+        StopRound()
+        Revision := ExitFlow.RoundRevision
+        ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
+        else:
+            set Wings = zodiac_wing_roster{}
         Playspace := GetPlayspace()
-        Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
-        Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        Joined := Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+        Left := Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        set ExitFlow.Subscriptions = array{Joined, Left}
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        if (Revision <> ExitFlow.RoundRevision):
+            return
         Configured := PrepareEvidence(Mode)
         if (not Configured?):
             return
 
         if (not ExpertBridge?):
             SetUpCodex()
-        Leo.Mirror.InteractedWithEvent.Subscribe(ChangeMirror)
-        Leo.Lens.InteractedWithEvent.Subscribe(ChangeLens)
-        Leo.Focus.InteractedWithEvent.Subscribe(FocusBeam)
-        Aquarius.Vent.InteractedWithEvent.Subscribe(ChangeVent)
-        Aquarius.Flume.InteractedWithEvent.Subscribe(ChangeFlume)
-        Aquarius.Prime.InteractedWithEvent.Subscribe(PrimeWell)
+        set ExitFlow.Subscriptions = ExitFlow.Subscriptions + array{
+            Leo.Mirror.InteractedWithEvent.Subscribe(ChangeMirror),
+            Leo.Lens.InteractedWithEvent.Subscribe(ChangeLens),
+            Leo.Focus.InteractedWithEvent.Subscribe(FocusBeam),
+            Aquarius.Vent.InteractedWithEvent.Subscribe(ChangeVent),
+            Aquarius.Flume.InteractedWithEvent.Subscribe(ChangeFlume),
+            Aquarius.Prime.InteractedWithEvent.Subscribe(PrimeWell)
+        }
         set Ready = true
+
+    OnEnd<override>() : void =
+        StopRound()
+
+    StopRound() : void =
+        set Ready = false
+        ExitFlow.Stop()
+        StopZodiacEvidence(LeoStudy, AquariusStudy, ExpertBridge)
+        set LeoStudy = false
+        set AquariusStudy = false
+        set ExpertBridge = false
+        if (Route := ToLeo?):
+            Route.Stop()
+            set ToLeo = false
+        if (Route := ToAquarius?):
+            Route.Stop()
+            set ToAquarius = false
+
+    ResetPuzzle() : void =
+        if (PairCleared?, Campaign.Length = 0):
+            Sigils.SetValue(0)
+        set MirrorIndex = 0
+        set LensIndex = 0
+        set VentIndex = 0
+        set FlumeIndex = 0
+        set BeamFocused = false
+        set WellPrimed = false
+        set PairCleared = false
+        ExitFlow.RestoreExits(Leo.ExitLeaves, Leo.ExitBarrier, Aquarius.ExitLeaves, Aquarius.ExitBarrier)
+        Leo.Bridge.Reset()
+        Aquarius.Bridge.Reset()
+        RefreshGallery()
+        RefreshWindwell()
+        for (Lamp : Leo.FocusedLamps):
+            Lamp.TurnOff()
+        for (Lamp : Aquarius.PrimedLamps):
+            Lamp.TurnOff()
 
     PrepareEvidence(Mode : stage_one_difficulty) : logic =
         for (Devices : Leo.Study):
@@ -322,7 +361,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
                 Lamp.TurnOff()
 
     CheckPair(Actor : agent, WaitingForPartner : message) : void =
-        if (PairCleared?):
+        if (not Ready? or PairCleared?):
             return
         if (BeamFocused?, WellPrimed?):
             Starting := ExitFlow.Begin(Campaign, PairNumber)
@@ -330,15 +369,17 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
                 return
             if (Leo.ExitLeaves.Length > 0 or Aquarius.ExitLeaves.Length > 0):
                 Feedback.Show(ZodiacGatesOpening, 4.0)
-                spawn{OpenPairedExits(Actor)}
+                Revision := ExitFlow.RoundRevision
+                spawn{OpenPairedExits(Actor, Revision)}
             else:
                 FinishPairClear(Actor)
         else:
             Notify(Actor, WaitingForPartner)
 
-    OpenPairedExits(Actor : agent)<suspends> : void =
-        OpenZodiacPairExits(Leo.ExitLeaves, Leo.ExitBarrier, Aquarius.ExitLeaves, Aquarius.ExitBarrier)
-        FinishPairClear(Actor)
+    OpenPairedExits(Actor : agent, Revision : int)<suspends> : void =
+        Opened := ExitFlow.OpenForRound(Revision, Leo.ExitLeaves, Leo.ExitBarrier, Aquarius.ExitLeaves, Aquarius.ExitBarrier)
+        if (Opened?):
+            FinishPairClear(Actor)
 
     FinishPairClear(Actor : agent) : void =
         Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)

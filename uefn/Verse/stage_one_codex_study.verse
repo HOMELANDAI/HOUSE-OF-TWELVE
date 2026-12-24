@@ -258,3 +258,11 @@ MakeHallOfScalesStudy(Stage : codex_study_host, Devices : stage_one_study_device
             CorrectChoice := 1
         }
     }
+
+StopZodiacEvidence(DayStudy : ?zodiac_codex_study, NightStudy : ?zodiac_codex_study, Relay : ?zodiac_expert_bridge) : void =
+    if (Study := DayStudy?):
+        Study.Stop()
+    if (Study := NightStudy?):
+        Study.Stop()
+    if (Bridge := Relay?):
+        Bridge.Stop()

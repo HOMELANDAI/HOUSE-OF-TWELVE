@@ -122,32 +122,71 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     OnBegin<override>()<suspends> : void =
-        Gemini.ExitBarrier.Enable()
-        Sagittarius.ExitBarrier.Enable()
-        RefreshLanterns()
-        RefreshMeridian()
+        StopRound()
+        Revision := ExitFlow.RoundRevision
+        ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
+        else:
+            set Wings = zodiac_wing_roster{}
         Playspace := GetPlayspace()
-        Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
-        Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        Joined := Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+        Left := Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        set ExitFlow.Subscriptions = array{Joined, Left}
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        if (Revision <> ExitFlow.RoundRevision):
+            return
         Configured := PrepareEvidence(Mode)
         if (not Configured?):
             return
 
         if (not ExpertBridge?):
             SetUpCodex()
-        Gemini.Dawn.InteractedWithEvent.Subscribe(ChangeDawn)
-        Gemini.Dusk.InteractedWithEvent.Subscribe(ChangeDusk)
-        Gemini.JoinLanterns.InteractedWithEvent.Subscribe(JoinLanterns)
-        Sagittarius.Metal.InteractedWithEvent.Subscribe(ChangeMetal)
-        Sagittarius.Element.InteractedWithEvent.Subscribe(ChangeElement)
-        Sagittarius.SealSighting.InteractedWithEvent.Subscribe(SealSighting)
+        set ExitFlow.Subscriptions = ExitFlow.Subscriptions + array{
+            Gemini.Dawn.InteractedWithEvent.Subscribe(ChangeDawn),
+            Gemini.Dusk.InteractedWithEvent.Subscribe(ChangeDusk),
+            Gemini.JoinLanterns.InteractedWithEvent.Subscribe(JoinLanterns),
+            Sagittarius.Metal.InteractedWithEvent.Subscribe(ChangeMetal),
+            Sagittarius.Element.InteractedWithEvent.Subscribe(ChangeElement),
+            Sagittarius.SealSighting.InteractedWithEvent.Subscribe(SealSighting)
+        }
         set Ready = true
+
+    OnEnd<override>() : void =
+        StopRound()
+
+    StopRound() : void =
+        set Ready = false
+        ExitFlow.Stop()
+        StopZodiacEvidence(GeminiStudy, SagittariusStudy, ExpertBridge)
+        set GeminiStudy = false
+        set SagittariusStudy = false
+        set ExpertBridge = false
+        if (Route := ToGemini?):
+            Route.Stop()
+            set ToGemini = false
+        if (Route := ToSagittarius?):
+            Route.Stop()
+            set ToSagittarius = false
+
+    ResetPuzzle() : void =
+        if (PairCleared?, Campaign.Length = 0):
+            Sigils.SetValue(0)
+        set DawnTwin = 0
+        set DuskTwin = 0
+        set SelectedMetal = 0
+        set SelectedElement = 0
+        set LanternsJoined = false
+        set SightingSealed = false
+        set PairCleared = false
+        ExitFlow.RestoreExits(Gemini.ExitLeaves, Gemini.ExitBarrier, Sagittarius.ExitLeaves, Sagittarius.ExitBarrier)
+        Gemini.Bridge.Reset()
+        Sagittarius.Bridge.Reset()
+        RefreshLanterns()
+        RefreshMeridian()
 
     PrepareEvidence(Mode : stage_one_difficulty) : logic =
         for (Devices : Gemini.Study):
@@ -319,7 +358,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
                 Lamp.TurnOff()
 
     CheckPair(Actor : agent, WaitingForPartner : message) : void =
-        if (PairCleared?):
+        if (not Ready? or PairCleared?):
             return
         if (LanternsJoined?, SightingSealed?):
             Starting := ExitFlow.Begin(Campaign, PairNumber)
@@ -327,15 +366,17 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
                 return
             if (Gemini.ExitLeaves.Length > 0 or Sagittarius.ExitLeaves.Length > 0):
                 Feedback.Show(ZodiacGatesOpening, 4.0)
-                spawn{OpenPairedExits(Actor)}
+                Revision := ExitFlow.RoundRevision
+                spawn{OpenPairedExits(Actor, Revision)}
             else:
                 FinishPairClear(Actor)
         else:
             Notify(Actor, WaitingForPartner)
 
-    OpenPairedExits(Actor : agent)<suspends> : void =
-        OpenZodiacPairExits(Gemini.ExitLeaves, Gemini.ExitBarrier, Sagittarius.ExitLeaves, Sagittarius.ExitBarrier)
-        FinishPairClear(Actor)
+    OpenPairedExits(Actor : agent, Revision : int)<suspends> : void =
+        Opened := ExitFlow.OpenForRound(Revision, Gemini.ExitLeaves, Gemini.ExitBarrier, Sagittarius.ExitLeaves, Sagittarius.ExitBarrier)
+        if (Opened?):
+            FinishPairClear(Actor)
 
     FinishPairClear(Actor : agent) : void =
         Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)

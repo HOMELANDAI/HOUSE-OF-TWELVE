@@ -114,22 +114,23 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
     var ExpertBridge : ?zodiac_expert_bridge = false
 
     OnBegin<override>()<suspends> : void =
-        Taurus.ExitBarrier.Enable()
-        Scorpio.ExitBarrier.Enable()
-        WriteBoard(Taurus.Codex, VaultAwaitingPage)
-        WriteBoard(Scorpio.Codex, ArchiveAwaitingPage)
-        RefreshVault()
-        RefreshArchive()
-
+        StopRound()
+        Revision := ExitFlow.RoundRevision
+        ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
+        else:
+            set Wings = zodiac_wing_roster{}
         Playspace := GetPlayspace()
-        Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
-        Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
+        Joined := Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
+        Left := Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
+        set ExitFlow.Subscriptions = array{Joined, Left}
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        if (Revision <> ExitFlow.RoundRevision):
+            return
         SetUpCodexStudies(Mode)
         SetUpExpert(Mode)
         if (Campaign[0]):
@@ -140,17 +141,53 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
                 ShowEvidenceError(ZodiacExpertSetupMissing)
                 return
 
-        Taurus.SendArchivePage.InteractedWithEvent.Subscribe(SendArchivePage)
-        Taurus.Crown.InteractedWithEvent.Subscribe(ToggleCrown)
-        Taurus.Key.InteractedWithEvent.Subscribe(ToggleKey)
-        Taurus.Bell.InteractedWithEvent.Subscribe(ToggleBell)
-        Taurus.Seal.InteractedWithEvent.Subscribe(SealVault)
-        Scorpio.SendVaultPage.InteractedWithEvent.Subscribe(SendVaultPage)
-        Scorpio.Moon.InteractedWithEvent.Subscribe(RevealMoon)
-        Scorpio.Tide.InteractedWithEvent.Subscribe(RevealTide)
-        Scorpio.Root.InteractedWithEvent.Subscribe(RevealRoot)
-        Scorpio.Seal.InteractedWithEvent.Subscribe(SealArchive)
+        if (not ExpertBridge?):
+            Taurus.SendArchivePage.Enable()
+            Scorpio.SendVaultPage.Enable()
+        set ExitFlow.Subscriptions = ExitFlow.Subscriptions + array{
+            Taurus.SendArchivePage.InteractedWithEvent.Subscribe(SendArchivePage),
+            Taurus.Crown.InteractedWithEvent.Subscribe(ToggleCrown),
+            Taurus.Key.InteractedWithEvent.Subscribe(ToggleKey),
+            Taurus.Bell.InteractedWithEvent.Subscribe(ToggleBell),
+            Taurus.Seal.InteractedWithEvent.Subscribe(SealVault),
+            Scorpio.SendVaultPage.InteractedWithEvent.Subscribe(SendVaultPage),
+            Scorpio.Moon.InteractedWithEvent.Subscribe(RevealMoon),
+            Scorpio.Tide.InteractedWithEvent.Subscribe(RevealTide),
+            Scorpio.Root.InteractedWithEvent.Subscribe(RevealRoot),
+            Scorpio.Seal.InteractedWithEvent.Subscribe(SealArchive)
+        }
         set Ready = true
+
+    OnEnd<override>() : void =
+        StopRound()
+
+    StopRound() : void =
+        set Ready = false
+        ExitFlow.Stop()
+        StopZodiacEvidence(TaurusStudy, ScorpioStudy, ExpertBridge)
+        set TaurusStudy = false
+        set ScorpioStudy = false
+        set ExpertBridge = false
+
+    ResetPuzzle() : void =
+        if (PairCleared?, Campaign.Length = 0):
+            Sigils.SetValue(0)
+        set HeldOfferings = array{true, true, true}
+        set WitnessesRevealed = 0
+        set VaultPageReceived = false
+        set ArchivePageReceived = false
+        set VaultSolved = false
+        set ArchiveSolved = false
+        set PairCleared = false
+        ExitFlow.RestoreExits(Taurus.ExitLeaves, Taurus.ExitBarrier, Scorpio.ExitLeaves, Scorpio.ExitBarrier)
+        Taurus.Codex.ShowText()
+        Scorpio.Codex.ShowText()
+        Taurus.SendArchivePage.Disable()
+        Scorpio.SendVaultPage.Disable()
+        WriteBoard(Taurus.Codex, VaultAwaitingPage)
+        WriteBoard(Scorpio.Codex, ArchiveAwaitingPage)
+        RefreshVault()
+        RefreshArchive()
 
     OnPlayerAdded(Member : player) : void =
         Wings.Assign(Member)
@@ -378,7 +415,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             WriteBoard(Scorpio.Status, WitnessesNone)
 
     CheckPair(Actor : agent, WaitingForPartner : message) : void =
-        if (PairCleared?):
+        if (not Ready? or PairCleared?):
             return
         if (VaultSolved?, ArchiveSolved?):
             Starting := ExitFlow.Begin(Campaign, PairNumber)
@@ -386,15 +423,17 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
                 return
             if (Taurus.ExitLeaves.Length > 0 or Scorpio.ExitLeaves.Length > 0):
                 Feedback.Show(ZodiacGatesOpening, 4.0)
-                spawn{OpenPairedExits(Actor)}
+                Revision := ExitFlow.RoundRevision
+                spawn{OpenPairedExits(Actor, Revision)}
             else:
                 FinishPairClear(Actor)
         else:
             Feedback.Show(WaitingForPartner, 6.0)
 
-    OpenPairedExits(Actor : agent)<suspends> : void =
-        OpenZodiacPairExits(Taurus.ExitLeaves, Taurus.ExitBarrier, Scorpio.ExitLeaves, Scorpio.ExitBarrier)
-        FinishPairClear(Actor)
+    OpenPairedExits(Actor : agent, Revision : int)<suspends> : void =
+        Opened := ExitFlow.OpenForRound(Revision, Taurus.ExitLeaves, Taurus.ExitBarrier, Scorpio.ExitLeaves, Scorpio.ExitBarrier)
+        if (Opened?):
+            FinishPairClear(Actor)
 
     FinishPairClear(Actor : agent) : void =
         Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)

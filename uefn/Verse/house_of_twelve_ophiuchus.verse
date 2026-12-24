@@ -72,17 +72,20 @@ house_of_twelve_ophiuchus := class(creative_device):
     var SanctuaryOpen : logic = false
     var RunEnded : logic = false
     var RoundRevision : int = 0
+    var SanctuaryHome : []zodiac_prop_pose = array{}
+    RoundStopped : event(logic) = event(logic){}
     var Subscriptions : []cancelable = array{}
 
     OnBegin<override>()<suspends> : void =
-        StopWatching()
-        set RoundRevision = RoundRevision + 1
+        StopRound()
         set Head = ophiuchus_alignment{}
         set Tail = ophiuchus_alignment{}
-        set SanctuaryOpening = false
-        set SanctuaryOpen = false
         set RunEnded = false
         SanctuaryBarrier.Enable()
+        if (SanctuaryHome.Length = 0):
+            set SanctuaryHome = CaptureZodiacPropPoses(SanctuaryLeaves)
+        else:
+            RestoreZodiacPropPoses(SanctuaryHome)
         FinishRun.Disable()
         RefreshMark(DayHead, Head)
         RefreshMark(NightTail, Tail)
@@ -103,12 +106,13 @@ house_of_twelve_ophiuchus := class(creative_device):
             WriteZodiacBoard(NightTail.Incoming, OphiuchusNeedsCampaign)
 
     OnEnd<override>() : void =
+        StopRound()
+
+    StopRound() : void =
         set RoundRevision = RoundRevision + 1
         set SanctuaryOpening = false
         set SanctuaryOpen = false
-        StopWatching()
-
-    StopWatching() : void =
+        RoundStopped.Signal(true)
         for (Subscription : Subscriptions):
             Subscription.Cancel()
         set Subscriptions = array{}
@@ -208,9 +212,14 @@ house_of_twelve_ophiuchus := class(creative_device):
     OpenSanctuary(Actor : agent, Revision : int)<suspends> : void =
         if (Revision <> RoundRevision or not SanctuaryOpening?):
             return
-        OpenZodiacExit(SanctuaryLeaves, SanctuaryBarrier)
-        # A door move can finish after the round's devices have been reset.
-        if (Revision = RoundRevision, SanctuaryOpening?):
+        Opened := race:
+            block:
+                RoundStopped.Await()
+                false
+            block:
+                OpenZodiacExit(SanctuaryLeaves, SanctuaryBarrier)
+                true
+        if (Opened?, Revision = RoundRevision, SanctuaryOpening?):
             RevealSanctuary(Actor)
 
     RevealSanctuary(Actor : agent) : void =
