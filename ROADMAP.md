@@ -300,6 +300,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in native UEFN and record the editor version. Import the Stage 1 shell, overlays, and moving props from the refreshed kit. Verify the materials, collision, and hinges in the editor, compile Verse, and playtest Stage 1 solo before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. Native import and compilation, both Fortnite play modes, release checks, and published-island verification are pending.
 
+## Source recovery and native build handoff
+
+- **Completed** Checked the accessible GitHub repository history, branches, tags, releases, pull requests, and issues against the brief and handoff. The available history starts with this project's framework and later Verse implementation. Recorded the recovered Cold Forge rule and the provisional Zodiac work in the project framework. [Design provenance](https://github.com/HOMELANDAI/HOUSE-OF-TWELVE/blob/main/docs/README.md#design-provenance)
+- **Next** The release is waiting on a connected Windows desktop with native UEFN and Fortnite. Create `HouseOfTwelve` there, record the UEFN version, import the Stage 1 kit, compile Verse, and run the solo Fortnite playtest before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. The import kits and development checkpoint are ready for the native build. Live playtests, release checks, and published-island verification remain pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

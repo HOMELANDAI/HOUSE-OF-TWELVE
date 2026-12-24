@@ -4,6 +4,12 @@ An eerie escape-room adventure by **HomelandAI**. Twelve strangers awaken in a h
 
 The first Fortnite release follows the **Zodiac Wing** in Unreal Editor for Fortnite (UEFN). See the [release roadmap](../ROADMAP.md) for the build sessions, acceptance checks, and current completion percentage.
 
+## Design provenance
+
+The Draft 3 brief and Codex handoff establish the six Day and Night pairs, the split Codex, the three-teammate solo structure, and the three difficulty paths. They recover the Cold Forge's Tuesday and Emperor IV solution, name Libra's Hall of Scales, and specify twelve sigils, the Ophiuchus door, and 26 relics that unlock a projection room.
+
+The implemented Hall of Scales solution, the detailed designs for the ten later Zodiac chambers, the three teammate abilities, the Serpent Court puzzle, and the two extra relic locations are provisional development work. The cover art guides the visual treatment. The original floor plan, complete lock chains, and earlier Cold Forge build remain source-recovery items. The repository history records the start of this Fortnite implementation. [Framework commit](https://github.com/HOMELANDAI/HOUSE-OF-TWELVE/commit/683a004) · [First Stage 1 Verse commit](https://github.com/HOMELANDAI/HOUSE-OF-TWELVE/commit/4617bab)
+
 ## Zodiac Wing
 
 | Stage | Day Wing | Night Wing |
