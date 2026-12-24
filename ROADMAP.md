@@ -294,6 +294,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile Verse. Run Stage 1 solo first, then co-op. After connecting the full wing, verify the directions on both normal portal travel and the resume route in Fortnite.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verification of the published island are pending.
 
+## Zodiac asset import report
+
+- **Completed** Audited all 100 Zodiac FBXs in Blender. Cleaned 43 exports, removing 2,254 zero-area or near-zero-area triangles and repairing collapsed UVs. Compared the reimports against the previous kit and verified the visible surfaces, existing valid UVs, material assignments, pivots, and 285 collision hulls. Added the cleanup to the Blender exporter for future revisions.
+- **Next** Create `HouseOfTwelve` in native UEFN and record the editor version. Import the Stage 1 shell, overlays, and moving props from the refreshed kit. Verify the materials, collision, and hinges in the editor, compile Verse, and playtest Stage 1 solo before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. Native import and compilation, both Fortnite play modes, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
