@@ -246,6 +246,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create the native island, record its UEFN version, and compile the Verse source. Assemble Stage 1 with the saved settings and verify the two spawns, both exits, and the solo route in Fortnite. Bring in the second player after solo passes.
 - **Overall completion** 10% of the Zodiac release roadmap. The first live build and Fortnite playtest evidence are pending.
 
+## Paired gate presentation report
+
+- **Completed** Built a shared bronze Day gate and silver Night gate for Stages 2 through 6. Verified 20 hinge positions and ten frame placements in Blender. In local tests, the later pairs kept their Barriers active until the last leaf finished, then awarded two sigils and advanced once. Both solve orders, a damaged leaf, player departures, the full campaign, and the relic routes passed local checks.
+- **Next** Create the native UEFN island, record its editor version, and compile the current Verse source. Assemble Stage 1 and verify the solo route first in Fortnite. Test co-op and mount the shared gates when integrating the later pairs.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verified publication are still pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

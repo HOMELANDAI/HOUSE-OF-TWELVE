@@ -16,6 +16,8 @@ sun_gallery_devices := class<concrete>():
     Status : billboard_device = billboard_device{}
     @editable
     ExitBarrier : barrier_device = barrier_device{}
+    @editable
+    ExitLeaves : []creative_prop = array{}
     # Optional lights in East, Zenith, West order.
     @editable
     MirrorLamps : []customizable_light_device = array{}
@@ -42,6 +44,8 @@ windwell_devices := class<concrete>():
     Status : billboard_device = billboard_device{}
     @editable
     ExitBarrier : barrier_device = barrier_device{}
+    @editable
+    ExitLeaves : []creative_prop = array{}
     # Optional lights in Low, Middle, High order.
     @editable
     VentLamps : []customizable_light_device = array{}
@@ -124,6 +128,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     var BeamFocused : logic = false
     var WellPrimed : logic = false
     var PairCleared : logic = false
+    ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     OnBegin<override>()<suspends> : void =
         Leo.ExitBarrier.Enable()
@@ -209,6 +214,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
 
     AssignPlayer(Member : player) : void =
         Wings.Assign(Member)
+        ExitFlow.AwardStandaloneSigils(Sigils, Member)
 
     RemovePlayer(Member : player) : void =
         Wings.Remove(Member)
@@ -319,22 +325,33 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         if (PairCleared?):
             return
         if (BeamFocused?, WellPrimed?):
-            if (Progression := Campaign[0]):
-                Accepted := Progression.TryCompletePair(PairNumber)
-                if (not Accepted?):
-                    return
+            Starting := ExitFlow.Begin(Campaign, PairNumber)
+            if (not Starting?):
+                return
+            if (Leo.ExitLeaves.Length > 0 or Aquarius.ExitLeaves.Length > 0):
+                Feedback.Show(ZodiacGatesOpening, 4.0)
+                spawn{OpenPairedExits(Actor)}
             else:
-                NewSigilTotal := Sigils.GetValue(Actor) + 2
-                Sigils.SetValue(Actor, NewSigilTotal)
-            set PairCleared = true
-            Leo.ExitBarrier.Disable()
-            Aquarius.ExitBarrier.Disable()
-            WriteZodiacBoard(Leo.Status, StageFiveClearBoard)
-            WriteZodiacBoard(Aquarius.Status, StageFiveClearBoard)
-            Feedback.Show(StageFiveCleared, 8.0)
-            StageCleared.Trigger(Actor)
+                FinishPairClear(Actor)
         else:
             Notify(Actor, WaitingForPartner)
+
+    OpenPairedExits(Actor : agent)<suspends> : void =
+        OpenZodiacPairExits(Leo.ExitLeaves, Leo.ExitBarrier, Aquarius.ExitLeaves, Aquarius.ExitBarrier)
+        FinishPairClear(Actor)
+
+    FinishPairClear(Actor : agent) : void =
+        Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)
+        Accepted := ExitFlow.Finish(Campaign, PairNumber, Sigils, Recipient)
+        if (not Accepted?):
+            return
+        set PairCleared = true
+        Leo.ExitBarrier.Disable()
+        Aquarius.ExitBarrier.Disable()
+        WriteZodiacBoard(Leo.Status, StageFiveClearBoard)
+        WriteZodiacBoard(Aquarius.Status, StageFiveClearBoard)
+        Feedback.Show(StageFiveCleared, 8.0)
+        TriggerZodiacClear(StageCleared, Recipient)
 
     Notify<override>(Actor : agent, Text : message) : void =
         Feedback.Show(Actor, Text, 5.0)

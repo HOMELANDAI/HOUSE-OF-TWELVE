@@ -1,5 +1,58 @@
 using { /Fortnite.com/Devices }
 using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /Verse.org/Simulation }
+
+ZodiacGatesOpening<localizes> : message = "Both sigils set. The paired passages are opening."
+
+# Own the latch across the suspended gate motion and defer a standalone
+# award if the playspace empties midway through the presentation.
+zodiac_pair_exit_flow := class:
+    var Opening : logic = false
+    var StandaloneSigilsDue : logic = false
+
+    Begin(Campaign : []house_of_twelve_zodiac_progression, PairNumber : int) : logic =
+        if (Opening?):
+            return false
+        if (Progression := Campaign[0]):
+            Allowed := Progression.CanPlayPair(PairNumber)
+            if (not Allowed?):
+                return false
+        set Opening = true
+        true
+
+    Finish(Campaign : []house_of_twelve_zodiac_progression, PairNumber : int, Sigils : tracker_device, Recipient : ?agent) : logic =
+        set Opening = false
+        if (Progression := Campaign[0]):
+            return Progression.TryCompletePair(PairNumber)
+        set StandaloneSigilsDue = true
+        if (Member := Recipient?):
+            AwardStandaloneSigils(Sigils, Member)
+        true
+
+    AwardStandaloneSigils(Sigils : tracker_device, Member : agent) : void =
+        if (StandaloneSigilsDue?):
+            set StandaloneSigilsDue = false
+            Sigils.SetValue(Member, Sigils.GetValue(Member) + 2)
+
+FindZodiacClearRecipient(Players : []player, Actor : agent) : ?agent =
+    for (Member : Players):
+        if (Member = Actor):
+            return option{Member}
+    if (First := Players[0]):
+        return option{First}
+    false
+
+TriggerZodiacClear(Cue : trigger_device, Recipient : ?agent) : void =
+    if (Member := Recipient?):
+        Cue.Trigger(Member)
+    else:
+        Cue.Trigger()
+
+OpenZodiacPairExits(DayLeaves : []creative_prop, DayBarrier : barrier_device,
+    NightLeaves : []creative_prop, NightBarrier : barrier_device)<suspends> : void =
+    sync:
+        OpenZodiacExit(DayLeaves, DayBarrier)
+        OpenZodiacExit(NightLeaves, NightBarrier)
 
 # The hinges are on the landing side of the barrier. Use that offset
 # to pick the opening direction from the installed poses.
