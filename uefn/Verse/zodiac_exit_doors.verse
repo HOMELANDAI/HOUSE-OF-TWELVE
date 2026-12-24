@@ -4,6 +4,24 @@ using { /Verse.org/Simulation }
 
 ZodiacGatesOpening<localizes> : message = "Both sigils set. The paired passages are opening."
 
+zodiac_prop_pose := struct:
+    Prop : creative_prop
+    Rest : transform
+
+CaptureZodiacPropPoses(Props : []creative_prop) : []zodiac_prop_pose =
+    var Poses : []zodiac_prop_pose = array{}
+    for (Prop : Props):
+        if (Prop.IsValid[]):
+            Pose := zodiac_prop_pose{Prop := Prop, Rest := Prop.GetTransform()}
+            set Poses = Poses + array{Pose}
+    Poses
+
+RestoreZodiacPropPoses(Poses : []zodiac_prop_pose) : void =
+    for (Pose : Poses):
+        Prop := Pose.Prop
+        if (Prop.IsValid[], Prop.TeleportTo[Pose.Rest.Translation, Pose.Rest.Rotation]):
+            Prop.Show()
+
 # Own the latch across the suspended gate motion and defer a standalone
 # award if the playspace empties midway through the presentation.
 zodiac_pair_exit_flow := class:

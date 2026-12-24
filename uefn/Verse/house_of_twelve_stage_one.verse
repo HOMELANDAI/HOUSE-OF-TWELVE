@@ -169,28 +169,32 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     var AriesStudy : ?zodiac_codex_study = false
     var LibraStudy : ?zodiac_codex_study = false
     var ExpertBridge : ?zodiac_expert_bridge = false
+    var Subscriptions : []cancelable = array{}
+    var ExitHome : []zodiac_prop_pose = array{}
+    var RoundRevision : int = 0
+    RoundStopped : event(logic) = event(logic){}
 
     OnBegin<override>()<suspends> : void =
-        Aries.ExitBarrier.Enable()
-        Libra.ExitBarrier.Enable()
-        Aries.ForgeLight.TurnOff()
-        WriteBoard(Aries.Codex, ColdForgeWaitingForPage)
-        WriteBoard(Libra.Codex, HallOfScalesWaitingForPage)
-        set CalendarMotion = MakeForgeCalendarMotion(Aries.CalendarPointer, Weekdays.Length)
-        set ScaleMotion = MakeLibraScaleMotion(Libra.ScaleParts)
-        UpdateForgeStatus()
-        UpdateScalesStatus()
-
+        StopRound()
+        Revision := RoundRevision
+        ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
-        else if (Team := SoloTeam[0]):
-            set Wings.SoloTeam = option{Team}
+        else:
+            set Wings.Day = false
+            set Wings.Night = false
+            set Wings.SoloTeam = false
+            if (Team := SoloTeam[0]):
+                set Wings.SoloTeam = option{Team}
         Playspace := GetPlayspace()
-        Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
-        Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
+        Added := Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
+        Removed := Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
+        set Subscriptions = array{Added, Removed}
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        if (Revision <> RoundRevision):
+            return
         SetUpCodexStudies(Mode)
         SetUpExpert(Mode)
         if (Campaign[0]):
@@ -201,19 +205,77 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
                 ShowEvidenceError(ZodiacExpertSetupMissing)
                 return
 
-        Aries.SendScalesPage.InteractedWithEvent.Subscribe(SendScalesPage)
-        Aries.WeekdayWheel.InteractedWithEvent.Subscribe(CycleWeekday)
-        Aries.SetWeekday.InteractedWithEvent.Subscribe(ConfirmWeekday)
-        Aries.DrumI.InteractedWithEvent.Subscribe(StrikeDrumI)
-        Aries.DrumII.InteractedWithEvent.Subscribe(StrikeDrumII)
-        Aries.DrumIII.InteractedWithEvent.Subscribe(StrikeDrumIII)
-        Aries.DrumIV.InteractedWithEvent.Subscribe(StrikeDrumIV)
-        Libra.SendForgePage.InteractedWithEvent.Subscribe(SendForgePage)
-        Libra.LeftPan.InteractedWithEvent.Subscribe(CycleLeftPan)
-        Libra.RightPan.InteractedWithEvent.Subscribe(CycleRightPan)
-        Libra.SealScales.InteractedWithEvent.Subscribe(SealScales)
+        set Subscriptions = Subscriptions + array{
+            Aries.SendScalesPage.InteractedWithEvent.Subscribe(SendScalesPage),
+            Aries.WeekdayWheel.InteractedWithEvent.Subscribe(CycleWeekday),
+            Aries.SetWeekday.InteractedWithEvent.Subscribe(ConfirmWeekday),
+            Aries.DrumI.InteractedWithEvent.Subscribe(StrikeDrumI),
+            Aries.DrumII.InteractedWithEvent.Subscribe(StrikeDrumII),
+            Aries.DrumIII.InteractedWithEvent.Subscribe(StrikeDrumIII),
+            Aries.DrumIV.InteractedWithEvent.Subscribe(StrikeDrumIV),
+            Libra.SendForgePage.InteractedWithEvent.Subscribe(SendForgePage),
+            Libra.LeftPan.InteractedWithEvent.Subscribe(CycleLeftPan),
+            Libra.RightPan.InteractedWithEvent.Subscribe(CycleRightPan),
+            Libra.SealScales.InteractedWithEvent.Subscribe(SealScales)
+        }
         set Ready = true
         AnnounceWingAssignments()
+
+    OnEnd<override>() : void =
+        StopRound()
+
+    StopRound() : void =
+        set Ready = false
+        set ExitsOpening = false
+        set RoundRevision = RoundRevision + 1
+        RoundStopped.Signal(true)
+        for (Subscription : Subscriptions):
+            Subscription.Cancel()
+        set Subscriptions = array{}
+        if (Study := AriesStudy?):
+            Study.Stop()
+            set AriesStudy = false
+        if (Study := LibraStudy?):
+            Study.Stop()
+            set LibraStudy = false
+        if (Bridge := ExpertBridge?):
+            Bridge.Stop()
+            set ExpertBridge = false
+
+    ResetPuzzle() : void =
+        if (StageSolved?, Campaign.Length = 0):
+            Sigils.SetValue(0)
+        set ForgePageReceived = false
+        set ScalesPageReceived = false
+        set WeekdayIndex = 0
+        set ForgeLit = false
+        set LeftWeight = 0
+        set RightWeight = 0
+        set ForgeSolved = false
+        set ScalesSolved = false
+        set StageSolved = false
+        set StandaloneSigilsDue = false
+
+        Aries.ExitBarrier.Enable()
+        Libra.ExitBarrier.Enable()
+        if (ExitHome.Length = 0):
+            set ExitHome = CaptureZodiacPropPoses(Aries.ExitLeaves + Libra.ExitLeaves)
+        else:
+            RestoreZodiacPropPoses(ExitHome)
+        Aries.ForgeLight.TurnOff()
+        Aries.Codex.ShowText()
+        Libra.Codex.ShowText()
+        Aries.SendScalesPage.Enable()
+        Libra.SendForgePage.Enable()
+        WriteBoard(Aries.Codex, ColdForgeWaitingForPage)
+        WriteBoard(Libra.Codex, HallOfScalesWaitingForPage)
+        # Keep the original transforms even if the last round ended mid-puzzle.
+        if (not CalendarMotion?):
+            set CalendarMotion = MakeForgeCalendarMotion(Aries.CalendarPointer, Weekdays.Length)
+        if (not ScaleMotion?):
+            set ScaleMotion = MakeLibraScaleMotion(Libra.ScaleParts)
+        UpdateForgeStatus()
+        UpdateScalesStatus()
 
     OnPlayerAdded(Member : player) : void =
         Wings.Assign(Member)
@@ -513,17 +575,25 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             set ExitsOpening = true
             if (Aries.ExitLeaves.Length > 0 or Libra.ExitLeaves.Length > 0):
                 Feedback.Show(StageOneExitsOpening, 4.0)
-                spawn{OpenPairedExits(Actor)}
+                Revision := RoundRevision
+                spawn{OpenPairedExits(Actor, Revision)}
             else:
                 FinishClear(Actor)
         else:
             Feedback.Show(WaitingForPartner, 6.0)
 
-    OpenPairedExits(Actor : agent)<suspends> : void =
-        sync:
-            OpenZodiacExit(Aries.ExitLeaves, Aries.ExitBarrier)
-            OpenZodiacExit(Libra.ExitLeaves, Libra.ExitBarrier)
-        FinishClear(Actor)
+    OpenPairedExits(Actor : agent, Revision : int)<suspends> : void =
+        if (Revision <> RoundRevision or not ExitsOpening?):
+            return
+        Opened := race:
+            block:
+                RoundStopped.Await()
+                false
+            block:
+                OpenZodiacPairExits(Aries.ExitLeaves, Aries.ExitBarrier, Libra.ExitLeaves, Libra.ExitBarrier)
+                true
+        if (Opened?, Revision = RoundRevision, ExitsOpening?):
+            FinishClear(Actor)
 
     FinishClear(Actor : agent) : void =
         set StageSolved = true

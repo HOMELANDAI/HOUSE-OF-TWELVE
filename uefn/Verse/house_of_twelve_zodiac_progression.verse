@@ -72,6 +72,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set CompletedPairs = 0
         set DifficultyLocked = false
         set SelectedDifficulty = DefaultDifficulty
+        set Wings.Day = false
+        set Wings.Night = false
         set Wings.SoloTeam = false
         if (Team := SoloTeam[0]):
             set Wings.SoloTeam = option{Team}
@@ -89,6 +91,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
             Subscription := Playspace.PlayerAddedEvent().Subscribe(AssignJoiningPlayer)
             set PlayerJoinSubscription = option{Subscription}
             for (Member : Playspace.GetPlayers()):
+                Wings.Assign(Member)
                 Sigils.Assign(Member)
             UpdateTracker()
             if (Controls := DifficultyControls[0]):

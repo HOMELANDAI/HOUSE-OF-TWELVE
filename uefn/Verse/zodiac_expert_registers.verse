@@ -56,13 +56,20 @@ zodiac_expert_register := class:
     Devices : expert_register_devices
     Order : []expert_mark
     var Position : int = 0
+    var Subscriptions : []cancelable = array{}
 
     SetUp() : void =
         Refresh()
         Devices.Show()
-        Devices.Sun.InteractedWithEvent.Subscribe(PressSun)
-        Devices.Moon.InteractedWithEvent.Subscribe(PressMoon)
-        Devices.Star.InteractedWithEvent.Subscribe(PressStar)
+        Sun := Devices.Sun.InteractedWithEvent.Subscribe(PressSun)
+        Moon := Devices.Moon.InteractedWithEvent.Subscribe(PressMoon)
+        Star := Devices.Star.InteractedWithEvent.Subscribe(PressStar)
+        set Subscriptions = array{Sun, Moon, Star}
+
+    Stop() : void =
+        for (Subscription : Subscriptions):
+            Subscription.Cancel()
+        set Subscriptions = array{}
 
     Complete() : logic =
         if (Position = Order.Length):
@@ -111,16 +118,30 @@ zodiac_expert_wing := class:
         Devices.IncomingSignal.UpdateDisplay()
         Devices.IncomingSignal.ShowText()
 
+    Stop() : void =
+        First.Stop()
+        Second.Stop()
+        Devices.Hide()
+
 zodiac_expert_bridge := class:
     Stage : codex_study_host
     Day : zodiac_expert_wing
     Night : zodiac_expert_wing
+    var Subscriptions : []cancelable = array{}
 
     SetUp() : void =
         Day.SetUp()
         Night.SetUp()
-        Day.Devices.CommitSignal.InteractedWithEvent.Subscribe(CommitDay)
-        Night.Devices.CommitSignal.InteractedWithEvent.Subscribe(CommitNight)
+        DaySignal := Day.Devices.CommitSignal.InteractedWithEvent.Subscribe(CommitDay)
+        NightSignal := Night.Devices.CommitSignal.InteractedWithEvent.Subscribe(CommitNight)
+        set Subscriptions = array{DaySignal, NightSignal}
+
+    Stop() : void =
+        for (Subscription : Subscriptions):
+            Subscription.Cancel()
+        set Subscriptions = array{}
+        Day.Stop()
+        Night.Stop()
 
     CommitDay(Actor : agent) : void =
         Commit(Actor, Day, Night)

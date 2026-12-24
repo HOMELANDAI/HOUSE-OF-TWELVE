@@ -111,19 +111,35 @@ zodiac_codex_study := class:
     DrawerTravelTime : float = 0.34
     var DrawerOpened : logic = false
     var PageRecovered : logic = false
+    var Stopped : logic = false
+    var Subscriptions : []cancelable = array{}
+    var DrawerHome : []zodiac_prop_pose = array{}
+    DrawerStopped : event(logic) = event(logic){}
 
     SetUp() : void =
+        set DrawerHome = CaptureZodiacPropPoses(Devices.DrawerParts)
         Devices.RecoverPage.Disable()
         SetZodiacPropsVisible(Devices.DrawerParts, true)
         First.Refresh()
         Second.Refresh()
         Devices.FirstStation.Show()
         Devices.SecondStation.Show()
-        First.Station.ChangeChoice.InteractedWithEvent.Subscribe(ChangeFirst)
-        First.Station.ConfirmChoice.InteractedWithEvent.Subscribe(ConfirmFirst)
-        Second.Station.ChangeChoice.InteractedWithEvent.Subscribe(ChangeSecond)
-        Second.Station.ConfirmChoice.InteractedWithEvent.Subscribe(ConfirmSecond)
-        Devices.RecoverPage.InteractedWithEvent.Subscribe(Recover)
+        set Subscriptions = array{
+            First.Station.ChangeChoice.InteractedWithEvent.Subscribe(ChangeFirst),
+            First.Station.ConfirmChoice.InteractedWithEvent.Subscribe(ConfirmFirst),
+            Second.Station.ChangeChoice.InteractedWithEvent.Subscribe(ChangeSecond),
+            Second.Station.ConfirmChoice.InteractedWithEvent.Subscribe(ConfirmSecond),
+            Devices.RecoverPage.InteractedWithEvent.Subscribe(Recover)
+        }
+
+    Stop() : void =
+        set Stopped = true
+        DrawerStopped.Signal(true)
+        for (Subscription : Subscriptions):
+            Subscription.Cancel()
+        set Subscriptions = array{}
+        RestoreZodiacPropPoses(DrawerHome)
+        Devices.Disable()
 
     ChangeFirst(Actor : agent) : void =
         Change(Actor, First)
@@ -159,6 +175,23 @@ zodiac_codex_study := class:
             spawn{OpenDrawer(Actor)}
 
     OpenDrawer(Actor : agent)<suspends> : void =
+        if (Stopped?):
+            return
+        Opened := race:
+            block:
+                DrawerStopped.Await()
+                false
+            block:
+                SlideDrawer()
+                true
+        if (Opened?, not Stopped?):
+            set DrawerOpened = true
+            Devices.RecoverPage.Enable()
+            Stage.Notify(Actor, StudyPageRevealed)
+            for (Cue : Devices.RevealPageCues):
+                Cue.Trigger(Actor)
+
+    SlideDrawer()<suspends> : void =
         if (Tray := Devices.DrawerParts[0], Tray.IsValid[]):
             TrayPose := Tray.GetTransform()
             Travel := TrayPose.Rotation.RotateVector(vector3{X := DrawerTravelCm})
@@ -169,12 +202,6 @@ zodiac_codex_study := class:
                     Folio.MoveTo(FolioPose.Translation + Travel, FolioPose.Rotation, DrawerTravelTime)
             else:
                 Tray.MoveTo(TrayPose.Translation + Travel, TrayPose.Rotation, DrawerTravelTime)
-
-        set DrawerOpened = true
-        Devices.RecoverPage.Enable()
-        Stage.Notify(Actor, StudyPageRevealed)
-        for (Cue : Devices.RevealPageCues):
-            Cue.Trigger(Actor)
 
     Recover(Actor : agent) : void =
         Allowed := Stage.CanUseWing(Actor, Wing, zodiac_teammate.Reader)
