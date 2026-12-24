@@ -144,6 +144,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the provisional Virgo–Pisces Easy route with two apparatuses, two Codex clues, and the sixth pair's room blockout. When the native UEFN editor is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. The first five pairs have three local difficulty prototypes. The fifth pair's milestone requires all three paths to pass in solo and co-op in Fortnite.
 
+## Virgo and Pisces Easy report
+
+- **Completed** Built the provisional Herbarium and Twin Current. Virgo compares leaf arrangements and files the specimen in its elemental drawer. Pisces interprets the spring and sea directions for the two fish. Their shared clear finishes the six-pair Easy route. Local solo and co-op simulations reached twelve sigils, held the Ophiuchus gate after the first Stage 6 lock, and opened it after the second. Blender verified 37 collision hulls, 37 placements, ten controls, and both routes through the threshold into the antechamber.
+- **Next** Build the Virgo–Pisces Intermediate evidence and hidden folios. When the native UEFN editor is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. All twelve chambers now have a linked Easy source prototype. The Ophiuchus finale and live Fortnite verification remain release milestones.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

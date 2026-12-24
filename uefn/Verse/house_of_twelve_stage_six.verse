@@ -1,0 +1,297 @@
+using { /Fortnite.com/Devices }
+using { /Fortnite.com/Playspaces }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+herbarium_devices := class<concrete>():
+    @editable
+    Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
+    @editable
+    Aster : button_device = button_device{}
+    @editable
+    Mint : button_device = button_device{}
+    @editable
+    Clover : button_device = button_device{}
+    @editable
+    Drawer : button_device = button_device{}
+    @editable
+    Seal : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lights in Aster, Mint, Clover order.
+    @editable
+    SpecimenLamps : []customizable_light_device = array{}
+    # Optional lights in Earth, Air, Water order.
+    @editable
+    DrawerLamps : []customizable_light_device = array{}
+    @editable
+    SealedLamps : []customizable_light_device = array{}
+
+twin_current_devices := class<concrete>():
+    @editable
+    Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
+    @editable
+    Silver : button_device = button_device{}
+    @editable
+    Bronze : button_device = button_device{}
+    @editable
+    Join : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lights for each fish in Upstream, Crossflow, Downstream order.
+    @editable
+    SilverLamps : []customizable_light_device = array{}
+    @editable
+    BronzeLamps : []customizable_light_device = array{}
+    @editable
+    JoinedLamps : []customizable_light_device = array{}
+
+# The handoff identifies the pairing. Both apparatuses and their answers are prototypes.
+HerbariumPage<localizes> : message = "Choose the specimen with leaves paired across the stem. Match the drawer to Virgo's element, then seal the herbarium."
+TwinCurrentPage<localizes> : message = "Face the silver fish toward the spring and the bronze fish toward the sea. Join the currents."
+StageSixLocked<localizes> : message = "Clear Leo and Aquarius to open the sixth pair."
+StageSixEasyOnly<localizes> : message = "This sixth-pair build is available on Easy."
+StageSixWrongWing<localizes> : message = "Your co-op partner operates the other wing."
+StageSixCleared<localizes> : message = "Stage 6 cleared. Virgo and Pisces sigils collected. Both exits are open."
+ZodiacSigilsComplete<localizes> : message = "Twelve sigils collected. The Ophiuchus door is open on the shared landing."
+StageSixClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
+StageSixUnset<localizes> : message = "Unset"
+HerbariumAster<localizes> : message = "Aster"
+HerbariumMint<localizes> : message = "Mint"
+HerbariumClover<localizes> : message = "Clover"
+HerbariumEarth<localizes> : message = "Earth"
+HerbariumAir<localizes> : message = "Air"
+HerbariumWater<localizes> : message = "Water"
+CurrentUpstream<localizes> : message = "Upstream"
+CurrentCrossflow<localizes> : message = "Crossflow"
+CurrentDownstream<localizes> : message = "Downstream"
+HerbariumStatus<localizes>(Specimen : string, Drawer : string) : message = "SPECIMEN  {Specimen}\nDRAWER  {Drawer}"
+TwinCurrentStatus<localizes>(Silver : string, Bronze : string) : message = "SILVER  {Silver}\nBRONZE  {Bronze}"
+HerbariumWrong<localizes> : message = "The drawer stays unsealed. Check the leaf arrangement and the drawer's element."
+TwinCurrentWrong<localizes> : message = "The currents stay apart. Check which way each fish should face."
+VirgoSealed<localizes> : message = "Virgo sigil set. Both exits open when Pisces joins the currents."
+PiscesJoined<localizes> : message = "Pisces sigil set. Both exits open when Virgo seals the herbarium."
+
+house_of_twelve_stage_six := class(creative_device, codex_study_host):
+    @editable
+    Virgo : herbarium_devices = herbarium_devices{}
+    @editable
+    Pisces : twin_current_devices = twin_current_devices{}
+    @editable
+    Feedback : hud_message_device = hud_message_device{}
+    @editable
+    Sigils : tracker_device = tracker_device{}
+    @editable
+    StageCleared : trigger_device = trigger_device{}
+    @editable
+    Campaign : []house_of_twelve_zodiac_progression = array{}
+
+    PairNumber : int = 6
+    SpecimenNames : []message = array{StageSixUnset, HerbariumAster, HerbariumMint, HerbariumClover}
+    DrawerNames : []message = array{StageSixUnset, HerbariumEarth, HerbariumAir, HerbariumWater}
+    FlowNames : []message = array{StageSixUnset, CurrentUpstream, CurrentCrossflow, CurrentDownstream}
+    MintIndex : int = 2
+    EarthIndex : int = 1
+    UpstreamIndex : int = 1
+    DownstreamIndex : int = 3
+
+    var Wings : zodiac_wing_roster = zodiac_wing_roster{}
+    var Ready : logic = false
+    var ToVirgo : ?zodiac_codex_route = false
+    var ToPisces : ?zodiac_codex_route = false
+    var SpecimenIndex : int = 0
+    var DrawerIndex : int = 0
+    var SilverIndex : int = 0
+    var BronzeIndex : int = 0
+    var HerbariumSealed : logic = false
+    var CurrentsJoined : logic = false
+    var PairCleared : logic = false
+
+    OnBegin<override>()<suspends> : void =
+        Virgo.ExitBarrier.Enable()
+        Pisces.ExitBarrier.Enable()
+        RefreshHerbarium()
+        RefreshCurrent()
+        for (Lamp : Virgo.SealedLamps):
+            Lamp.TurnOff()
+        for (Lamp : Pisces.JoinedLamps):
+            Lamp.TurnOff()
+        if (Progression := Campaign[0]):
+            set Wings = Progression.Wings
+        Playspace := GetPlayspace()
+        Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+        Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        for (Member : Playspace.GetPlayers()):
+            Wings.Assign(Member)
+
+        Mode := ResolveZodiacDifficulty(stage_one_difficulty.Easy, Campaign)
+        if (Mode <> stage_one_difficulty.Easy):
+            WriteZodiacBoard(Virgo.Status, StageSixEasyOnly)
+            WriteZodiacBoard(Pisces.Status, StageSixEasyOnly)
+            WriteZodiacBoard(Virgo.Bridge.Incoming, StageSixEasyOnly)
+            WriteZodiacBoard(Pisces.Bridge.Incoming, StageSixEasyOnly)
+            return
+
+        HerbRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Pisces.Bridge, Virgo.Bridge, HerbariumPage, false)
+        CurrentRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Virgo.Bridge, Pisces.Bridge, TwinCurrentPage, false)
+        set ToVirgo = option{HerbRoute}
+        set ToPisces = option{CurrentRoute}
+        HerbRoute.SetUp()
+        CurrentRoute.SetUp()
+
+        Virgo.Aster.InteractedWithEvent.Subscribe(ChooseAster)
+        Virgo.Mint.InteractedWithEvent.Subscribe(ChooseMint)
+        Virgo.Clover.InteractedWithEvent.Subscribe(ChooseClover)
+        Virgo.Drawer.InteractedWithEvent.Subscribe(ChangeDrawer)
+        Virgo.Seal.InteractedWithEvent.Subscribe(SealHerbarium)
+        Pisces.Silver.InteractedWithEvent.Subscribe(TurnSilver)
+        Pisces.Bronze.InteractedWithEvent.Subscribe(TurnBronze)
+        Pisces.Join.InteractedWithEvent.Subscribe(JoinCurrents)
+        set Ready = true
+
+    AssignPlayer(Member : player) : void =
+        Wings.Assign(Member)
+
+    RemovePlayer(Member : player) : void =
+        Wings.Remove(Member)
+
+    CompletionMessage() : message =
+        if (Campaign[0]):
+            return ZodiacSigilsComplete
+        return StageSixCleared
+
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+        if (PairCleared?):
+            Notify(Actor, CompletionMessage())
+            return false
+        if (not Ready?):
+            return false
+        if (Progression := Campaign[0]):
+            Open := Progression.CanPlayPair(PairNumber)
+            if (not Open?):
+                Notify(Actor, StageSixLocked)
+                return false
+        if (Member := player[Actor]):
+            Allowed := Wings.CanUse(Member, Wing)
+            if (Allowed?):
+                return true
+            Notify(Actor, StageSixWrongWing)
+        false
+
+    CanWork(Actor : agent, Wing : zodiac_wing, Solved : logic, Waiting : message,
+        Route : ?zodiac_codex_route) : logic =
+        Allowed := CanUseWing(Actor, Wing)
+        if (not Allowed?):
+            return false
+        if (Solved?):
+            Notify(Actor, Waiting)
+            return false
+        if (Incoming := Route?):
+            return Incoming.CanRead(Actor)
+        false
+
+    ChooseAster(Actor : agent) : void =
+        ChooseSpecimen(Actor, 1)
+
+    ChooseMint(Actor : agent) : void =
+        ChooseSpecimen(Actor, MintIndex)
+
+    ChooseClover(Actor : agent) : void =
+        ChooseSpecimen(Actor, 3)
+
+    ChooseSpecimen(Actor : agent, Selection : int) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, ToVirgo)
+        if (Allowed?, Selection <> SpecimenIndex):
+            set SpecimenIndex = Selection
+            RefreshHerbarium()
+
+    ChangeDrawer(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, ToVirgo)
+        if (Allowed?):
+            set DrawerIndex = NextZodiacOption(DrawerIndex, DrawerNames.Length)
+            RefreshHerbarium()
+
+    SealHerbarium(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, ToVirgo)
+        if (not Allowed?):
+            return
+        if (SpecimenIndex = MintIndex, DrawerIndex = EarthIndex):
+            set HerbariumSealed = true
+            WriteZodiacBoard(Virgo.Status, VirgoSealed)
+            for (Lamp : Virgo.SealedLamps):
+                Lamp.TurnOn()
+            CheckPair(Actor, VirgoSealed)
+        else:
+            Notify(Actor, HerbariumWrong)
+
+    TurnSilver(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, ToPisces)
+        if (Allowed?):
+            set SilverIndex = NextZodiacOption(SilverIndex, FlowNames.Length)
+            RefreshCurrent()
+
+    TurnBronze(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, ToPisces)
+        if (Allowed?):
+            set BronzeIndex = NextZodiacOption(BronzeIndex, FlowNames.Length)
+            RefreshCurrent()
+
+    JoinCurrents(Actor : agent) : void =
+        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, ToPisces)
+        if (not Allowed?):
+            return
+        if (SilverIndex = UpstreamIndex, BronzeIndex = DownstreamIndex):
+            set CurrentsJoined = true
+            WriteZodiacBoard(Pisces.Status, PiscesJoined)
+            for (Lamp : Pisces.JoinedLamps):
+                Lamp.TurnOn()
+            CheckPair(Actor, PiscesJoined)
+        else:
+            Notify(Actor, TwinCurrentWrong)
+
+    RefreshHerbarium() : void =
+        SetSelection(Virgo.SpecimenLamps, SpecimenIndex)
+        SetSelection(Virgo.DrawerLamps, DrawerIndex)
+        if (Specimen := SpecimenNames[SpecimenIndex], Drawer := DrawerNames[DrawerIndex]):
+            WriteZodiacBoard(Virgo.Status, HerbariumStatus(Localize(Specimen), Localize(Drawer)))
+
+    RefreshCurrent() : void =
+        SetSelection(Pisces.SilverLamps, SilverIndex)
+        SetSelection(Pisces.BronzeLamps, BronzeIndex)
+        if (Silver := FlowNames[SilverIndex], Bronze := FlowNames[BronzeIndex]):
+            WriteZodiacBoard(Pisces.Status, TwinCurrentStatus(Localize(Silver), Localize(Bronze)))
+
+    SetSelection(Lamps : []customizable_light_device, Selection : int) : void =
+        for (Index -> Lamp : Lamps):
+            if (Index + 1 = Selection):
+                Lamp.TurnOn()
+            else:
+                Lamp.TurnOff()
+
+    CheckPair(Actor : agent, WaitingForPartner : message) : void =
+        if (PairCleared?):
+            return
+        if (HerbariumSealed?, CurrentsJoined?):
+            if (Progression := Campaign[0]):
+                Accepted := Progression.TryCompletePair(PairNumber)
+                if (not Accepted?):
+                    return
+            else:
+                NewSigilTotal := Sigils.GetValue(Actor) + 2
+                Sigils.SetValue(Actor, NewSigilTotal)
+            set PairCleared = true
+            Virgo.ExitBarrier.Disable()
+            Pisces.ExitBarrier.Disable()
+            WriteZodiacBoard(Virgo.Status, StageSixClearBoard)
+            WriteZodiacBoard(Pisces.Status, StageSixClearBoard)
+            Feedback.Show(CompletionMessage(), 8.0)
+            StageCleared.Trigger(Actor)
+        else:
+            Notify(Actor, WaitingForPartner)
+
+    Notify<override>(Actor : agent, Text : message) : void =
+        Feedback.Show(Actor, Text, 5.0)

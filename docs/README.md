@@ -13,7 +13,7 @@ The first Fortnite release follows the **Zodiac Wing** in Unreal Editor for Fort
 | 3 | Gemini · Twin Lantern Hall | Sagittarius · Archer's Meridian |
 | 4 | Cancer · The Tide Cistern | Capricorn · The Summit Winch |
 | 5 | Leo · The Sun Gallery | Aquarius · The Windwell |
-| 6 | Virgo | Pisces |
+| 6 | Virgo · The Herbarium | Pisces · The Twin Current |
 
 - **Co-op** assigns one player to each wing. Both hold pages from the Codex that help solve the opposite room. The bridge carries the missing evidence or puzzle piece across the hall.
 - **Solo** gives one player access to three teammates with complementary abilities. Switching teammates supplies the perspective or action a chamber requires.
@@ -61,6 +61,8 @@ The standalone Stage 4 Expert build uses engraved anchor positions, lever states
 Stage 5 pairs Leo's Sun Gallery with Aquarius's Windwell. Leo uses a shadow chart and three lens samples to focus the lion seal. Aquarius uses an elemental vent chart and a flume map to prime the well. On Intermediate, each wing verifies two engraved records and recovers a folio before sending its clue. The linked Easy and Intermediate simulations reach ten sigils when both chambers clear. [Stage 5 controller](../uefn/Verse/house_of_twelve_stage_five.verse) · [Intermediate evidence source](../uefn/Verse/stage_five_codex_records.verse)
 
 The standalone Stage 5 Expert build uses vent heights, arch counts, shadow lengths, and ray counts to identify and order the marks in four registers. The wall evidence rules out three competing entries in each wing. Both signals unlock the original apparatuses. [Stage 5 Expert source](../uefn/Verse/stage_five_expert_evidence.verse)
+
+Stage 6 pairs Virgo's Herbarium with Pisces's Twin Current in the Easy prototype. Virgo uses specimen leaves and the earth association to file the pressed plant. Pisces uses the river chart to turn the two fish toward different destinations. The linked Easy simulation clears all twelve rooms and opens the Ophiuchus threshold at twelve sigils. [Stage 6 controller](../uefn/Verse/house_of_twelve_stage_six.verse)
 
 ## Later editions
 
