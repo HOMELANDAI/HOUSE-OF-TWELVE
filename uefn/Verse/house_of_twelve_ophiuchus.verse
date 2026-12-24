@@ -38,6 +38,7 @@ OphiuchusMark<localizes>(Mark : string) : message = "ALIGNMENT\n{Mark}"
 OphiuchusWrongMark<localizes> : message = "The mark does not fit. Read the opposite wing's relief and turn again."
 OphiuchusSealHeld<localizes> : message = "ALIGNMENT SEALED"
 OphiuchusWaitingForOtherSeal<localizes> : message = "Alignment sealed. The passage opens when both wings seal their marks."
+OphiuchusSanctuaryOpening<localizes> : message = "Both serpent seals are set. The sanctuary is opening."
 OphiuchusSanctuaryOpen<localizes> : message = "Ophiuchus is solved. Enter the sanctuary to finish the run when your team is ready."
 
 # The recovered design places Ophiuchus beyond twelve sigils. This shared alignment puzzle is provisional.
@@ -52,6 +53,9 @@ house_of_twelve_ophiuchus := class(creative_device):
     Feedback : hud_message_device = hud_message_device{}
     @editable
     SanctuaryBarrier : barrier_device = barrier_device{}
+    # Optional leaves in left, right order as seen from the Court.
+    @editable
+    SanctuaryLeaves : []creative_prop = array{}
     @editable
     FinishRun : button_device = button_device{}
     @editable
@@ -64,14 +68,18 @@ house_of_twelve_ophiuchus := class(creative_device):
     TailMark : int = 2
     var Head : ophiuchus_alignment = ophiuchus_alignment{}
     var Tail : ophiuchus_alignment = ophiuchus_alignment{}
+    var SanctuaryOpening : logic = false
     var SanctuaryOpen : logic = false
     var RunEnded : logic = false
+    var RoundRevision : int = 0
     var Subscriptions : []cancelable = array{}
 
     OnBegin<override>()<suspends> : void =
         StopWatching()
+        set RoundRevision = RoundRevision + 1
         set Head = ophiuchus_alignment{}
         set Tail = ophiuchus_alignment{}
+        set SanctuaryOpening = false
         set SanctuaryOpen = false
         set RunEnded = false
         SanctuaryBarrier.Enable()
@@ -95,6 +103,9 @@ house_of_twelve_ophiuchus := class(creative_device):
             WriteZodiacBoard(NightTail.Incoming, OphiuchusNeedsCampaign)
 
     OnEnd<override>() : void =
+        set RoundRevision = RoundRevision + 1
+        set SanctuaryOpening = false
+        set SanctuaryOpen = false
         StopWatching()
 
     StopWatching() : void =
@@ -103,7 +114,7 @@ house_of_twelve_ophiuchus := class(creative_device):
         set Subscriptions = array{}
 
     CanWork(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
-        if (RunEnded? or SanctuaryOpen?):
+        if (RunEnded? or SanctuaryOpening? or SanctuaryOpen?):
             return false
         if (Progression := Campaign[0], Member := player[Actor]):
             Unlocked := Progression.CanPlayOphiuchus()
@@ -184,14 +195,33 @@ house_of_twelve_ophiuchus := class(creative_device):
         set Local.Sealed = true
         WriteZodiacBoard(Console.Status, OphiuchusSealHeld)
         if (Partner.Sealed?):
-            set SanctuaryOpen = true
-            SanctuaryBarrier.Disable()
-            FinishRun.Enable()
-            for (Cue : VictoryCues):
-                Cue.Trigger(Actor)
-            Feedback.Show(OphiuchusSanctuaryOpen, 8.0)
+            set SanctuaryOpening = true
+            if (SanctuaryLeaves.Length > 0):
+                Feedback.Show(OphiuchusSanctuaryOpening, 4.0)
+                Revision := RoundRevision
+                spawn{OpenSanctuary(Actor, Revision)}
+            else:
+                RevealSanctuary(Actor)
         else:
             Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, 5.0)
+
+    OpenSanctuary(Actor : agent, Revision : int)<suspends> : void =
+        if (Revision <> RoundRevision or not SanctuaryOpening?):
+            return
+        OpenZodiacExit(SanctuaryLeaves, SanctuaryBarrier)
+        # A door move can finish after the round's devices have been reset.
+        if (Revision = RoundRevision, SanctuaryOpening?):
+            RevealSanctuary(Actor)
+
+    RevealSanctuary(Actor : agent) : void =
+        set SanctuaryOpening = false
+        set SanctuaryOpen = true
+        SanctuaryBarrier.Disable()
+        FinishRun.Enable()
+        Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)
+        for (Cue : VictoryCues):
+            TriggerZodiacClear(Cue, Recipient)
+        Feedback.Show(OphiuchusSanctuaryOpen, 8.0)
 
     FinishZodiacWing(Actor : agent) : void =
         if (not SanctuaryOpen? or RunEnded?):

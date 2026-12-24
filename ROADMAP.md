@@ -252,6 +252,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create the native UEFN island, record its editor version, and compile the current Verse source. Assemble Stage 1 and verify the solo route first in Fortnite. Test co-op and mount the shared gates when integrating the later pairs.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verified publication are still pending.
 
+## Thirteenth Door presentation report
+
+- **Completed** Built provisional bronze and indigo sanctuary doors for the Ophiuchus finale. Blender verified both hinge poses and 2.29 meters of clearance between the open leaves. Local tests passed both seal orders, player departures during the swing, a blocked leaf, and a round change. The Barrier, reveal light, and Finish Run now wait for both leaves to finish moving. The full campaign and relic simulations passed again.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile the 28 Verse files. Assemble Stage 1 and play it solo in Fortnite before inviting a second player. Check the sanctuary animation, victory cue, and fresh-round reset when the full wing is installed.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verified publication are still pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
