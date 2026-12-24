@@ -23,6 +23,8 @@ twin_lantern_hall_devices := class<concrete>():
     DuskLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 archer_meridian_devices := class<concrete>():
     @editable
@@ -45,13 +47,15 @@ archer_meridian_devices := class<concrete>():
     ElementLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 # The room names, evidence delivery, and final locks are prototype designs.
 TwinWatchPage<localizes> : message = "The mortal twin tends Dawn. The immortal twin tends Dusk. Set both lanterns and join them."
 ArcherRulePage<localizes> : message = "Use the metal of the Archer's ruling planet. Sight the Archer's element. Then seal the sighting."
 StageThreeLocked<localizes> : message = "Clear Taurus and Scorpio to open the third pair."
-StageThreeDifficultyUnavailable<localizes> : message = "This pair is available on Easy and Intermediate."
 StageThreeStudyUnavailable<localizes> : message = "Intermediate needs the two records and the Codex drawer wired in both wings."
+StageThreeExpertUnavailable<localizes> : message = "Expert needs the two registers and the signal relay wired in both wings."
 StageThreeOtherWing<localizes> : message = "Your co-op partner operates the other wing."
 StageThreeCleared<localizes> : message = "Stage 3 cleared. Gemini and Sagittarius sigils collected. Both exits are open."
 
@@ -101,6 +105,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
     var Ready : logic = false
     var GeminiStudy : ?zodiac_codex_study = false
     var SagittariusStudy : ?zodiac_codex_study = false
+    var ExpertBridge : ?zodiac_expert_bridge = false
     var ToGemini : ?zodiac_codex_route = false
     var ToSagittarius : ?zodiac_codex_route = false
     var DawnTwin : int = 0
@@ -125,16 +130,12 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
             Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
-        Configured := PrepareStudies(Mode)
+        Configured := PrepareEvidence(Mode)
         if (not Configured?):
             return
 
-        TwinRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Sagittarius.Bridge, Gemini.Bridge, TwinWatchPage, SagittariusStudy)
-        ArcherRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Gemini.Bridge, Sagittarius.Bridge, ArcherRulePage, GeminiStudy)
-        set ToGemini = option{TwinRoute}
-        set ToSagittarius = option{ArcherRoute}
-        TwinRoute.SetUp()
-        ArcherRoute.SetUp()
+        if (not ExpertBridge?):
+            SetUpCodex()
         Gemini.Dawn.InteractedWithEvent.Subscribe(ChangeDawn)
         Gemini.Dusk.InteractedWithEvent.Subscribe(ChangeDusk)
         Gemini.JoinLanterns.InteractedWithEvent.Subscribe(JoinLanterns)
@@ -143,11 +144,15 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         Sagittarius.SealSighting.InteractedWithEvent.Subscribe(SealSighting)
         set Ready = true
 
-    PrepareStudies(Mode : stage_one_difficulty) : logic =
+    PrepareEvidence(Mode : stage_one_difficulty) : logic =
         for (Devices : Gemini.Study):
             Devices.Disable()
         for (Devices : Sagittarius.Study):
             Devices.Disable()
+        for (Devices : Gemini.Expert):
+            Devices.Hide()
+        for (Devices : Sagittarius.Expert):
+            Devices.Hide()
 
         if (Mode = stage_one_difficulty.Easy):
             return true
@@ -161,9 +166,27 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
                 NightStudy.SetUp()
                 return true
             ShowUnavailable(StageThreeStudyUnavailable)
-        else:
-            ShowUnavailable(StageThreeDifficultyUnavailable)
+            return false
+
+        if (DayDevices := Gemini.Expert[0], NightDevices := Sagittarius.Expert[0]):
+            Bridge := MakeStageThreeExpertBridge(Self, DayDevices, NightDevices)
+            set ExpertBridge = option{Bridge}
+            Gemini.Bridge.Send.Disable()
+            Sagittarius.Bridge.Send.Disable()
+            Gemini.Bridge.Incoming.HideText()
+            Sagittarius.Bridge.Incoming.HideText()
+            Bridge.SetUp()
+            return true
+        ShowUnavailable(StageThreeExpertUnavailable)
         false
+
+    SetUpCodex() : void =
+        TwinRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Sagittarius.Bridge, Gemini.Bridge, TwinWatchPage, SagittariusStudy)
+        ArcherRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Gemini.Bridge, Sagittarius.Bridge, ArcherRulePage, GeminiStudy)
+        set ToGemini = option{TwinRoute}
+        set ToSagittarius = option{ArcherRoute}
+        TwinRoute.SetUp()
+        ArcherRoute.SetUp()
 
     ShowUnavailable(Text : message) : void =
         WriteZodiacBoard(Gemini.Bridge.Incoming, Text)
@@ -202,6 +225,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (LanternsJoined?):
             Notify(Actor, GeminiSealed)
             return false
+        if (Bridge := ExpertBridge?):
+            return Bridge.CanUseApparatus(Actor)
         FolioReady := CanUseZodiacFolio(Actor, GeminiStudy)
         if (FolioReady?, Route := ToGemini?):
             return Route.CanRead(Actor)
@@ -214,6 +239,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (SightingSealed?):
             Notify(Actor, SagittariusSealed)
             return false
+        if (Bridge := ExpertBridge?):
+            return Bridge.CanUseApparatus(Actor)
         FolioReady := CanUseZodiacFolio(Actor, SagittariusStudy)
         if (FolioReady?, Route := ToSagittarius?):
             return Route.CanRead(Actor)

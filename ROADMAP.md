@@ -102,6 +102,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Gemini–Sagittarius Expert environmental evidence, three decoys per chamber, and shared signal lock. In a connected UEFN session, compile the first three pairs and start the live checks solo before moving to co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. The third pair's milestone still requires all difficulty routes in Fortnite in both play modes.
 
+## Gemini and Sagittarius Expert report
+
+- **Completed** Built the standalone Expert route with four wall references, four registers, and three decoys per chamber. The orbital stops, sight rail, lantern window, and watch relief identify the six register marks in each wing. Both bridge signals unlock the original lantern and sighting apparatuses. Local simulations passed both signal orders and both solve orders, solo and in co-op, including a partner departure and rejoin. Blender verified the four references, eighteen register rows, fourteen buttons, and the paths to both exits after FBX reimport.
+- **Next** Build the Cancer–Capricorn Easy prototype with its two locks, bridge clues, and Blender blockout. Once the native editor is connected, create a blank UEFN island named `HouseOfTwelve`, import and wire the Stage 1 kit, build Verse, and launch the solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. The first three pairs have local prototypes across all three difficulties. UEFN compilation and the live Fortnite milestones are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

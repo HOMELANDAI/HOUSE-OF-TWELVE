@@ -52,6 +52,8 @@ The standalone Taurus–Scorpio Expert build replaces the folios with a bell led
 
 Stage 3 pairs the Twin Lantern Hall with the Archer's Meridian. Gemini uses the twin legend and an incoming watch rule to set two lanterns. Sagittarius uses the Archer's chart and an incoming sighting rule to set the meridian. On Intermediate, each wing checks two engraved records, spots a broken-seal decoy, and recovers a hidden folio before it can send its page. Linked Easy and Intermediate tests reach six sigils when both chambers clear. [Stage 3 controller](../uefn/Verse/house_of_twelve_stage_three.verse) · [Intermediate evidence source](../uefn/Verse/stage_three_codex_records.verse)
 
+Stage 3 Expert uses four wall references for orbital directions, the sight rail, the lantern window, and the twins' watch. Players match each reference to its register, reject three decoys per wing, and commit both bridge signals to unlock the two apparatuses. This route is available for standalone tests. [Stage 3 Expert source](../uefn/Verse/stage_three_expert_evidence.verse)
+
 ## Later editions
 
 | Edition | Framework |
