@@ -234,6 +234,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Audit the full import kit for native setup gaps. With native UEFN connected, create the island, record the editor version, compile Verse, and assemble and playtest Stage 1 solo before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. Full-wing native compilation, Fortnite playtests, release checks, and verified publication are pending.
 
+## Device wiring and Stage 1 preflight report
+
+- **Completed** Checked 622 device assignments against the current Verse declarations, asset paths, and placement sheets. Built eight wall-mounted Intermediate record stations for Aries, Libra, Taurus, and Scorpio, each with separate display and control positions. Blender verified all 24 new placements and the Cold Forge approach. The private kits include the assignment sheets, and the local campaign and relic checks passed.
+- **Next** With native UEFN connected, create `HouseOfTwelve`, record the editor version, compile Verse, and assemble Stage 1. Use the focused kit for the solo Fortnite playtest and verify its paths and controls before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. The next release points require native UEFN compilation and live Fortnite playtests.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
