@@ -210,6 +210,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Light the Cancer and Capricorn chambers and check their clues, controls, and difficulty overlays from the player approach. When native UEFN is connected, create the island, record the editor version, build Verse, and run Stage 1 solo in Fortnite before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. The 100-point milestones still require evidence from the native build, Fortnite playtests, and publishing.
 
+## Stage 4 lighting and feedback report
+
+- **Completed** Lit the Tide Cistern and Summit Winch and built their entrance crests, a shared relief, and a gauge bezel. Verified 57 placements, player-height views of the clues and Codex, all six gauge bands, three weights, and both anchor indicators in Blender. The local campaign and relic checks passed. In Stage 5 preflight, brought the Windwell's sight glass forward from its housing and verified its visibility from the aisle.
+- **Next** Light the Sun Gallery and Windwell. Check the mirror, lens, vent, and flume selections and both success lights under the room lighting. With native UEFN connected, create the island, record the editor version, build Verse, and run Stage 1 solo before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. UEFN compilation, Fortnite playtests, release checks, and verified publication are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
