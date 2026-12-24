@@ -64,6 +64,8 @@ The standalone Stage 5 Expert build uses vent heights, arch counts, shadow lengt
 
 Stage 6 pairs Virgo's Herbarium with Pisces's Twin Current. Virgo uses specimen leaves and the earth association to file the pressed plant. Pisces uses the river chart to turn the two fish toward different destinations. On Intermediate, the River Warrant, Bronze Run, Specimen Index, and Drawer Register lead to the two hidden folios. The linked Easy and Intermediate simulations clear all twelve rooms and open the Ophiuchus threshold at twelve sigils. [Stage 6 controller](../uefn/Verse/house_of_twelve_stage_six.verse) · [Intermediate evidence source](../uefn/Verse/stage_six_codex_records.verse)
 
+Stage 6 Expert uses channel counts, river features, pressed leaves, and elemental layers to read four registers. Each wing rules out three false entries before sending its signal. The two signals unlock the original apparatuses. All six pairs now have standalone Expert prototypes. The shared campaign currently offers Easy and Intermediate. [Stage 6 Expert source](../uefn/Verse/stage_six_expert_evidence.verse)
+
 ## Later editions
 
 | Edition | Framework |

@@ -30,6 +30,8 @@ herbarium_devices := class<concrete>():
     SealedLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 twin_current_devices := class<concrete>():
     @editable
@@ -53,13 +55,15 @@ twin_current_devices := class<concrete>():
     JoinedLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 # The handoff identifies the pairing. Both apparatuses and their answers are prototypes.
 HerbariumPage<localizes> : message = "Choose the specimen with leaves paired across the stem. Match the drawer to Virgo's element, then seal the herbarium."
 TwinCurrentPage<localizes> : message = "Face the silver fish toward the spring and the bronze fish toward the sea. Join the currents."
 StageSixLocked<localizes> : message = "Clear Leo and Aquarius to open the sixth pair."
 StageSixStudyUnavailable<localizes> : message = "Intermediate requires both Stage 6 Codex studies."
-StageSixExpertUnavailable<localizes> : message = "This sixth-pair build is available on Easy and Intermediate."
+StageSixExpertUnavailable<localizes> : message = "Expert requires both registers and the signal relay in each wing."
 StageSixWrongWing<localizes> : message = "Your co-op partner operates the other wing."
 StageSixCleared<localizes> : message = "Stage 6 cleared. Virgo and Pisces sigils collected. Both exits are open."
 ZodiacSigilsComplete<localizes> : message = "Twelve sigils collected. The Ophiuchus door is open on the shared landing."
@@ -110,6 +114,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
     var Ready : logic = false
     var VirgoStudy : ?zodiac_codex_study = false
     var PiscesStudy : ?zodiac_codex_study = false
+    var ExpertBridge : ?zodiac_expert_bridge = false
     var ToVirgo : ?zodiac_codex_route = false
     var ToPisces : ?zodiac_codex_route = false
     var SpecimenIndex : int = 0
@@ -142,7 +147,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         if (not Configured?):
             return
 
-        SetUpCodex()
+        if (not ExpertBridge?):
+            SetUpCodex()
         Virgo.Aster.InteractedWithEvent.Subscribe(ChooseAster)
         Virgo.Mint.InteractedWithEvent.Subscribe(ChooseMint)
         Virgo.Clover.InteractedWithEvent.Subscribe(ChooseClover)
@@ -158,6 +164,10 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             Devices.Disable()
         for (Devices : Pisces.Study):
             Devices.Disable()
+        for (Devices : Virgo.Expert):
+            Devices.Hide()
+        for (Devices : Pisces.Expert):
+            Devices.Hide()
 
         if (Mode = stage_one_difficulty.Easy):
             return true
@@ -173,6 +183,15 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             ShowUnavailable(StageSixStudyUnavailable)
             return false
 
+        Virgo.Bridge.Send.Disable()
+        Pisces.Bridge.Send.Disable()
+        if (DayDevices := Virgo.Expert[0], NightDevices := Pisces.Expert[0]):
+            Bridge := MakeStageSixExpertBridge(Self, DayDevices, NightDevices)
+            set ExpertBridge = option{Bridge}
+            Virgo.Bridge.Incoming.HideText()
+            Pisces.Bridge.Incoming.HideText()
+            Bridge.SetUp()
+            return true
         ShowUnavailable(StageSixExpertUnavailable)
         false
 
@@ -227,6 +246,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         if (Solved?):
             Notify(Actor, Waiting)
             return false
+        if (Bridge := ExpertBridge?):
+            return Bridge.CanUseApparatus(Actor)
         FolioReady := CanUseZodiacFolio(Actor, Study)
         if (FolioReady?, Incoming := Route?):
             return Incoming.CanRead(Actor)
