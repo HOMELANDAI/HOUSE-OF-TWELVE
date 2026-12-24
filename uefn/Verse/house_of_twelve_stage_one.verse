@@ -115,7 +115,7 @@ StageOneExitsOpening<localizes> : message = "Both sigils set. The paired passage
 StageOneCleared<localizes> : message = "Stage 1 cleared. Aries and Libra sigils collected. Both passages are open."
 
 # One instance owns both rooms and their shared progress for the round.
-house_of_twelve_stage_one := class(creative_device):
+house_of_twelve_stage_one := class(creative_device, codex_study_host):
     @editable
     Aries : cold_forge_devices = cold_forge_devices{}
     @editable
@@ -154,8 +154,8 @@ house_of_twelve_stage_one := class(creative_device):
     var ExitsOpening : logic = false
     var StageSolved : logic = false
     var StandaloneSigilsDue : logic = false
-    var AriesStudy : ?stage_one_codex_study = false
-    var LibraStudy : ?stage_one_codex_study = false
+    var AriesStudy : ?zodiac_codex_study = false
+    var LibraStudy : ?zodiac_codex_study = false
 
     OnBegin<override>()<suspends> : void =
         Aries.ExitBarrier.Enable()
@@ -175,8 +175,9 @@ house_of_twelve_stage_one := class(creative_device):
         Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
+        Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        SetUpCodexStudies(Mode)
         AnnounceWingAssignments()
-        SetUpCodexStudies()
 
         Aries.SendScalesPage.InteractedWithEvent.Subscribe(SendScalesPage)
         Aries.WeekdayWheel.InteractedWithEvent.Subscribe(CycleWeekday)
@@ -208,6 +209,8 @@ house_of_twelve_stage_one := class(creative_device):
     AnnounceWingAssignments() : void =
         if (StageSolved? or ExitsOpening?):
             return
+        if (Progression := Campaign[0], not Progression.DifficultyLocked?):
+            return
         if (DayOwner := Wings.Day?, NightOwner := Wings.Night?):
             Feedback.Show(DayOwner, StageOneDay, 8.0)
             Feedback.Show(NightOwner, StageOneNight, 8.0)
@@ -216,7 +219,7 @@ house_of_twelve_stage_one := class(creative_device):
         else if (SoloNight := Wings.Night?):
             Feedback.Show(SoloNight, StageOneSolo, 8.0)
 
-    CanUseWing(Actor : agent, Wing : zodiac_wing) : logic =
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
         if (Member := player[Actor]):
             if (not StageSolved?):
                 Open := CanPlayStageOne()
@@ -237,8 +240,8 @@ house_of_twelve_stage_one := class(creative_device):
             return Progression.CanPlayPair(PairNumber)
         true
 
-    SetUpCodexStudies() : void =
-        if (Difficulty = stage_one_difficulty.Intermediate):
+    SetUpCodexStudies(Mode : stage_one_difficulty) : void =
+        if (Mode = stage_one_difficulty.Intermediate):
             if (AriesDevices := Aries.Study[0], LibraDevices := Libra.Study[0]):
                 ColdForgeStudy := MakeColdForgeStudy(Self, AriesDevices)
                 HallOfScalesStudy := MakeHallOfScalesStudy(Self, LibraDevices)
@@ -255,7 +258,7 @@ house_of_twelve_stage_one := class(creative_device):
         for (Setup : Libra.Study):
             Setup.Disable()
 
-    StudyForWing(Wing : zodiac_wing) : ?stage_one_codex_study =
+    StudyForWing(Wing : zodiac_wing) : ?zodiac_codex_study =
         if (Wing = zodiac_wing.Day):
             return AriesStudy
         return LibraStudy
@@ -265,12 +268,8 @@ house_of_twelve_stage_one := class(creative_device):
         if (not Allowed?):
             return false
         Study := StudyForWing(Wing)
-        if (LocalStudy := Study?, not LocalStudy.PageRecovered?):
-            if (LocalStudy.DrawerOpened?):
-                Notify(Actor, StudyFolioReady)
-            else:
-                Notify(Actor, StudyPageRequired)
-            return false
+        if (LocalStudy := Study?):
+            return LocalStudy.CanUseRecoveredPage(Actor)
         true
 
     CanWorkOnPuzzle(Actor : agent, Wing : zodiac_wing) : logic =
@@ -333,7 +332,7 @@ house_of_twelve_stage_one := class(creative_device):
             if (ForgeLit?):
                 Notify(Actor, ForgeLockedIn)
             else:
-                set WeekdayIndex = NextOption(WeekdayIndex, Weekdays.Length)
+                set WeekdayIndex = NextZodiacOption(WeekdayIndex, Weekdays.Length)
                 UpdateForgeStatus()
 
     ConfirmWeekday(Actor : agent) : void =
@@ -401,14 +400,14 @@ house_of_twelve_stage_one := class(creative_device):
     CycleLeftPan(Actor : agent) : void =
         Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night)
         if (Allowed?):
-            set LeftWeight = NextOption(LeftWeight, MaximumPanWeight + 1)
+            set LeftWeight = NextZodiacOption(LeftWeight, MaximumPanWeight + 1)
             UpdateScalesStatus()
             PlayTone(Libra.PanTones, 0)
 
     CycleRightPan(Actor : agent) : void =
         Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night)
         if (Allowed?):
-            set RightWeight = NextOption(RightWeight, MaximumPanWeight + 1)
+            set RightWeight = NextZodiacOption(RightWeight, MaximumPanWeight + 1)
             UpdateScalesStatus()
             PlayTone(Libra.PanTones, 1)
 
@@ -495,16 +494,9 @@ house_of_twelve_stage_one := class(creative_device):
         if (Tone := Tones[Index]):
             Tone.Play()
 
-    NextOption(Current : int, OptionCount : int) : int =
-        Next := Current + 1
-        if (Next < OptionCount):
-            Next
-        else:
-            0
-
     WriteBoard(Board : billboard_device, Text : message) : void =
         Board.SetText(Text)
         Board.UpdateDisplay()
 
-    Notify(Actor : agent, Text : message) : void =
+    Notify<override>(Actor : agent, Text : message) : void =
         Feedback.Show(Actor, Text, 5.0)

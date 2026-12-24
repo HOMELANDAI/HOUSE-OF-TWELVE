@@ -44,7 +44,7 @@ On Intermediate, verifying both records opens that wing's Codex drawer. The tray
 
 When both Stage 1 rooms are solved, the Aries and Libra doors swing toward the shared landing. The paired barriers release and the two sigils are awarded after the leaves finish opening.
 
-Stage 2 introduces Easy prototypes for Taurus's Vault of Offerings and Scorpio's Witness Archive. Each wing holds a clue for its partner. Taurus chooses what to return, while Scorpio reconstructs the order of two witnesses. The campaign carries the Day and Night assignments forward after Stage 1. [Stage 2 Verse source](../uefn/Verse/house_of_twelve_stage_two.verse)
+Stage 2 includes Easy and Intermediate prototypes for Taurus's Vault of Offerings and Scorpio's Witness Archive. Each wing holds a clue for its partner. On Intermediate, players verify two records to recover a folio before exchanging pages. The foyer locks one difficulty for the round, and the campaign carries the Day and Night assignments across both pairs. [Stage 2 Verse source](../uefn/Verse/house_of_twelve_stage_two.verse)
 
 ## Later editions
 

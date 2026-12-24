@@ -5,6 +5,16 @@ using { /Verse.org/Verse }
 
 stage_one_difficulty := enum{Easy, Intermediate}
 
+codex_study_host := interface:
+    CanUseWing(Actor : agent, Wing : zodiac_wing) : logic
+    Notify(Actor : agent, Text : message) : void
+
+NextZodiacOption(Current : int, OptionCount : int) : int =
+    Next := Current + 1
+    if (Next < OptionCount):
+        return Next
+    0
+
 codex_study_station := class<concrete>():
     @editable
     Board : billboard_device = billboard_device{}
@@ -80,8 +90,8 @@ codex_study_question := class:
                 Station.Board.SetText(StudySelection(Localize(Prompt), Localize(Choice)))
             Station.Board.UpdateDisplay()
 
-stage_one_codex_study := class:
-    Stage : house_of_twelve_stage_one
+zodiac_codex_study := class:
+    Stage : codex_study_host
     Wing : zodiac_wing
     Devices : stage_one_study_devices
     First : codex_study_question
@@ -120,7 +130,7 @@ stage_one_codex_study := class:
     Change(Actor : agent, Question : codex_study_question) : void =
         Allowed := Stage.CanUseWing(Actor, Wing)
         if (Allowed?, not Question.Verified?):
-            set Question.Selection = Stage.NextOption(Question.Selection, Question.Options.Length)
+            set Question.Selection = NextZodiacOption(Question.Selection, Question.Options.Length)
             Question.Refresh()
 
     Confirm(Actor : agent, Question : codex_study_question) : void =
@@ -153,7 +163,8 @@ stage_one_codex_study := class:
         set DrawerOpened = true
         Devices.RecoverPage.Enable()
         Stage.Notify(Actor, StudyPageRevealed)
-        Stage.FireCues(Devices.RevealPageCues, Actor)
+        for (Cue : Devices.RevealPageCues):
+            Cue.Trigger(Actor)
 
     Recover(Actor : agent) : void =
         Allowed := Stage.CanUseWing(Actor, Wing)
@@ -164,8 +175,17 @@ stage_one_codex_study := class:
                 Folio.Hide()
             Stage.Notify(Actor, StudyPageRecovered)
 
-MakeColdForgeStudy(Stage : house_of_twelve_stage_one, Devices : stage_one_study_devices) : stage_one_codex_study =
-    stage_one_codex_study{
+    CanUseRecoveredPage(Actor : agent) : logic =
+        if (PageRecovered?):
+            return true
+        if (DrawerOpened?):
+            Stage.Notify(Actor, StudyFolioReady)
+        else:
+            Stage.Notify(Actor, StudyPageRequired)
+        false
+
+MakeColdForgeStudy(Stage : codex_study_host, Devices : stage_one_study_devices) : zodiac_codex_study =
+    zodiac_codex_study{
         Stage := Stage,
         Wing := zodiac_wing.Day,
         Devices := Devices,
@@ -183,8 +203,8 @@ MakeColdForgeStudy(Stage : house_of_twelve_stage_one, Devices : stage_one_study_
         }
     }
 
-MakeHallOfScalesStudy(Stage : house_of_twelve_stage_one, Devices : stage_one_study_devices) : stage_one_codex_study =
-    stage_one_codex_study{
+MakeHallOfScalesStudy(Stage : codex_study_host, Devices : stage_one_study_devices) : zodiac_codex_study =
+    zodiac_codex_study{
         Stage := Stage,
         Wing := zodiac_wing.Night,
         Devices := Devices,

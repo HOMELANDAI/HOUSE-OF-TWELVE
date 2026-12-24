@@ -13,6 +13,22 @@ zodiac_pair_entrances := class<concrete>():
         DayEntrance.Disable()
         NightEntrance.Disable()
 
+zodiac_difficulty_controls := class<concrete>():
+    @editable
+    Easy : button_device = button_device{}
+    @editable
+    Intermediate : button_device = button_device{}
+    @editable
+    Begin : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+
+CampaignEasy<localizes> : message = "Easy"
+CampaignIntermediate<localizes> : message = "Intermediate"
+CampaignDifficultyChoice<localizes>(Mode : string) : message = "Difficulty {Mode}\nChoose a mode, then begin."
+CampaignDifficultyLocked<localizes>(Mode : string) : message = "Difficulty {Mode}\nThe Zodiac Wing is open."
+CampaignDifficultyUnavailable<localizes> : message = "The Zodiac Wing needs six configured pairs."
+
 house_of_twelve_zodiac_progression := class(creative_device):
     # Order the pairs from Aries and Libra through Virgo and Pisces.
     @editable
@@ -21,24 +37,36 @@ house_of_twelve_zodiac_progression := class(creative_device):
     Sigils : tracker_device = tracker_device{}
     @editable
     OphiuchusEntrance : barrier_device = barrier_device{}
+    @editable
+    DefaultDifficulty : stage_one_difficulty = stage_one_difficulty.Easy
+    # With no selector, the campaign starts in DefaultDifficulty.
+    @editable
+    DifficultyControls : []zodiac_difficulty_controls = array{}
 
     PairCount : int = 6
     SigilsPerPair : int = 2
     Wings : zodiac_wing_roster = zodiac_wing_roster{}
+    DifficultyConfirmed : event(stage_one_difficulty) = event(stage_one_difficulty){}
     var CompletedPairs : int = 0
     var Ready : logic = false
+    var DifficultyLocked : logic = false
+    var SelectedDifficulty : stage_one_difficulty = stage_one_difficulty.Easy
     var PlayerJoinSubscription : ?cancelable = false
+    var ChoiceSubscriptions : []cancelable = array{}
 
     OnBegin<override>()<suspends> : void =
         StopWatchingJoins()
+        StopWatchingDifficulty()
         set Ready = false
         set CompletedPairs = 0
+        set DifficultyLocked = false
+        set SelectedDifficulty = DefaultDifficulty
         OphiuchusEntrance.Enable()
         for (Pair : Pairs):
             Pair.DayEntrance.Enable()
             Pair.NightEntrance.Enable()
 
-        if (Pairs.Length = PairCount, FirstPair := Pairs[0]):
+        if (Pairs.Length = PairCount):
             Sigils.SetTarget(PairCount * SigilsPerPair)
             set Ready = true
             Playspace := GetPlayspace()
@@ -47,16 +75,78 @@ house_of_twelve_zodiac_progression := class(creative_device):
             for (Member : Playspace.GetPlayers()):
                 Sigils.Assign(Member)
             UpdateTracker()
-            FirstPair.Open()
+            if (Controls := DifficultyControls[0]):
+                SetUpDifficulty(Controls)
+            else:
+                LockDifficulty()
         else:
             Print("House of Twelve progression needs six configured Zodiac pairs.")
+            if (Controls := DifficultyControls[0]):
+                Controls.Easy.Disable()
+                Controls.Intermediate.Disable()
+                Controls.Begin.Disable()
+                Controls.Status.SetText(CampaignDifficultyUnavailable)
+                Controls.Status.UpdateDisplay()
 
     OnEnd<override>() : void =
         set Ready = false
+        set DifficultyLocked = false
         StopWatchingJoins()
+        StopWatchingDifficulty()
+
+    SetUpDifficulty(Controls : zodiac_difficulty_controls) : void =
+        EasyChoice := Controls.Easy.InteractedWithEvent.Subscribe(ChooseEasy)
+        IntermediateChoice := Controls.Intermediate.InteractedWithEvent.Subscribe(ChooseIntermediate)
+        BeginChoice := Controls.Begin.InteractedWithEvent.Subscribe(BeginWithDifficulty)
+        set ChoiceSubscriptions = array{EasyChoice, IntermediateChoice, BeginChoice}
+        Controls.Easy.Enable()
+        Controls.Intermediate.Enable()
+        Controls.Begin.Enable()
+        RefreshDifficulty(Controls)
+
+    ChooseEasy(Actor : agent) : void =
+        SelectDifficulty(Actor, stage_one_difficulty.Easy)
+
+    ChooseIntermediate(Actor : agent) : void =
+        SelectDifficulty(Actor, stage_one_difficulty.Intermediate)
+
+    SelectDifficulty(Actor : agent, Mode : stage_one_difficulty) : void =
+        if (Ready?, not DifficultyLocked?, player[Actor], Controls := DifficultyControls[0]):
+            set SelectedDifficulty = Mode
+            RefreshDifficulty(Controls)
+
+    BeginWithDifficulty(Actor : agent) : void =
+        if (player[Actor]):
+            LockDifficulty()
+
+    LockDifficulty() : void =
+        if (Ready?, not DifficultyLocked?, FirstPair := Pairs[0]):
+            set DifficultyLocked = true
+            if (Controls := DifficultyControls[0]):
+                Controls.Easy.Disable()
+                Controls.Intermediate.Disable()
+                Controls.Begin.Disable()
+                RefreshDifficulty(Controls)
+            DifficultyConfirmed.Signal(SelectedDifficulty)
+            FirstPair.Open()
+
+    AwaitDifficulty()<suspends> : stage_one_difficulty =
+        if (DifficultyLocked?):
+            return SelectedDifficulty
+        return DifficultyConfirmed.Await()
+
+    RefreshDifficulty(Controls : zodiac_difficulty_controls) : void =
+        var Name : message = CampaignEasy
+        if (SelectedDifficulty = stage_one_difficulty.Intermediate):
+            set Name = CampaignIntermediate
+        if (DifficultyLocked?):
+            Controls.Status.SetText(CampaignDifficultyLocked(Localize(Name)))
+        else:
+            Controls.Status.SetText(CampaignDifficultyChoice(Localize(Name)))
+        Controls.Status.UpdateDisplay()
 
     CanPlayPair(PairNumber : int) : logic =
-        if (Ready?, PairNumber = CompletedPairs + 1, PairNumber <= PairCount):
+        if (Ready?, DifficultyLocked?, PairNumber = CompletedPairs + 1, PairNumber <= PairCount):
             return true
         false
 
@@ -88,3 +178,13 @@ house_of_twelve_zodiac_progression := class(creative_device):
         if (Subscription := PlayerJoinSubscription?):
             Subscription.Cancel()
             set PlayerJoinSubscription = false
+
+    StopWatchingDifficulty() : void =
+        for (Subscription : ChoiceSubscriptions):
+            Subscription.Cancel()
+        set ChoiceSubscriptions = array{}
+
+ResolveZodiacDifficulty(Standalone : stage_one_difficulty, Campaign : []house_of_twelve_zodiac_progression)<suspends> : stage_one_difficulty =
+    if (Progression := Campaign[0]):
+        return Progression.AwaitDifficulty()
+    return Standalone

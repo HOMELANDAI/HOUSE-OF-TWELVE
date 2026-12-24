@@ -23,6 +23,8 @@ vault_of_offerings_devices := class<concrete>():
     # Optional lamps in Crown, Key, Bell order.
     @editable
     HeldLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 witness_archive_devices := class<concrete>():
     @editable
@@ -44,8 +46,10 @@ witness_archive_devices := class<concrete>():
     # Optional lamps in Moon, Tide, Root order.
     @editable
     WitnessLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
-# Stage 2 room names, evidence and solutions are new Easy prototypes.
+# Stage 2 room names, evidence and solutions are development prototypes.
 VaultPage<localizes> : message = "Keep the token that opens a door. Return the other two tokens to their niches, then seal the vault."
 ArchivePage<localizes> : message = "The moon rose first. The tide followed it. The root was entered later. Reveal the first two witnesses in order, then seal the record."
 VaultAwaitingPage<localizes> : message = "The Vault needs the ledger from the Night Wing's bridge console."
@@ -67,7 +71,7 @@ WitnessesIncomplete<localizes> : message = "Reveal both witnesses in order befor
 ArchiveSealed<localizes> : message = "Scorpio sigil set. Both exits open when Taurus's vault is sealed."
 StageTwoCleared<localizes> : message = "Stage 2 cleared. Taurus and Scorpio sigils collected. Both exits are open."
 
-house_of_twelve_stage_two := class(creative_device):
+house_of_twelve_stage_two := class(creative_device, codex_study_host):
     @editable
     Taurus : vault_of_offerings_devices = vault_of_offerings_devices{}
     @editable
@@ -82,6 +86,8 @@ house_of_twelve_stage_two := class(creative_device):
     # the pair to be tested on its own.
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
+    @editable
+    Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
 
     PairNumber : int = 2
     WitnessOrder : []int = array{0, 1}
@@ -93,6 +99,8 @@ house_of_twelve_stage_two := class(creative_device):
     var VaultSolved : logic = false
     var ArchiveSolved : logic = false
     var PairCleared : logic = false
+    var TaurusStudy : ?zodiac_codex_study = false
+    var ScorpioStudy : ?zodiac_codex_study = false
 
     OnBegin<override>()<suspends> : void =
         Taurus.ExitBarrier.Enable()
@@ -109,6 +117,9 @@ house_of_twelve_stage_two := class(creative_device):
         Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
+
+        Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        SetUpCodexStudies(Mode)
 
         Taurus.SendArchivePage.InteractedWithEvent.Subscribe(SendArchivePage)
         Taurus.Crown.InteractedWithEvent.Subscribe(ToggleCrown)
@@ -127,7 +138,7 @@ house_of_twelve_stage_two := class(creative_device):
     OnPlayerRemoved(Member : player) : void =
         Wings.Remove(Member)
 
-    CanAct(Actor : agent, Wing : zodiac_wing) : logic =
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
         if (PairCleared?):
             Notify(Actor, StageTwoCleared)
             return false
@@ -143,8 +154,40 @@ house_of_twelve_stage_two := class(creative_device):
             Notify(Actor, StageTwoOtherWing)
         false
 
+    SetUpCodexStudies(Mode : stage_one_difficulty) : void =
+        if (Mode = stage_one_difficulty.Intermediate):
+            if (VaultDevices := Taurus.Study[0], ArchiveDevices := Scorpio.Study[0]):
+                VaultStudy := MakeTaurusStudy(Self, VaultDevices)
+                ArchiveStudy := MakeScorpioStudy(Self, ArchiveDevices)
+                set TaurusStudy = option{VaultStudy}
+                set ScorpioStudy = option{ArchiveStudy}
+                VaultStudy.SetUp()
+                ArchiveStudy.SetUp()
+                return
+            else:
+                Print("Stage 2 is using Easy. Intermediate needs a Codex study setup in each wing.")
+
+        for (Setup : Taurus.Study):
+            Setup.Disable()
+        for (Setup : Scorpio.Study):
+            Setup.Disable()
+
+    StudyForWing(Wing : zodiac_wing) : ?zodiac_codex_study =
+        if (Wing = zodiac_wing.Day):
+            return TaurusStudy
+        return ScorpioStudy
+
+    CanActAfterStudy(Actor : agent, Wing : zodiac_wing) : logic =
+        Allowed := CanUseWing(Actor, Wing)
+        if (not Allowed?):
+            return false
+        Study := StudyForWing(Wing)
+        if (LocalStudy := Study?):
+            return LocalStudy.CanUseRecoveredPage(Actor)
+        true
+
     SendArchivePage(Actor : agent) : void =
-        Allowed := CanAct(Actor, zodiac_wing.Day)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day)
         if (Allowed?):
             if (not ArchivePageReceived?):
                 set ArchivePageReceived = true
@@ -154,7 +197,7 @@ house_of_twelve_stage_two := class(creative_device):
             Notify(Actor, ArchiveDelivered)
 
     SendVaultPage(Actor : agent) : void =
-        Allowed := CanAct(Actor, zodiac_wing.Night)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night)
         if (Allowed?):
             if (not VaultPageReceived?):
                 set VaultPageReceived = true
@@ -164,7 +207,7 @@ house_of_twelve_stage_two := class(creative_device):
             Notify(Actor, VaultDelivered)
 
     CanWorkVault(Actor : agent) : logic =
-        Allowed := CanAct(Actor, zodiac_wing.Day)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day)
         if (not Allowed?):
             return false
         if (VaultSolved?):
@@ -222,7 +265,7 @@ house_of_twelve_stage_two := class(creative_device):
         return Localize(OfferingReturned)
 
     CanWorkArchive(Actor : agent) : logic =
-        Allowed := CanAct(Actor, zodiac_wing.Night)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night)
         if (not Allowed?):
             return false
         if (ArchiveSolved?):
@@ -301,5 +344,5 @@ house_of_twelve_stage_two := class(creative_device):
         Board.SetText(Text)
         Board.UpdateDisplay()
 
-    Notify(Actor : agent, Text : message) : void =
+    Notify<override>(Actor : agent, Text : message) : void =
         Feedback.Show(Actor, Text, 5.0)

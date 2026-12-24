@@ -11,8 +11,8 @@ The House of Twelve brief and Codex handoff govern the puzzle structure. The cov
 | 1. Stage 1 source and layout | The session roadmap, the Easy Aries–Libra controller, original sounds and room effects events, and a blockout of the two rooms and their routes. | Source, editor wiring, local gameplay and audio checks, and a collision check of the exported FBX. | 6 |
 | 2. Stage 1 playable build | A UEFN island project with a playable foyer, Cold Forge, Hall of Scales, bridge, and paired exits. Import the Verse and audio and place their devices. | Build Verse Code succeeds. Solo and two-player Fortnite sessions clear both rooms, including both solve orders, a wrong input, and a reconnect. | 10 |
 | 3. Stage 1 art and interaction | A readable calendar, four forge drums, copper scales and pan motion, Codex consoles, doors, visual effects, and gold-and-blue room lighting inspired by the cover art. | In-game captures and controller playtests show readable controls and distinct feedback for a successful action, mistake, and reset. | 8 |
-| 4. Zodiac progression | A reusable controller for pair activation, the sigil ledger, stage transitions, round resets, and difficulty selection. | Test gates out of order and with repeated signals. Demonstrate that each pair grants exactly two sigils and that twelve unlock the finale. | 8 |
-| 5. Taurus and Scorpio | The second pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
+| 4. Zodiac progression | A reusable controller for pair activation, the sigil ledger, stage transitions, round resets, and difficulty selection. | Earn 2 for the foyer selector and local checks that its locked setting reaches both current pairs. Earn 6 after live campaign tests cover resets, ordered gates, one award per pair, and the finale opening at twelve. | 8 |
+| 5. Taurus and Scorpio | The second pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Earn 2 for import-ready Easy and Intermediate routes verified with local solo and co-op checks. Earn 7 when Expert is ready and all three paths pass both play modes in Fortnite. | 9 |
 | 6. Gemini and Sagittarius | The third pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
 | 7. Cancer and Capricorn | The fourth pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
 | 8. Leo and Aquarius | The fifth pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
@@ -22,7 +22,7 @@ The House of Twelve brief and Codex handoff govern the puzzle structure. The cov
 | 12. Release candidate | Full-campaign playtests, controller and text readability checks, performance and memory passes, and final listing media based on the playable island. | Reproduce the release tests through Fortnite and clear UEFN validation and Creator Portal requirements for the build. | 7 |
 | 13. Fortnite release | Publish the island through Creator Portal and verify the published version. | Join through the published island code in Fortnite and verify the start, progression, and finale. | 4 |
 
-The weights total 100. A session earns its points when its completion evidence is recorded. Each session report states what was completed, what comes next, and the percentage of the Zodiac release earned so far.
+The weights total 100. Points are earned when their stated evidence is recorded. Each session report states what was completed, what comes next, and the percentage of the Zodiac release earned so far.
 
 ## Session 1 report
 
@@ -71,6 +71,12 @@ The weights total 100. A session earns its points when its completion evidence i
 - **Completed** Built the Easy prototypes for Taurus's Vault of Offerings and Scorpio's Witness Archive, with a shared foyer, bridge clues, puzzle controls, and paired exits. Added a campaign roster that carries Day and Night assignments across pairs and lets a remaining player continue after a departure. Reimported the Stage 2 FBX and checked access to all controls. Local simulations passed both solve orders in solo and co-op and advanced the shared ledger from two to four sigils.
 - **Next** Compile and play the two-pair route in UEFN and Fortnite, solo first. Verify the landing transfer, both Stage 2 entrances, the clue exchange, and role continuity. Stage 2's Intermediate and Expert paths remain in the difficulty work.
 - **Overall completion** 6% of the Zodiac release. Stage 2's room names and puzzles are prototypes. The live milestones still need in-game evidence.
+
+## Foyer selection and Stage 2 Intermediate report
+
+- **Completed** Added a foyer selector that locks Easy or Intermediate at Begin and applies the choice to both pairs. Built Taurus and Scorpio's Intermediate records, decoys, drawers, and folio pickup using the shared study code. Both difficulty routes kept the existing Vault and Archive solutions. Local checks cleared both solve orders in solo and co-op and verified that either campaign mode progresses from zero to four sigils. The Blender reimports confirmed accessible selector controls, records, and drawers.
+- **Next** Compile the two-pair kit in UEFN. Verify the selector and both difficulty routes in a solo Fortnite session, then repeat in co-op. Expert and the remaining Zodiac pairs still need production work.
+- **Overall completion** 10% of the Zodiac release roadmap. This session earns 2 points for local foyer selection and 2 for the Stage 2 Easy and Intermediate package, in addition to the 6 earned in Session 1. Live playtest points are pending.
 
 ## Later editions
 
