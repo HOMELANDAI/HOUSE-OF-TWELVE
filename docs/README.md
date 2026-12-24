@@ -16,7 +16,7 @@ The first Fortnite release follows the **Zodiac Wing** in Unreal Editor for Fort
 | 6 | Virgo · The Herbarium | Pisces · The Twin Current |
 
 - **Co-op** assigns one player to each wing. Both hold pages from the Codex that help solve the opposite room. The bridge carries the missing evidence or puzzle piece across the hall.
-- **Solo** gives one player access to three teammates with complementary abilities. Switching teammates supplies the perspective or action a chamber requires.
+- **Solo** lets one player switch between a Reader for evidence, a Mechanist for apparatus settings, and a Keeper for final seals. These are provisional abilities based on the handoff's three-teammate rule.
 - **Progression** waits for both locks in a pair. The two exits open together and grant two sigils. Twelve sigils open the Ophiuchus door.
 - **Relics** form an optional collection leading to the projection room. The hunt runs alongside the main progression.
 
@@ -37,6 +37,8 @@ The Day Wing draws from warm gold and iron. The Night Wing uses blue stone, moon
 Verse owns the stage state, including each wing's role, received clues, and solved locks. A stage validates both chambers before reporting completion. The Zodiac progression controller accepts each pair in order, grants two shared sigils per accepted clear, and opens both entrances to the next pair. The sixth clear opens the Ophiuchus entrance. UEFN devices present this state through the Codex boards, props, audio, and barriers.
 
 The campaign foyer offers Easy, Intermediate, and Expert. The party locks its choice for the round, and Verse enables the matching overlay props and their collision before the first pair opens. The linked campaign reaches the Ophiuchus threshold on all three difficulties in local solo and two-player tests. UEFN compilation and live Fortnite playtests are pending. [Campaign Verse source](../uefn/Verse/house_of_twelve_zodiac_progression.verse)
+
+The solo teammate stations share one active role across the campaign. Changing role preserves puzzle progress. Two-player sessions continue to use the Day and Night assignments, with solo teammate switching becoming available if one player leaves. [Teammate controller](../uefn/Verse/zodiac_solo_team.verse)
 
 The Cold Forge calendar pointer follows the selected weekday and returns to Monday on a forge reset. Its model and the numbered drum meshes are in the private UEFN import kit.
 

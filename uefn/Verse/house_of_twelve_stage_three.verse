@@ -200,7 +200,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
     RemovePlayer(Member : player) : void =
         Wings.Remove(Member)
 
-    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (PairCleared?):
             Notify(Actor, StageThreeCleared)
             return false
@@ -214,12 +214,12 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (Member := player[Actor]):
             Allowed := Wings.CanUse(Member, Wing)
             if (Allowed?):
-                return true
+                return Wings.CanUseTeammate(Actor, Teammate)
             Notify(Actor, StageThreeOtherWing)
         false
 
-    CanWorkLanterns(Actor : agent) : logic =
-        Allowed := CanUseWing(Actor, zodiac_wing.Day)
+    CanWorkLanterns(Actor : agent, Teammate : zodiac_teammate) : logic =
+        Allowed := CanUseWing(Actor, zodiac_wing.Day, Teammate)
         if (not Allowed?):
             return false
         if (LanternsJoined?):
@@ -232,8 +232,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
             return Route.CanRead(Actor)
         false
 
-    CanWorkMeridian(Actor : agent) : logic =
-        Allowed := CanUseWing(Actor, zodiac_wing.Night)
+    CanWorkMeridian(Actor : agent, Teammate : zodiac_teammate) : logic =
+        Allowed := CanUseWing(Actor, zodiac_wing.Night, Teammate)
         if (not Allowed?):
             return false
         if (SightingSealed?):
@@ -247,19 +247,19 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         false
 
     ChangeDawn(Actor : agent) : void =
-        Allowed := CanWorkLanterns(Actor)
+        Allowed := CanWorkLanterns(Actor, zodiac_teammate.Mechanist)
         if (Allowed?):
             set DawnTwin = NextZodiacOption(DawnTwin, TwinOptions.Length)
             RefreshLanterns()
 
     ChangeDusk(Actor : agent) : void =
-        Allowed := CanWorkLanterns(Actor)
+        Allowed := CanWorkLanterns(Actor, zodiac_teammate.Mechanist)
         if (Allowed?):
             set DuskTwin = NextZodiacOption(DuskTwin, TwinOptions.Length)
             RefreshLanterns()
 
     JoinLanterns(Actor : agent) : void =
-        Allowed := CanWorkLanterns(Actor)
+        Allowed := CanWorkLanterns(Actor, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
         if (DawnTwin = CastorIndex, DuskTwin = PolluxIndex):
@@ -276,19 +276,19 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
             WriteZodiacBoard(Gemini.Status, LanternStatus(Localize(Dawn), Localize(Dusk)))
 
     ChangeMetal(Actor : agent) : void =
-        Allowed := CanWorkMeridian(Actor)
+        Allowed := CanWorkMeridian(Actor, zodiac_teammate.Mechanist)
         if (Allowed?):
             set SelectedMetal = NextZodiacOption(SelectedMetal, MetalOptions.Length)
             RefreshMeridian()
 
     ChangeElement(Actor : agent) : void =
-        Allowed := CanWorkMeridian(Actor)
+        Allowed := CanWorkMeridian(Actor, zodiac_teammate.Mechanist)
         if (Allowed?):
             set SelectedElement = NextZodiacOption(SelectedElement, ElementOptions.Length)
             RefreshMeridian()
 
     SealSighting(Actor : agent) : void =
-        Allowed := CanWorkMeridian(Actor)
+        Allowed := CanWorkMeridian(Actor, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
         if (SelectedMetal = TinIndex, SelectedElement = FireIndex):

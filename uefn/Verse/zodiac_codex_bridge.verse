@@ -25,7 +25,7 @@ zodiac_codex_route := class:
         SendButton.InteractedWithEvent.Subscribe(Send)
 
     Send(Actor : agent) : void =
-        Allowed := Stage.CanUseWing(Actor, SenderWing)
+        Allowed := Stage.CanUseWing(Actor, SenderWing, zodiac_teammate.Reader)
         if (not Allowed?):
             return
         if (not Sent?):

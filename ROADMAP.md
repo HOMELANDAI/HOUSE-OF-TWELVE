@@ -168,6 +168,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the three-teammate solo switching prototype and its onboarding, with the new roles and abilities marked as provisional. When native UEFN is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. The linked routes reach the Ophiuchus entrance in local simulations. Solo teammate abilities, the Ophiuchus finale, relics, live Fortnite verification, and publication remain pending.
 
+## Solo teammate report
+
+- **Completed** Added the provisional Reader, Mechanist, and Keeper roles. Solo players switch at any of thirteen stations, with one shared active role across all six pairs. In twelve local campaign playthroughs with the stations wired, both play modes cleared all three difficulties and both solve orders. Wrong-role interactions left puzzle state intact. Both Stage 1 partner departures and returns preserved the selected role, current settings, and one sigil award per pair. Blender verified the station's labels, controls, simple collision, and placements.
+- **Next** Build the Ophiuchus chamber beyond the twelve-sigil door, its prototype finale puzzle, and the release completion flow. Keep relic collection independent of the finale. When native UEFN is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest first.
+- **Overall completion** 10% of the Zodiac release roadmap. The local routes reach the Ophiuchus threshold with teammate switching. The finale, relic hunt, live Fortnite verification, and publication remain pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

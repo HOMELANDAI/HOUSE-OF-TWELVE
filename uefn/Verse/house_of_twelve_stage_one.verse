@@ -133,6 +133,9 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     # Leave empty for the standalone prototype. Use one controller in campaign play.
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
+    # Optional standalone teammate setup. Linked play uses the campaign's team.
+    @editable
+    SoloTeam : []house_of_twelve_solo_team = array{}
     @editable
     Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
 
@@ -176,6 +179,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
 
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
+        else if (Team := SoloTeam[0]):
+            set Wings.SoloTeam = option{Team}
         Playspace := GetPlayspace()
         Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
         Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
@@ -230,11 +235,17 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             Feedback.Show(DayOwner, StageOneDay, 8.0)
             Feedback.Show(NightOwner, StageOneNight, 8.0)
         else if (SoloDay := Wings.Day?):
-            Feedback.Show(SoloDay, StageOneSolo, 8.0)
+            AnnounceSolo(SoloDay)
         else if (SoloNight := Wings.Night?):
-            Feedback.Show(SoloNight, StageOneSolo, 8.0)
+            AnnounceSolo(SoloNight)
 
-    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+    AnnounceSolo(Member : player) : void =
+        if (Team := Wings.SoloTeam?, Team.Stations.Length > 0):
+            Feedback.Show(Member, SoloTeamIntro, 8.0)
+        else:
+            Feedback.Show(Member, StageOneSolo, 8.0)
+
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (not Ready?):
             return false
         if (Member := player[Actor]):
@@ -245,7 +256,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
                     return false
             Allowed := Wings.CanUse(Member, Wing)
             if (Allowed?):
-                return true
+                return Wings.CanUseTeammate(Actor, Teammate)
             if (DayOwner := Wings.Day?, DayOwner = Member):
                 Notify(Actor, StageOneDay)
             else if (NightOwner := Wings.Night?, NightOwner = Member):
@@ -303,8 +314,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             return AriesStudy
         return LibraStudy
 
-    CanActAfterStudy(Actor : agent, Wing : zodiac_wing) : logic =
-        Allowed := CanUseWing(Actor, Wing)
+    CanActAfterStudy(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
+        Allowed := CanUseWing(Actor, Wing, Teammate)
         if (not Allowed?):
             return false
         Study := StudyForWing(Wing)
@@ -312,8 +323,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             return LocalStudy.CanUseRecoveredPage(Actor)
         true
 
-    CanWorkOnPuzzle(Actor : agent, Wing : zodiac_wing) : logic =
-        Allowed := CanActAfterStudy(Actor, Wing)
+    CanWorkOnPuzzle(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
+        Allowed := CanActAfterStudy(Actor, Wing, Teammate)
         if (not Allowed?):
             return false
         if (StageSolved?):
@@ -344,7 +355,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     SendScalesPage(Actor : agent) : void =
         if (ExpertBridge?):
             return
-        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day, zodiac_teammate.Reader)
         if (not Allowed?):
             return
         Page := HallOfScalesPage(RequiredCopperTotal)
@@ -359,7 +370,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     SendForgePage(Actor : agent) : void =
         if (ExpertBridge?):
             return
-        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night, zodiac_teammate.Reader)
         if (not Allowed?):
             return
         Feedback.Show(Actor, ColdForgePage, 10.0)
@@ -371,7 +382,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             FireCues(Aries.PageArrivalCues, Actor)
 
     CycleWeekday(Actor : agent) : void =
-        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day)
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day, zodiac_teammate.Mechanist)
         if (Allowed?):
             if (ForgeLit?):
                 Notify(Actor, ForgeLockedIn)
@@ -380,7 +391,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
                 UpdateForgeStatus()
 
     ConfirmWeekday(Actor : agent) : void =
-        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day)
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day, zodiac_teammate.Mechanist)
         if (not Allowed?):
             return
         if (ForgeLit?):
@@ -407,7 +418,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         StrikeDrum(Actor, 4)
 
     StrikeDrum(Actor : agent, Drum : int) : void =
-        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day)
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Day, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
         PlayTone(Aries.DrumTones, Drum - 1)
@@ -442,21 +453,21 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
                 WriteBoard(Aries.Status, ColdForgeUnlit(Localize(Day)))
 
     CycleLeftPan(Actor : agent) : void =
-        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night)
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night, zodiac_teammate.Mechanist)
         if (Allowed?):
             set LeftWeight = NextZodiacOption(LeftWeight, MaximumPanWeight + 1)
             UpdateScalesStatus()
             PlayTone(Libra.PanTones, 0)
 
     CycleRightPan(Actor : agent) : void =
-        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night)
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night, zodiac_teammate.Mechanist)
         if (Allowed?):
             set RightWeight = NextZodiacOption(RightWeight, MaximumPanWeight + 1)
             UpdateScalesStatus()
             PlayTone(Libra.PanTones, 1)
 
     SealScales(Actor : agent) : void =
-        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night)
+        Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
         if (LeftWeight <> RightWeight):

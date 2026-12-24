@@ -79,7 +79,7 @@ zodiac_expert_register := class:
         ReadMark(Actor, expert_mark.Star)
 
     ReadMark(Actor : agent, Mark : expert_mark) : void =
-        Allowed := Stage.CanUseWing(Actor, Wing)
+        Allowed := Stage.CanUseWing(Actor, Wing, zodiac_teammate.Reader)
         if (Allowed?, Expected := Order[Position]):
             if (Mark = Expected):
                 set Position = Position + 1
@@ -129,7 +129,7 @@ zodiac_expert_bridge := class:
         Commit(Actor, Night, Day)
 
     Commit(Actor : agent, Sender : zodiac_expert_wing, Receiver : zodiac_expert_wing) : void =
-        Allowed := Stage.CanUseWing(Actor, Sender.Wing)
+        Allowed := Stage.CanUseWing(Actor, Sender.Wing, zodiac_teammate.Reader)
         if (not Allowed? or Sender.Committed?):
             return
         FirstReady := Sender.First.Complete()

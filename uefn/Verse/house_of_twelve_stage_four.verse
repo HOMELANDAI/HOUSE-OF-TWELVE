@@ -207,7 +207,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     RemovePlayer(Member : player) : void =
         Wings.Remove(Member)
 
-    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (PairCleared?):
             Notify(Actor, StageFourCleared)
             return false
@@ -221,12 +221,12 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         if (Member := player[Actor]):
             Allowed := Wings.CanUse(Member, Wing)
             if (Allowed?):
-                return true
+                return Wings.CanUseTeammate(Actor, Teammate)
             Notify(Actor, StageFourOtherWing)
         false
 
-    CanWorkCistern(Actor : agent) : logic =
-        Allowed := CanUseWing(Actor, zodiac_wing.Day)
+    CanWorkCistern(Actor : agent, Teammate : zodiac_teammate) : logic =
+        Allowed := CanUseWing(Actor, zodiac_wing.Day, Teammate)
         if (not Allowed?):
             return false
         if (CisternSealed?):
@@ -234,8 +234,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
             return false
         return CanUseEvidence(Actor, CancerStudy, ToCancer)
 
-    CanWorkSummit(Actor : agent) : logic =
-        Allowed := CanUseWing(Actor, zodiac_wing.Night)
+    CanWorkSummit(Actor : agent, Teammate : zodiac_teammate) : logic =
+        Allowed := CanUseWing(Actor, zodiac_wing.Night, Teammate)
         if (not Allowed?):
             return false
         if (WinchHoisted?):
@@ -252,19 +252,19 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         false
 
     ChangeInlet(Actor : agent) : void =
-        Allowed := CanWorkCistern(Actor)
+        Allowed := CanWorkCistern(Actor, zodiac_teammate.Mechanist)
         if (Allowed?):
             set InletIndex = NextZodiacOption(InletIndex, InletMetals.Length)
             RefreshCistern()
 
     ChangeDrain(Actor : agent) : void =
-        Allowed := CanWorkCistern(Actor)
+        Allowed := CanWorkCistern(Actor, zodiac_teammate.Mechanist)
         if (Allowed?):
             set DrainIndex = NextZodiacOption(DrainIndex, DrainPositions)
             RefreshCistern()
 
     SealCistern(Actor : agent) : void =
-        Allowed := CanWorkCistern(Actor)
+        Allowed := CanWorkCistern(Actor, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
         Level := ReadGauge()
@@ -298,7 +298,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         LoadWeight(Actor, LeadIndex)
 
     LoadWeight(Actor : agent, Weight : int) : void =
-        Allowed := CanWorkSummit(Actor)
+        Allowed := CanWorkSummit(Actor, zodiac_teammate.Mechanist)
         if (Allowed?, Weight <> WeightIndex):
             set WeightIndex = Weight
             # A changed load releases the previous anchor latch.
@@ -312,7 +312,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         BracePath(Actor, 2)
 
     BracePath(Actor : agent, Anchor : int) : void =
-        Allowed := CanWorkSummit(Actor)
+        Allowed := CanWorkSummit(Actor, zodiac_teammate.Mechanist)
         if (not Allowed?):
             return
         if (WeightIndex = 0):
@@ -322,7 +322,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         RefreshSummit()
 
     Hoist(Actor : agent) : void =
-        Allowed := CanWorkSummit(Actor)
+        Allowed := CanWorkSummit(Actor, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
         if (WeightIndex = LeadIndex, AnchorIndex = RidgeIndex):

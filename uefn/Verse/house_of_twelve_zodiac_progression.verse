@@ -51,6 +51,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
     IntermediateProps : []creative_prop = array{}
     @editable
     ExpertProps : []creative_prop = array{}
+    @editable
+    SoloTeam : []house_of_twelve_solo_team = array{}
 
     PairCount : int = 6
     SigilsPerPair : int = 2
@@ -70,6 +72,9 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set CompletedPairs = 0
         set DifficultyLocked = false
         set SelectedDifficulty = DefaultDifficulty
+        set Wings.SoloTeam = false
+        if (Team := SoloTeam[0]):
+            set Wings.SoloTeam = option{Team}
         OphiuchusEntrance.Enable()
         for (Pair : Pairs):
             Pair.DayEntrance.Enable()

@@ -14,7 +14,7 @@ SetZodiacPropsVisible(Props : []creative_prop, Visible : logic) : void =
                 Prop.Hide()
 
 codex_study_host := interface:
-    CanUseWing(Actor : agent, Wing : zodiac_wing) : logic
+    CanUseWing(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic
     Notify(Actor : agent, Text : message) : void
 
 NextZodiacOption(Current : int, OptionCount : int) : int =
@@ -138,13 +138,13 @@ zodiac_codex_study := class:
         Confirm(Actor, Second)
 
     Change(Actor : agent, Question : codex_study_question) : void =
-        Allowed := Stage.CanUseWing(Actor, Wing)
+        Allowed := Stage.CanUseWing(Actor, Wing, zodiac_teammate.Reader)
         if (Allowed?, not Question.Verified?):
             set Question.Selection = NextZodiacOption(Question.Selection, Question.Options.Length)
             Question.Refresh()
 
     Confirm(Actor : agent, Question : codex_study_question) : void =
-        Allowed := Stage.CanUseWing(Actor, Wing)
+        Allowed := Stage.CanUseWing(Actor, Wing, zodiac_teammate.Reader)
         if (not Allowed? or Question.Verified?):
             return
         if (Question.Selection <> Question.CorrectChoice):
@@ -177,7 +177,7 @@ zodiac_codex_study := class:
             Cue.Trigger(Actor)
 
     Recover(Actor : agent) : void =
-        Allowed := Stage.CanUseWing(Actor, Wing)
+        Allowed := Stage.CanUseWing(Actor, Wing, zodiac_teammate.Reader)
         if (Allowed?, DrawerOpened?, not PageRecovered?):
             set PageRecovered = true
             Devices.RecoverPage.Disable()

@@ -213,7 +213,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     RemovePlayer(Member : player) : void =
         Wings.Remove(Member)
 
-    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (PairCleared?):
             Notify(Actor, StageFiveCleared)
             return false
@@ -227,13 +227,13 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         if (Member := player[Actor]):
             Allowed := Wings.CanUse(Member, Wing)
             if (Allowed?):
-                return true
+                return Wings.CanUseTeammate(Actor, Teammate)
             Notify(Actor, StageFiveWrongWing)
         false
 
-    CanWork(Actor : agent, Wing : zodiac_wing, Solved : logic, Waiting : message,
+    CanWork(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Solved : logic, Waiting : message,
         Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
-        Allowed := CanUseWing(Actor, Wing)
+        Allowed := CanUseWing(Actor, Wing, Teammate)
         if (not Allowed?):
             return false
         if (Solved?):
@@ -247,19 +247,19 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         false
 
     ChangeMirror(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, LeoStudy, ToLeo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, zodiac_teammate.Mechanist, BeamFocused, LeoFocused, LeoStudy, ToLeo)
         if (Allowed?):
             set MirrorIndex = NextZodiacOption(MirrorIndex, MirrorOptions.Length)
             RefreshGallery()
 
     ChangeLens(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, LeoStudy, ToLeo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, zodiac_teammate.Mechanist, BeamFocused, LeoFocused, LeoStudy, ToLeo)
         if (Allowed?):
             set LensIndex = NextZodiacOption(LensIndex, LensOptions.Length)
             RefreshGallery()
 
     FocusBeam(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, LeoStudy, ToLeo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, zodiac_teammate.Keeper, BeamFocused, LeoFocused, LeoStudy, ToLeo)
         if (not Allowed?):
             return
         if (MirrorIndex = ZenithIndex, LensIndex = ClearIndex):
@@ -272,19 +272,19 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             Notify(Actor, GalleryWrong)
 
     ChangeVent(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
+        Allowed := CanWork(Actor, zodiac_wing.Night, zodiac_teammate.Mechanist, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
         if (Allowed?):
             set VentIndex = NextZodiacOption(VentIndex, VentOptions.Length)
             RefreshWindwell()
 
     ChangeFlume(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
+        Allowed := CanWork(Actor, zodiac_wing.Night, zodiac_teammate.Mechanist, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
         if (Allowed?):
             set FlumeIndex = NextZodiacOption(FlumeIndex, FlumeOptions.Length)
             RefreshWindwell()
 
     PrimeWell(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
+        Allowed := CanWork(Actor, zodiac_wing.Night, zodiac_teammate.Keeper, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
         if (not Allowed?):
             return
         if (VentIndex = HighIndex, FlumeIndex = CenterIndex):

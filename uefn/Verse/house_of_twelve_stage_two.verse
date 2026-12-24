@@ -153,7 +153,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
     OnPlayerRemoved(Member : player) : void =
         Wings.Remove(Member)
 
-    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (not Ready?):
             return false
         if (PairCleared?):
@@ -167,7 +167,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         if (Member := player[Actor]):
             Allowed := Wings.CanUse(Member, Wing)
             if (Allowed?):
-                return true
+                return Wings.CanUseTeammate(Actor, Teammate)
             Notify(Actor, StageTwoOtherWing)
         false
 
@@ -217,8 +217,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             return TaurusStudy
         return ScorpioStudy
 
-    CanActAfterStudy(Actor : agent, Wing : zodiac_wing) : logic =
-        Allowed := CanUseWing(Actor, Wing)
+    CanActAfterStudy(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
+        Allowed := CanUseWing(Actor, Wing, Teammate)
         if (not Allowed?):
             return false
         Study := StudyForWing(Wing)
@@ -229,7 +229,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
     SendArchivePage(Actor : agent) : void =
         if (ExpertBridge?):
             return
-        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day, zodiac_teammate.Reader)
         if (Allowed?):
             if (not ArchivePageReceived?):
                 set ArchivePageReceived = true
@@ -241,7 +241,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
     SendVaultPage(Actor : agent) : void =
         if (ExpertBridge?):
             return
-        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night)
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night, zodiac_teammate.Reader)
         if (Allowed?):
             if (not VaultPageReceived?):
                 set VaultPageReceived = true
@@ -250,8 +250,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
                     Notify(Reader, VaultDelivered)
             Notify(Actor, VaultDelivered)
 
-    CanWorkVault(Actor : agent) : logic =
-        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day)
+    CanWorkVault(Actor : agent, Teammate : zodiac_teammate) : logic =
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Day, Teammate)
         if (not Allowed?):
             return false
         if (VaultSolved?):
@@ -274,7 +274,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         ToggleOffering(Actor, 2)
 
     ToggleOffering(Actor : agent, Index : int) : void =
-        Allowed := CanWorkVault(Actor)
+        Allowed := CanWorkVault(Actor, zodiac_teammate.Mechanist)
         if (Allowed?, Held := HeldOfferings[Index]):
             var Keep : logic = true
             if (Held?):
@@ -283,7 +283,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
                 RefreshVault()
 
     SealVault(Actor : agent) : void =
-        Allowed := CanWorkVault(Actor)
+        Allowed := CanWorkVault(Actor, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
         if (Crown := HeldOfferings[0], Key := HeldOfferings[1], Bell := HeldOfferings[2],
@@ -310,8 +310,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             return Localize(OfferingHeld)
         return Localize(OfferingReturned)
 
-    CanWorkArchive(Actor : agent) : logic =
-        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night)
+    CanWorkArchive(Actor : agent, Teammate : zodiac_teammate) : logic =
+        Allowed := CanActAfterStudy(Actor, zodiac_wing.Night, Teammate)
         if (not Allowed?):
             return false
         if (ArchiveSolved?):
@@ -334,7 +334,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         RevealWitness(Actor, 2)
 
     RevealWitness(Actor : agent, Index : int) : void =
-        Allowed := CanWorkArchive(Actor)
+        Allowed := CanWorkArchive(Actor, zodiac_teammate.Mechanist)
         if (not Allowed?):
             return
         if (Expected := WitnessOrder[WitnessesRevealed]):
@@ -346,7 +346,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             RefreshArchive()
 
     SealArchive(Actor : agent) : void =
-        Allowed := CanWorkArchive(Actor)
+        Allowed := CanWorkArchive(Actor, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
         if (WitnessesRevealed = WitnessOrder.Length):

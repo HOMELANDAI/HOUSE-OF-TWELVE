@@ -220,7 +220,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             return ZodiacSigilsComplete
         return StageSixCleared
 
-    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (PairCleared?):
             Notify(Actor, CompletionMessage())
             return false
@@ -234,13 +234,13 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         if (Member := player[Actor]):
             Allowed := Wings.CanUse(Member, Wing)
             if (Allowed?):
-                return true
+                return Wings.CanUseTeammate(Actor, Teammate)
             Notify(Actor, StageSixWrongWing)
         false
 
-    CanWork(Actor : agent, Wing : zodiac_wing, Solved : logic, Waiting : message,
+    CanWork(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Solved : logic, Waiting : message,
         Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
-        Allowed := CanUseWing(Actor, Wing)
+        Allowed := CanUseWing(Actor, Wing, Teammate)
         if (not Allowed?):
             return false
         if (Solved?):
@@ -263,19 +263,19 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         ChooseSpecimen(Actor, 3)
 
     ChooseSpecimen(Actor : agent, Selection : int) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, zodiac_teammate.Mechanist, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
         if (Allowed?, Selection <> SpecimenIndex):
             set SpecimenIndex = Selection
             RefreshHerbarium()
 
     ChangeDrawer(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, zodiac_teammate.Mechanist, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
         if (Allowed?):
             set DrawerIndex = NextZodiacOption(DrawerIndex, DrawerNames.Length)
             RefreshHerbarium()
 
     SealHerbarium(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, zodiac_teammate.Keeper, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
         if (not Allowed?):
             return
         if (SpecimenIndex = MintIndex, DrawerIndex = EarthIndex):
@@ -288,19 +288,19 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             Notify(Actor, HerbariumWrong)
 
     TurnSilver(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
+        Allowed := CanWork(Actor, zodiac_wing.Night, zodiac_teammate.Mechanist, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
         if (Allowed?):
             set SilverIndex = NextZodiacOption(SilverIndex, FlowNames.Length)
             RefreshCurrent()
 
     TurnBronze(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
+        Allowed := CanWork(Actor, zodiac_wing.Night, zodiac_teammate.Mechanist, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
         if (Allowed?):
             set BronzeIndex = NextZodiacOption(BronzeIndex, FlowNames.Length)
             RefreshCurrent()
 
     JoinCurrents(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
+        Allowed := CanWork(Actor, zodiac_wing.Night, zodiac_teammate.Keeper, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
         if (not Allowed?):
             return
         if (SilverIndex = UpstreamIndex, BronzeIndex = DownstreamIndex):

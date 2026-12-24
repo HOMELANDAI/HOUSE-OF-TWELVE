@@ -7,6 +7,12 @@ zodiac_wing := enum{Day, Night}
 zodiac_wing_roster := class:
     var Day : ?player = false
     var Night : ?player = false
+    var SoloTeam : ?house_of_twelve_solo_team = false
+
+    CanUseTeammate(Actor : agent, Teammate : zodiac_teammate) : logic =
+        if (Team := SoloTeam?):
+            return Team.CanPerform(Actor, Teammate)
+        true
 
     Assign(Member : player) : void =
         if (DayOwner := Day?, DayOwner = Member):
