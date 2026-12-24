@@ -1,0 +1,310 @@
+using { /Fortnite.com/Devices }
+using { /Fortnite.com/Playspaces }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+tide_cistern_devices := class<concrete>():
+    @editable
+    Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
+    @editable
+    Inlet : button_device = button_device{}
+    @editable
+    Drain : button_device = button_device{}
+    @editable
+    SealCistern : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lights from level zero to level five, in gauge order.
+    @editable
+    GaugeLamps : []customizable_light_device = array{}
+
+summit_winch_devices := class<concrete>():
+    @editable
+    Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
+    @editable
+    Iron : button_device = button_device{}
+    @editable
+    Tin : button_device = button_device{}
+    @editable
+    Lead : button_device = button_device{}
+    @editable
+    Ridge : button_device = button_device{}
+    @editable
+    Scree : button_device = button_device{}
+    @editable
+    Hoist : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lights in Iron, Tin, Lead order at the weight racks.
+    @editable
+    WeightLamps : []customizable_light_device = array{}
+    # Optional lights in Ridge, Scree order at the anchor map.
+    @editable
+    AnchorLamps : []customizable_light_device = array{}
+
+# The recovery identifies the pairing. The rooms, apparatuses and clue rules are prototypes.
+CisternPage<localizes> : message = "Use the metal of Cancer's ruler at the inlet. Drain until the gauge holds at II. Then seal the cistern."
+SummitPage<localizes> : message = "Load the metal of Capricorn's ruler. Brace the path with a hook on each side of its line. Then hoist."
+StageFourLocked<localizes> : message = "Clear Gemini and Sagittarius to open the fourth pair."
+StageFourEasyOnly<localizes> : message = "This fourth-pair build is available on Easy."
+StageFourOtherWing<localizes> : message = "Your co-op partner operates the other wing."
+StageFourCleared<localizes> : message = "Stage 4 cleared. Cancer and Capricorn sigils collected. Both exits are open."
+StageFourClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
+StageFourUnset<localizes> : message = "Unset"
+CisternIron<localizes> : message = "Iron"
+CisternTin<localizes> : message = "Tin"
+CisternSilver<localizes> : message = "Silver"
+SummitLead<localizes> : message = "Lead"
+SummitRidge<localizes> : message = "Ridge"
+SummitScree<localizes> : message = "Scree"
+CisternStatus<localizes>(Metal : string, Drain : int, Level : int) : message = "INLET  {Metal}\nDRAIN  {Drain}\nLEVEL  {Level}"
+SummitStatus<localizes>(Weight : string, Path : string) : message = "WEIGHT  {Weight}\nANCHOR  {Path}"
+CisternWrong<localizes> : message = "The seal holds. Check the inlet's metal and the gauge level."
+SummitNeedsWeight<localizes> : message = "Load a counterweight before bracing the path."
+SummitWrong<localizes> : message = "The winch stays locked. Check the counterweight and both anchor hooks."
+CancerSealed<localizes> : message = "Cancer sigil set. Both exits open when Capricorn hoists the winch."
+CapricornSealed<localizes> : message = "Capricorn sigil set. Both exits open when Cancer seals the cistern."
+
+house_of_twelve_stage_four := class(creative_device, codex_study_host):
+    @editable
+    Cancer : tide_cistern_devices = tide_cistern_devices{}
+    @editable
+    Capricorn : summit_winch_devices = summit_winch_devices{}
+    @editable
+    Feedback : hud_message_device = hud_message_device{}
+    @editable
+    Sigils : tracker_device = tracker_device{}
+    @editable
+    StageCleared : trigger_device = trigger_device{}
+    @editable
+    Campaign : []house_of_twelve_zodiac_progression = array{}
+
+    PairNumber : int = 4
+    InletMetals : []message = array{StageFourUnset, CisternIron, CisternTin, CisternSilver}
+    InletBands : []int = array{0, 5, 1, 3}
+    DrainPositions : int = 4
+    SilverIndex : int = 3
+    TargetBand : int = 2
+    WeightMetals : []message = array{StageFourUnset, CisternIron, CisternTin, SummitLead}
+    LeadIndex : int = 3
+    Paths : []message = array{StageFourUnset, SummitRidge, SummitScree}
+    RidgeIndex : int = 1
+
+    var Wings : zodiac_wing_roster = zodiac_wing_roster{}
+    var Ready : logic = false
+    var ToCancer : ?zodiac_codex_route = false
+    var ToCapricorn : ?zodiac_codex_route = false
+    var InletIndex : int = 0
+    var DrainIndex : int = 0
+    var WeightIndex : int = 0
+    var AnchorIndex : int = 0
+    var CisternSealed : logic = false
+    var WinchHoisted : logic = false
+    var PairCleared : logic = false
+
+    OnBegin<override>()<suspends> : void =
+        Cancer.ExitBarrier.Enable()
+        Capricorn.ExitBarrier.Enable()
+        RefreshCistern()
+        RefreshSummit()
+        if (Progression := Campaign[0]):
+            set Wings = Progression.Wings
+        Playspace := GetPlayspace()
+        Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+        Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        for (Member : Playspace.GetPlayers()):
+            Wings.Assign(Member)
+
+        Mode := ResolveZodiacDifficulty(stage_one_difficulty.Easy, Campaign)
+        if (Mode <> stage_one_difficulty.Easy):
+            WriteZodiacBoard(Cancer.Status, StageFourEasyOnly)
+            WriteZodiacBoard(Capricorn.Status, StageFourEasyOnly)
+            WriteZodiacBoard(Cancer.Bridge.Incoming, StageFourEasyOnly)
+            WriteZodiacBoard(Capricorn.Bridge.Incoming, StageFourEasyOnly)
+            return
+
+        CisternRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Capricorn.Bridge, Cancer.Bridge, CisternPage, false)
+        SummitRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Cancer.Bridge, Capricorn.Bridge, SummitPage, false)
+        set ToCancer = option{CisternRoute}
+        set ToCapricorn = option{SummitRoute}
+        CisternRoute.SetUp()
+        SummitRoute.SetUp()
+
+        Cancer.Inlet.InteractedWithEvent.Subscribe(ChangeInlet)
+        Cancer.Drain.InteractedWithEvent.Subscribe(ChangeDrain)
+        Cancer.SealCistern.InteractedWithEvent.Subscribe(SealCistern)
+        Capricorn.Iron.InteractedWithEvent.Subscribe(LoadIron)
+        Capricorn.Tin.InteractedWithEvent.Subscribe(LoadTin)
+        Capricorn.Lead.InteractedWithEvent.Subscribe(LoadLead)
+        Capricorn.Ridge.InteractedWithEvent.Subscribe(BraceRidge)
+        Capricorn.Scree.InteractedWithEvent.Subscribe(BraceScree)
+        Capricorn.Hoist.InteractedWithEvent.Subscribe(Hoist)
+        set Ready = true
+
+    AssignPlayer(Member : player) : void =
+        Wings.Assign(Member)
+
+    RemovePlayer(Member : player) : void =
+        Wings.Remove(Member)
+
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+        if (PairCleared?):
+            Notify(Actor, StageFourCleared)
+            return false
+        if (not Ready?):
+            return false
+        if (Progression := Campaign[0]):
+            Open := Progression.CanPlayPair(PairNumber)
+            if (not Open?):
+                Notify(Actor, StageFourLocked)
+                return false
+        if (Member := player[Actor]):
+            Allowed := Wings.CanUse(Member, Wing)
+            if (Allowed?):
+                return true
+            Notify(Actor, StageFourOtherWing)
+        false
+
+    CanWorkCistern(Actor : agent) : logic =
+        Allowed := CanUseWing(Actor, zodiac_wing.Day)
+        if (not Allowed?):
+            return false
+        if (CisternSealed?):
+            Notify(Actor, CancerSealed)
+            return false
+        if (Route := ToCancer?):
+            return Route.CanRead(Actor)
+        false
+
+    CanWorkSummit(Actor : agent) : logic =
+        Allowed := CanUseWing(Actor, zodiac_wing.Night)
+        if (not Allowed?):
+            return false
+        if (WinchHoisted?):
+            Notify(Actor, CapricornSealed)
+            return false
+        if (Route := ToCapricorn?):
+            return Route.CanRead(Actor)
+        false
+
+    ChangeInlet(Actor : agent) : void =
+        Allowed := CanWorkCistern(Actor)
+        if (Allowed?):
+            set InletIndex = NextZodiacOption(InletIndex, InletMetals.Length)
+            RefreshCistern()
+
+    ChangeDrain(Actor : agent) : void =
+        Allowed := CanWorkCistern(Actor)
+        if (Allowed?):
+            set DrainIndex = NextZodiacOption(DrainIndex, DrainPositions)
+            RefreshCistern()
+
+    SealCistern(Actor : agent) : void =
+        Allowed := CanWorkCistern(Actor)
+        if (not Allowed?):
+            return
+        Level := ReadGauge()
+        if (InletIndex = SilverIndex, Level = TargetBand):
+            set CisternSealed = true
+            WriteZodiacBoard(Cancer.Status, CancerSealed)
+            CheckPair(Actor, CancerSealed)
+        else:
+            Notify(Actor, CisternWrong)
+
+    ReadGauge() : int =
+        if (Bands := InletBands[InletIndex]):
+            Remaining := Bands - DrainIndex
+            if (Remaining > 0):
+                return Remaining
+        0
+
+    RefreshCistern() : void =
+        Level := ReadGauge()
+        SetStageFourLamp(Cancer.GaugeLamps, Level)
+        if (Metal := InletMetals[InletIndex]):
+            WriteZodiacBoard(Cancer.Status, CisternStatus(Localize(Metal), DrainIndex, Level))
+
+    LoadIron(Actor : agent) : void =
+        LoadWeight(Actor, 1)
+
+    LoadTin(Actor : agent) : void =
+        LoadWeight(Actor, 2)
+
+    LoadLead(Actor : agent) : void =
+        LoadWeight(Actor, LeadIndex)
+
+    LoadWeight(Actor : agent, Weight : int) : void =
+        Allowed := CanWorkSummit(Actor)
+        if (Allowed?, Weight <> WeightIndex):
+            set WeightIndex = Weight
+            # A changed load releases the previous anchor latch.
+            set AnchorIndex = 0
+            RefreshSummit()
+
+    BraceRidge(Actor : agent) : void =
+        BracePath(Actor, RidgeIndex)
+
+    BraceScree(Actor : agent) : void =
+        BracePath(Actor, 2)
+
+    BracePath(Actor : agent, Anchor : int) : void =
+        Allowed := CanWorkSummit(Actor)
+        if (not Allowed?):
+            return
+        if (WeightIndex = 0):
+            Notify(Actor, SummitNeedsWeight)
+            return
+        set AnchorIndex = Anchor
+        RefreshSummit()
+
+    Hoist(Actor : agent) : void =
+        Allowed := CanWorkSummit(Actor)
+        if (not Allowed?):
+            return
+        if (WeightIndex = LeadIndex, AnchorIndex = RidgeIndex):
+            set WinchHoisted = true
+            WriteZodiacBoard(Capricorn.Status, CapricornSealed)
+            CheckPair(Actor, CapricornSealed)
+        else:
+            Notify(Actor, SummitWrong)
+
+    RefreshSummit() : void =
+        SetStageFourLamp(Capricorn.WeightLamps, WeightIndex - 1)
+        SetStageFourLamp(Capricorn.AnchorLamps, AnchorIndex - 1)
+        if (Weight := WeightMetals[WeightIndex], Path := Paths[AnchorIndex]):
+            WriteZodiacBoard(Capricorn.Status, SummitStatus(Localize(Weight), Localize(Path)))
+
+    SetStageFourLamp(Lamps : []customizable_light_device, ActiveIndex : int) : void =
+        for (Index -> Lamp : Lamps):
+            if (Index = ActiveIndex):
+                Lamp.TurnOn()
+            else:
+                Lamp.TurnOff()
+
+    CheckPair(Actor : agent, WaitingForPartner : message) : void =
+        if (PairCleared?):
+            return
+        if (CisternSealed?, WinchHoisted?):
+            if (Progression := Campaign[0]):
+                Accepted := Progression.TryCompletePair(PairNumber)
+                if (not Accepted?):
+                    return
+            else:
+                NewSigilTotal := Sigils.GetValue(Actor) + 2
+                Sigils.SetValue(Actor, NewSigilTotal)
+            set PairCleared = true
+            Cancer.ExitBarrier.Disable()
+            Capricorn.ExitBarrier.Disable()
+            WriteZodiacBoard(Cancer.Status, StageFourClearBoard)
+            WriteZodiacBoard(Capricorn.Status, StageFourClearBoard)
+            Feedback.Show(StageFourCleared, 8.0)
+            StageCleared.Trigger(Actor)
+        else:
+            Notify(Actor, WaitingForPartner)
+
+    Notify<override>(Actor : agent, Text : message) : void =
+        Feedback.Show(Actor, Text, 5.0)

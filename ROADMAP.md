@@ -108,6 +108,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Cancer–Capricorn Easy prototype with its two locks, bridge clues, and Blender blockout. Once the native editor is connected, create a blank UEFN island named `HouseOfTwelve`, import and wire the Stage 1 kit, build Verse, and launch the solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. The first three pairs have local prototypes across all three difficulties. UEFN compilation and the live Fortnite milestones are pending.
 
+## Cancer and Capricorn Easy report
+
+- **Completed** Built the Tide Cistern and Summit Winch as provisional rooms for the fourth pair. Their split Codex pages use a lunar metal chart and tide gauge in Cancer and a planetary metal chart and anchor diagram in Capricorn. Local simulations checked every lock setting, both page and solve orders in solo and co-op, a departure and rejoin, and the linked Easy route to eight sigils. Blender reimport confirmed 34 collision hulls, 33 device landmarks, and routes to all eleven controls and both exits.
+- **Next** Build the Cancer–Capricorn Intermediate evidence and Codex recovery. When the native UEFN editor is available, create the blank `HouseOfTwelve` island, wire and compile Stage 1, and run its solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. The Cancer–Capricorn milestone requires all three difficulty routes and successful solo and co-op Fortnite playtests.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

@@ -11,7 +11,7 @@ The first Fortnite release follows the **Zodiac Wing** in Unreal Editor for Fort
 | 1 | Aries · The Cold Forge | Libra · The Hall of Scales |
 | 2 | Taurus | Scorpio |
 | 3 | Gemini · Twin Lantern Hall | Sagittarius · Archer's Meridian |
-| 4 | Cancer | Capricorn |
+| 4 | Cancer · The Tide Cistern | Capricorn · The Summit Winch |
 | 5 | Leo | Aquarius |
 | 6 | Virgo | Pisces |
 
@@ -53,6 +53,8 @@ The standalone Taurus–Scorpio Expert build replaces the folios with a bell led
 Stage 3 pairs the Twin Lantern Hall with the Archer's Meridian. Gemini uses the twin legend and an incoming watch rule to set two lanterns. Sagittarius uses the Archer's chart and an incoming sighting rule to set the meridian. On Intermediate, each wing checks two engraved records, spots a broken-seal decoy, and recovers a hidden folio before it can send its page. Linked Easy and Intermediate tests reach six sigils when both chambers clear. [Stage 3 controller](../uefn/Verse/house_of_twelve_stage_three.verse) · [Intermediate evidence source](../uefn/Verse/stage_three_codex_records.verse)
 
 Stage 3 Expert uses four wall references for orbital directions, the sight rail, the lantern window, and the twins' watch. Players match each reference to its register, reject three decoys per wing, and commit both bridge signals to unlock the two apparatuses. This route is available for standalone tests. [Stage 3 Expert source](../uefn/Verse/stage_three_expert_evidence.verse)
+
+Stage 4 pairs Cancer's Tide Cistern with Capricorn's Summit Winch in a new Easy prototype. The cistern gauges the difference between the selected inlet and drain. The winch combines a counterweight and an anchored climbing path. The split Codex gives each side the rule for its apparatus. [Stage 4 Verse source](../uefn/Verse/house_of_twelve_stage_four.verse)
 
 ## Later editions
 
