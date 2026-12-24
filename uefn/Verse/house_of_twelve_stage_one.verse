@@ -46,6 +46,8 @@ cold_forge_devices := class<concrete>():
     SealCues : []trigger_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 hall_of_scales_devices := class<concrete>():
     @editable
@@ -76,10 +78,12 @@ hall_of_scales_devices := class<concrete>():
     SealCues : []trigger_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
-StageOneSolo<localizes> : message = "Solo. Use the foyer to work in both wings. Send a Codex page from each bridge console."
-StageOneDay<localizes> : message = "Day Wing. Work the Cold Forge and use its bridge console to send the scales page."
-StageOneNight<localizes> : message = "Night Wing. Work the Hall of Scales and use its bridge console to send the forge page."
+StageOneSolo<localizes> : message = "Solo. Use the foyer to work in both wings and exchange their clues at the bridge."
+StageOneDay<localizes> : message = "Day Wing. Work the Cold Forge and use its bridge console to help the Hall of Scales."
+StageOneNight<localizes> : message = "Night Wing. Work the Hall of Scales and use its bridge console to help the Cold Forge."
 StageOneEntranceClosed<localizes> : message = "The Zodiac Wing is waiting to open."
 
 ColdForgeWaitingForPage<localizes> : message = "The Cold Forge needs the Codex page from the Night Wing."
@@ -156,6 +160,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     var StandaloneSigilsDue : logic = false
     var AriesStudy : ?zodiac_codex_study = false
     var LibraStudy : ?zodiac_codex_study = false
+    var ExpertBridge : ?zodiac_expert_bridge = false
 
     OnBegin<override>()<suspends> : void =
         Aries.ExitBarrier.Enable()
@@ -177,6 +182,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             Wings.Assign(Member)
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
         SetUpCodexStudies(Mode)
+        SetUpExpert(Mode)
         AnnounceWingAssignments()
 
         Aries.SendScalesPage.InteractedWithEvent.Subscribe(SendScalesPage)
@@ -258,6 +264,25 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         for (Setup : Libra.Study):
             Setup.Disable()
 
+    SetUpExpert(Mode : stage_one_difficulty) : void =
+        if (Mode = stage_one_difficulty.Expert):
+            if (DayDevices := Aries.Expert[0], NightDevices := Libra.Expert[0]):
+                Bridge := MakeStageOneExpertBridge(Self, DayDevices, NightDevices)
+                set ExpertBridge = option{Bridge}
+                Aries.Codex.HideText()
+                Libra.Codex.HideText()
+                Aries.SendScalesPage.Disable()
+                Libra.SendForgePage.Disable()
+                Bridge.SetUp()
+                return
+            else:
+                Print("Stage 1 starts on Easy. Expert needs registers and a bridge relay in both wings.")
+
+        for (Setup : Aries.Expert):
+            Setup.Hide()
+        for (Setup : Libra.Expert):
+            Setup.Hide()
+
     StudyForWing(Wing : zodiac_wing) : ?zodiac_codex_study =
         if (Wing = zodiac_wing.Day):
             return AriesStudy
@@ -283,25 +308,27 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             Notify(Actor, StageOneExitsOpening)
             return false
 
-        if (Wing = zodiac_wing.Day):
-            if (ForgeSolved?):
-                Notify(Actor, AriesAwaitingLibra)
-                return false
-            if (not ForgePageReceived?):
-                Notify(Actor, ColdForgeWaitingForPage)
-                return false
-        else:
-            if (ScalesSolved?):
-                Notify(Actor, LibraAwaitingAries)
-                return false
-            if (not ScalesPageReceived?):
-                Notify(Actor, HallOfScalesWaitingForPage)
-                return false
+        if (Wing = zodiac_wing.Day, ForgeSolved?):
+            Notify(Actor, AriesAwaitingLibra)
+            return false
+        if (Wing = zodiac_wing.Night, ScalesSolved?):
+            Notify(Actor, LibraAwaitingAries)
+            return false
+        if (Bridge := ExpertBridge?):
+            return Bridge.CanUseApparatus(Actor)
+        if (Wing = zodiac_wing.Day, not ForgePageReceived?):
+            Notify(Actor, ColdForgeWaitingForPage)
+            return false
+        if (Wing = zodiac_wing.Night, not ScalesPageReceived?):
+            Notify(Actor, HallOfScalesWaitingForPage)
+            return false
         true
 
     # A received page stays on the board so a solo player or a late joiner
     # can read it on arrival.
     SendScalesPage(Actor : agent) : void =
+        if (ExpertBridge?):
+            return
         Allowed := CanActAfterStudy(Actor, zodiac_wing.Day)
         if (not Allowed?):
             return
@@ -315,6 +342,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             FireCues(Libra.PageArrivalCues, Actor)
 
     SendForgePage(Actor : agent) : void =
+        if (ExpertBridge?):
+            return
         Allowed := CanActAfterStudy(Actor, zodiac_wing.Night)
         if (not Allowed?):
             return

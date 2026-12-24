@@ -78,6 +78,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the two-pair kit in UEFN. Verify the selector and both difficulty routes in a solo Fortnite session, then repeat in co-op. Expert and the remaining Zodiac pairs still need production work.
 - **Overall completion** 10% of the Zodiac release roadmap. This session earns 2 points for local foyer selection and 2 for the Stage 2 Easy and Intermediate package, in addition to the 6 earned in Session 1. Live playtest points are pending.
 
+## Aries and Libra Expert report
+
+- **Completed** Built a standalone Expert prototype with nine steps and three decoys per chamber. Each player authenticates two engraved registers. Both bridge signals must arrive before the final apparatus responds. The forge keeps Tuesday and Drum IV. Libra keeps its provisional three weights per pan. Local simulations cleared both solve orders solo and in co-op, including a partner departure, and verified a single two-sigil award. The Expert FBX reimport preserved all four collision volumes and clear approaches to the twelve register keys and two relay buttons.
+- **Next** Build Taurus and Scorpio's Expert evidence, relay, and import assets. In UEFN, assemble the Aries–Libra kit, compile all three paths, and complete the solo Fortnite tests before bringing in a second player.
+- **Overall completion** 10% of the Zodiac release roadmap. The build and playtest gates require evidence from UEFN and Fortnite. The release goal stays active through all twelve chambers, Ophiuchus, the relic hunt, and island-code verification.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

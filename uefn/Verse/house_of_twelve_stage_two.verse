@@ -155,6 +155,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         false
 
     SetUpCodexStudies(Mode : stage_one_difficulty) : void =
+        if (Mode = stage_one_difficulty.Expert):
+            Print("Stage 2 starts on Easy. Expert currently runs in standalone Stage 1.")
         if (Mode = stage_one_difficulty.Intermediate):
             if (VaultDevices := Taurus.Study[0], ArchiveDevices := Scorpio.Study[0]):
                 VaultStudy := MakeTaurusStudy(Self, VaultDevices)

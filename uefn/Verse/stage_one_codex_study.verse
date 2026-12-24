@@ -3,7 +3,7 @@ using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
 
-stage_one_difficulty := enum{Easy, Intermediate}
+stage_one_difficulty := enum{Easy, Intermediate, Expert}
 
 codex_study_host := interface:
     CanUseWing(Actor : agent, Wing : zodiac_wing) : logic

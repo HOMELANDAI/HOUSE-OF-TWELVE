@@ -36,11 +36,13 @@ The Day Wing draws from warm gold and iron. The Night Wing uses blue stone, moon
 
 Verse owns the stage state, including each wing's role, received clues, and solved locks. A stage validates both chambers before reporting completion. The Zodiac progression controller accepts each pair in order, grants two shared sigils per accepted clear, and opens both entrances to the next pair. The sixth clear opens the Ophiuchus entrance. UEFN devices present this state through the Codex boards, props, audio, and barriers.
 
-The first prototype is the Aries–Libra pair with Easy and a draft Intermediate path. Intermediate adds two records and a hidden outgoing page per wing. The next evidence milestone is a compiled UEFN project and completed solo and two-player Fortnite playtests. [Stage 1 Verse source](../uefn/Verse)
+The Aries–Libra prototype has Easy and Intermediate paths and a standalone Expert route for testing. The next evidence milestone is a compiled UEFN project and completed solo and two-player Fortnite playtests. [Stage 1 Verse source](../uefn/Verse)
 
 The Cold Forge calendar pointer follows the selected weekday and returns to Monday on a forge reset. Its model and the numbered drum meshes are in the private UEFN import kit.
 
 On Intermediate, verifying both records opens that wing's Codex drawer. The tray and folio move together, then the assigned player can collect the folio and send the page at the bridge. The drawer meshes and device placements are in the import kit.
+
+On Expert, the players authenticate two engraved records per chamber and send signals across the bridge. The four registers use Sun, Moon, and Star marks. Three decoys in each wing can be ruled out from their punch marks. The two signals open the apparatus controls and supply the same answers used in the other modes. [Expert bridge source](../uefn/Verse/zodiac_expert_registers.verse)
 
 When both Stage 1 rooms are solved, the Aries and Libra doors swing toward the shared landing. The paired barriers release and the two sigils are awarded after the leaves finish opening.
 

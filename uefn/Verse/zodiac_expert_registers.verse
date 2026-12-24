@@ -1,0 +1,154 @@
+using { /Fortnite.com/Devices }
+using { /Verse.org/Simulation }
+
+expert_mark := enum{Sun, Moon, Star}
+
+expert_register_devices := class<concrete>():
+    @editable
+    Sun : button_device = button_device{}
+    @editable
+    Moon : button_device = button_device{}
+    @editable
+    Star : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+
+    Show() : void =
+        Sun.Enable()
+        Moon.Enable()
+        Star.Enable()
+        Status.ShowText()
+
+    Hide() : void =
+        Sun.Disable()
+        Moon.Disable()
+        Star.Disable()
+        Status.HideText()
+
+zodiac_expert_wing_devices := class<concrete>():
+    @editable
+    First : expert_register_devices = expert_register_devices{}
+    @editable
+    Second : expert_register_devices = expert_register_devices{}
+    @editable
+    CommitSignal : button_device = button_device{}
+    @editable
+    IncomingSignal : billboard_device = billboard_device{}
+
+    Hide() : void =
+        First.Hide()
+        Second.Hide()
+        CommitSignal.Disable()
+        IncomingSignal.HideText()
+
+ExpertRegisterCount<localizes>(Count : int, Total : int) : message = "REGISTER {Count}/{Total}"
+ExpertRegisterComplete<localizes> : message = "REGISTER SEALED"
+ExpertWrongMark<localizes> : message = "This register reset. Follow the original stamps in the engraved order."
+ExpertBothRegistersRequired<localizes> : message = "Seal both registers in this wing before sending its signal."
+ExpertNoSignal<localizes> : message = "RELAY WAITING\nNo signal from the opposite wing"
+ExpertSignalSent<localizes> : message = "Signal sent. The bridge must receive both signals before the apparatus will respond."
+ExpertSignalsRequired<localizes> : message = "Seal both registers in each wing and send both bridge signals first."
+ExpertBridgeOpen<localizes> : message = "Both signals received. Read the relay in your wing and operate its apparatus."
+
+zodiac_expert_register := class:
+    Stage : codex_study_host
+    Wing : zodiac_wing
+    Devices : expert_register_devices
+    Order : []expert_mark
+    var Position : int = 0
+
+    SetUp() : void =
+        Refresh()
+        Devices.Show()
+        Devices.Sun.InteractedWithEvent.Subscribe(PressSun)
+        Devices.Moon.InteractedWithEvent.Subscribe(PressMoon)
+        Devices.Star.InteractedWithEvent.Subscribe(PressStar)
+
+    Complete() : logic =
+        if (Position = Order.Length):
+            return true
+        false
+
+    PressSun(Actor : agent) : void =
+        ReadMark(Actor, expert_mark.Sun)
+
+    PressMoon(Actor : agent) : void =
+        ReadMark(Actor, expert_mark.Moon)
+
+    PressStar(Actor : agent) : void =
+        ReadMark(Actor, expert_mark.Star)
+
+    ReadMark(Actor : agent, Mark : expert_mark) : void =
+        Allowed := Stage.CanUseWing(Actor, Wing)
+        if (Allowed?, Expected := Order[Position]):
+            if (Mark = Expected):
+                set Position = Position + 1
+            else:
+                set Position = 0
+                Stage.Notify(Actor, ExpertWrongMark)
+            Refresh()
+
+    Refresh() : void =
+        if (Position = Order.Length):
+            Devices.Status.SetText(ExpertRegisterComplete)
+        else:
+            Devices.Status.SetText(ExpertRegisterCount(Position, Order.Length))
+        Devices.Status.UpdateDisplay()
+
+zodiac_expert_wing := class:
+    Wing : zodiac_wing
+    Devices : zodiac_expert_wing_devices
+    First : zodiac_expert_register
+    Second : zodiac_expert_register
+    Signal : message
+    var Committed : logic = false
+
+    SetUp() : void =
+        First.SetUp()
+        Second.SetUp()
+        Devices.CommitSignal.Enable()
+        Devices.IncomingSignal.SetText(ExpertNoSignal)
+        Devices.IncomingSignal.UpdateDisplay()
+        Devices.IncomingSignal.ShowText()
+
+zodiac_expert_bridge := class:
+    Stage : codex_study_host
+    Day : zodiac_expert_wing
+    Night : zodiac_expert_wing
+
+    SetUp() : void =
+        Day.SetUp()
+        Night.SetUp()
+        Day.Devices.CommitSignal.InteractedWithEvent.Subscribe(CommitDay)
+        Night.Devices.CommitSignal.InteractedWithEvent.Subscribe(CommitNight)
+
+    CommitDay(Actor : agent) : void =
+        Commit(Actor, Day, Night)
+
+    CommitNight(Actor : agent) : void =
+        Commit(Actor, Night, Day)
+
+    Commit(Actor : agent, Sender : zodiac_expert_wing, Receiver : zodiac_expert_wing) : void =
+        Allowed := Stage.CanUseWing(Actor, Sender.Wing)
+        if (not Allowed? or Sender.Committed?):
+            return
+        FirstReady := Sender.First.Complete()
+        SecondReady := Sender.Second.Complete()
+        if (not FirstReady? or not SecondReady?):
+            Stage.Notify(Actor, ExpertBothRegistersRequired)
+            return
+
+        set Sender.Committed = true
+        Sender.Devices.CommitSignal.Disable()
+        Receiver.Devices.IncomingSignal.SetText(Sender.Signal)
+        Receiver.Devices.IncomingSignal.UpdateDisplay()
+        if (Receiver.Committed?):
+            Stage.Notify(Actor, ExpertBridgeOpen)
+        else:
+            Stage.Notify(Actor, ExpertSignalSent)
+
+    CanUseApparatus(Actor : agent) : logic =
+        if (Day.Committed?, Night.Committed?):
+            return true
+        Stage.Notify(Actor, ExpertSignalsRequired)
+        false

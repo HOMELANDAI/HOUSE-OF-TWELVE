@@ -61,6 +61,9 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set CompletedPairs = 0
         set DifficultyLocked = false
         set SelectedDifficulty = DefaultDifficulty
+        if (SelectedDifficulty = stage_one_difficulty.Expert):
+            set SelectedDifficulty = stage_one_difficulty.Easy
+            Print("The campaign starts on Easy. Expert currently runs in standalone Stage 1.")
         OphiuchusEntrance.Enable()
         for (Pair : Pairs):
             Pair.DayEntrance.Enable()
