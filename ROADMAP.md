@@ -150,6 +150,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Virgo–Pisces Intermediate evidence and hidden folios. When the native UEFN editor is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. All twelve chambers now have a linked Easy source prototype. The Ophiuchus finale and live Fortnite verification remain release milestones.
 
+## Virgo and Pisces Intermediate report
+
+- **Completed** Built the River Warrant, Bronze Run, Specimen Index, and Drawer Register. Each wing verifies two records, rules out one broken-seal decoy, and recovers a folio. Local solo and co-op simulations verified both record and solve orders, partner departures, and the linked Intermediate campaign through twelve sigils. The Ophiuchus threshold opens after both Stage 6 locks clear. Blender reimport verified the four records, both drawer poses, six collision hulls, eighteen placements, and the approaches to the pickups and antechamber.
+- **Next** Build the Virgo–Pisces Expert wall evidence and bridge lock for standalone play. When the native UEFN editor is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. The Easy and Intermediate source routes reach the Ophiuchus threshold in local tests. The finale, Expert campaign integration, and live Fortnite verification remain pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

@@ -28,6 +28,8 @@ herbarium_devices := class<concrete>():
     DrawerLamps : []customizable_light_device = array{}
     @editable
     SealedLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 twin_current_devices := class<concrete>():
     @editable
@@ -49,12 +51,15 @@ twin_current_devices := class<concrete>():
     BronzeLamps : []customizable_light_device = array{}
     @editable
     JoinedLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 # The handoff identifies the pairing. Both apparatuses and their answers are prototypes.
 HerbariumPage<localizes> : message = "Choose the specimen with leaves paired across the stem. Match the drawer to Virgo's element, then seal the herbarium."
 TwinCurrentPage<localizes> : message = "Face the silver fish toward the spring and the bronze fish toward the sea. Join the currents."
 StageSixLocked<localizes> : message = "Clear Leo and Aquarius to open the sixth pair."
-StageSixEasyOnly<localizes> : message = "This sixth-pair build is available on Easy."
+StageSixStudyUnavailable<localizes> : message = "Intermediate requires both Stage 6 Codex studies."
+StageSixExpertUnavailable<localizes> : message = "This sixth-pair build is available on Easy and Intermediate."
 StageSixWrongWing<localizes> : message = "Your co-op partner operates the other wing."
 StageSixCleared<localizes> : message = "Stage 6 cleared. Virgo and Pisces sigils collected. Both exits are open."
 ZodiacSigilsComplete<localizes> : message = "Twelve sigils collected. The Ophiuchus door is open on the shared landing."
@@ -89,6 +94,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
     StageCleared : trigger_device = trigger_device{}
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
+    @editable
+    Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
 
     PairNumber : int = 6
     SpecimenNames : []message = array{StageSixUnset, HerbariumAster, HerbariumMint, HerbariumClover}
@@ -101,6 +108,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
 
     var Wings : zodiac_wing_roster = zodiac_wing_roster{}
     var Ready : logic = false
+    var VirgoStudy : ?zodiac_codex_study = false
+    var PiscesStudy : ?zodiac_codex_study = false
     var ToVirgo : ?zodiac_codex_route = false
     var ToPisces : ?zodiac_codex_route = false
     var SpecimenIndex : int = 0
@@ -128,21 +137,12 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
-        Mode := ResolveZodiacDifficulty(stage_one_difficulty.Easy, Campaign)
-        if (Mode <> stage_one_difficulty.Easy):
-            WriteZodiacBoard(Virgo.Status, StageSixEasyOnly)
-            WriteZodiacBoard(Pisces.Status, StageSixEasyOnly)
-            WriteZodiacBoard(Virgo.Bridge.Incoming, StageSixEasyOnly)
-            WriteZodiacBoard(Pisces.Bridge.Incoming, StageSixEasyOnly)
+        Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        Configured := PrepareEvidence(Mode)
+        if (not Configured?):
             return
 
-        HerbRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Pisces.Bridge, Virgo.Bridge, HerbariumPage, false)
-        CurrentRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Virgo.Bridge, Pisces.Bridge, TwinCurrentPage, false)
-        set ToVirgo = option{HerbRoute}
-        set ToPisces = option{CurrentRoute}
-        HerbRoute.SetUp()
-        CurrentRoute.SetUp()
-
+        SetUpCodex()
         Virgo.Aster.InteractedWithEvent.Subscribe(ChooseAster)
         Virgo.Mint.InteractedWithEvent.Subscribe(ChooseMint)
         Virgo.Clover.InteractedWithEvent.Subscribe(ChooseClover)
@@ -152,6 +152,43 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         Pisces.Bronze.InteractedWithEvent.Subscribe(TurnBronze)
         Pisces.Join.InteractedWithEvent.Subscribe(JoinCurrents)
         set Ready = true
+
+    PrepareEvidence(Mode : stage_one_difficulty) : logic =
+        for (Devices : Virgo.Study):
+            Devices.Disable()
+        for (Devices : Pisces.Study):
+            Devices.Disable()
+
+        if (Mode = stage_one_difficulty.Easy):
+            return true
+        if (Mode = stage_one_difficulty.Intermediate):
+            if (DayDevices := Virgo.Study[0], NightDevices := Pisces.Study[0]):
+                DayStudy := MakeVirgoStudy(Self, DayDevices)
+                NightStudy := MakePiscesStudy(Self, NightDevices)
+                set VirgoStudy = option{DayStudy}
+                set PiscesStudy = option{NightStudy}
+                DayStudy.SetUp()
+                NightStudy.SetUp()
+                return true
+            ShowUnavailable(StageSixStudyUnavailable)
+            return false
+
+        ShowUnavailable(StageSixExpertUnavailable)
+        false
+
+    SetUpCodex() : void =
+        HerbRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Pisces.Bridge, Virgo.Bridge, HerbariumPage, PiscesStudy)
+        CurrentRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Virgo.Bridge, Pisces.Bridge, TwinCurrentPage, VirgoStudy)
+        set ToVirgo = option{HerbRoute}
+        set ToPisces = option{CurrentRoute}
+        HerbRoute.SetUp()
+        CurrentRoute.SetUp()
+
+    ShowUnavailable(Text : message) : void =
+        WriteZodiacBoard(Virgo.Status, Text)
+        WriteZodiacBoard(Pisces.Status, Text)
+        WriteZodiacBoard(Virgo.Bridge.Incoming, Text)
+        WriteZodiacBoard(Pisces.Bridge.Incoming, Text)
 
     AssignPlayer(Member : player) : void =
         Wings.Assign(Member)
@@ -183,14 +220,15 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         false
 
     CanWork(Actor : agent, Wing : zodiac_wing, Solved : logic, Waiting : message,
-        Route : ?zodiac_codex_route) : logic =
+        Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
         Allowed := CanUseWing(Actor, Wing)
         if (not Allowed?):
             return false
         if (Solved?):
             Notify(Actor, Waiting)
             return false
-        if (Incoming := Route?):
+        FolioReady := CanUseZodiacFolio(Actor, Study)
+        if (FolioReady?, Incoming := Route?):
             return Incoming.CanRead(Actor)
         false
 
@@ -204,19 +242,19 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         ChooseSpecimen(Actor, 3)
 
     ChooseSpecimen(Actor : agent, Selection : int) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, ToVirgo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
         if (Allowed?, Selection <> SpecimenIndex):
             set SpecimenIndex = Selection
             RefreshHerbarium()
 
     ChangeDrawer(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, ToVirgo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
         if (Allowed?):
             set DrawerIndex = NextZodiacOption(DrawerIndex, DrawerNames.Length)
             RefreshHerbarium()
 
     SealHerbarium(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, ToVirgo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, HerbariumSealed, VirgoSealed, VirgoStudy, ToVirgo)
         if (not Allowed?):
             return
         if (SpecimenIndex = MintIndex, DrawerIndex = EarthIndex):
@@ -229,19 +267,19 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             Notify(Actor, HerbariumWrong)
 
     TurnSilver(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, ToPisces)
+        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
         if (Allowed?):
             set SilverIndex = NextZodiacOption(SilverIndex, FlowNames.Length)
             RefreshCurrent()
 
     TurnBronze(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, ToPisces)
+        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
         if (Allowed?):
             set BronzeIndex = NextZodiacOption(BronzeIndex, FlowNames.Length)
             RefreshCurrent()
 
     JoinCurrents(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, ToPisces)
+        Allowed := CanWork(Actor, zodiac_wing.Night, CurrentsJoined, PiscesJoined, PiscesStudy, ToPisces)
         if (not Allowed?):
             return
         if (SilverIndex = UpstreamIndex, BronzeIndex = DownstreamIndex):

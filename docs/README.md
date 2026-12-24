@@ -62,7 +62,7 @@ Stage 5 pairs Leo's Sun Gallery with Aquarius's Windwell. Leo uses a shadow char
 
 The standalone Stage 5 Expert build uses vent heights, arch counts, shadow lengths, and ray counts to identify and order the marks in four registers. The wall evidence rules out three competing entries in each wing. Both signals unlock the original apparatuses. [Stage 5 Expert source](../uefn/Verse/stage_five_expert_evidence.verse)
 
-Stage 6 pairs Virgo's Herbarium with Pisces's Twin Current in the Easy prototype. Virgo uses specimen leaves and the earth association to file the pressed plant. Pisces uses the river chart to turn the two fish toward different destinations. The linked Easy simulation clears all twelve rooms and opens the Ophiuchus threshold at twelve sigils. [Stage 6 controller](../uefn/Verse/house_of_twelve_stage_six.verse)
+Stage 6 pairs Virgo's Herbarium with Pisces's Twin Current. Virgo uses specimen leaves and the earth association to file the pressed plant. Pisces uses the river chart to turn the two fish toward different destinations. On Intermediate, the River Warrant, Bronze Run, Specimen Index, and Drawer Register lead to the two hidden folios. The linked Easy and Intermediate simulations clear all twelve rooms and open the Ophiuchus threshold at twelve sigils. [Stage 6 controller](../uefn/Verse/house_of_twelve_stage_six.verse) · [Intermediate evidence source](../uefn/Verse/stage_six_codex_records.verse)
 
 ## Later editions
 
