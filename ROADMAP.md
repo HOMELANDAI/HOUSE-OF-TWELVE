@@ -198,6 +198,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Assemble Stage 1 in native UEFN when the editor connection is available. Record the editor version, build Verse, and run the solo Fortnite playtest with a controller before co-op. Develop the matching atmosphere and clue lighting for Taurus and Scorpio in Blender while the native editor is pending.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 art points require in-game readability and feedback checks in Fortnite.
 
+## Stage 2 lighting and clarity report
+
+- **Completed** Built the bronze Vault and blue Witness Archive lighting, reused the House sconces, and modeled the Taurus and Scorpio crests and the apparatus bezels. Moved the Crown, Key, and Bell emblems to the pedestal fronts for player-height visibility. Blender verified 38 room-relative light and fixture placements, the six independent gameplay indicators, both seals and Codex drawers, and all four Expert registers. The local campaign and relic regression passed.
+- **Next** Extend the lighting and clue checks to Gemini and Sagittarius. With native UEFN connected, assemble Stage 1, record the editor version, build Verse, and capture the solo controller playtest before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. The lighting is ready for native placement and tuning. Live UEFN compilation, Fortnite playtests, and verified publication are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
