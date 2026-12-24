@@ -192,6 +192,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Develop the Stage 1 lighting and legibility pass around the gold Day Wing and blue Night Wing treatment. With a native UEFN session connected, create `HouseOfTwelve`, record the editor version, build Verse, assemble Stage 1, and run the solo Fortnite checks before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite tests, release checks, and verified publication are pending.
 
+## Stage 1 lighting and legibility report
+
+- **Completed** Built warm and cool lighting for the Cold Forge and Hall of Scales, with separate task lights for clues and controls. Modeled original sun and crescent sconces, two entrance signs, and a foyer relief with all twelve Zodiac signs. Added matte title insets to the Expert registers. Blender verified the five fixture exports, all 28 lighting and fixture placements, player-height sightlines, and the Expert overlay collision and controls. The private kit includes the native placement and lighting settings.
+- **Next** Assemble Stage 1 in native UEFN when the editor connection is available. Record the editor version, build Verse, and run the solo Fortnite playtest with a controller before co-op. Develop the matching atmosphere and clue lighting for Taurus and Scorpio in Blender while the native editor is pending.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 art points require in-game readability and feedback checks in Fortnite.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
