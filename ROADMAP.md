@@ -228,6 +228,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Light the Serpent Court and check the relief exchanges, the sanctuary reveal, the Finish Run controls, and the optional Projection Room. In the first native UEFN session, create the island, record the editor version, compile Verse, and playtest Stage 1 solo before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. Full-wing native compilation, Fortnite playtests, release checks, and verified publication are pending.
 
+## Serpent Court and Projection Room lighting report
+
+- **Completed** Lit both Serpent Court wings, the sanctuary reveal, the Finish Run control, and the optional Projection Room. Added an original bronze frieze and brass aisle lamps. Blender verified 54 placements, readable reliefs, all six selection states, and distinct artwork on all six stills. The layout audit now covers 365 light and fixture placements across eight zones. Local campaign and relic checks passed, including the gallery opening before Ophiuchus and finishing with zero relics.
+- **Next** Audit the full import kit for native setup gaps. With native UEFN connected, create the island, record the editor version, compile Verse, and assemble and playtest Stage 1 solo before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. Full-wing native compilation, Fortnite playtests, release checks, and verified publication are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
