@@ -19,6 +19,8 @@ tide_cistern_devices := class<concrete>():
     # Optional lights from level zero to level five, in gauge order.
     @editable
     GaugeLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 summit_winch_devices := class<concrete>():
     @editable
@@ -45,12 +47,15 @@ summit_winch_devices := class<concrete>():
     # Optional lights in Ridge, Scree order at the anchor map.
     @editable
     AnchorLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 # The recovery identifies the pairing. The rooms, apparatuses and clue rules are prototypes.
 CisternPage<localizes> : message = "Use the metal of Cancer's ruler at the inlet. Drain until the gauge holds at II. Then seal the cistern."
 SummitPage<localizes> : message = "Load the metal of Capricorn's ruler. Brace the path with a hook on each side of its line. Then hoist."
 StageFourLocked<localizes> : message = "Clear Gemini and Sagittarius to open the fourth pair."
-StageFourEasyOnly<localizes> : message = "This fourth-pair build is available on Easy."
+StageFourStudyUnavailable<localizes> : message = "Intermediate requires both Stage 4 Codex studies."
+StageFourExpertUnavailable<localizes> : message = "This fourth-pair build is available on Easy and Intermediate."
 StageFourOtherWing<localizes> : message = "Your co-op partner operates the other wing."
 StageFourCleared<localizes> : message = "Stage 4 cleared. Cancer and Capricorn sigils collected. Both exits are open."
 StageFourClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
@@ -82,6 +87,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     StageCleared : trigger_device = trigger_device{}
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
+    @editable
+    Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
 
     PairNumber : int = 4
     InletMetals : []message = array{StageFourUnset, CisternIron, CisternTin, CisternSilver}
@@ -96,6 +103,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
 
     var Wings : zodiac_wing_roster = zodiac_wing_roster{}
     var Ready : logic = false
+    var CancerStudy : ?zodiac_codex_study = false
+    var CapricornStudy : ?zodiac_codex_study = false
     var ToCancer : ?zodiac_codex_route = false
     var ToCapricorn : ?zodiac_codex_route = false
     var InletIndex : int = 0
@@ -119,16 +128,13 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
-        Mode := ResolveZodiacDifficulty(stage_one_difficulty.Easy, Campaign)
-        if (Mode <> stage_one_difficulty.Easy):
-            WriteZodiacBoard(Cancer.Status, StageFourEasyOnly)
-            WriteZodiacBoard(Capricorn.Status, StageFourEasyOnly)
-            WriteZodiacBoard(Cancer.Bridge.Incoming, StageFourEasyOnly)
-            WriteZodiacBoard(Capricorn.Bridge.Incoming, StageFourEasyOnly)
+        Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        Configured := PrepareEvidence(Mode)
+        if (not Configured?):
             return
 
-        CisternRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Capricorn.Bridge, Cancer.Bridge, CisternPage, false)
-        SummitRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Cancer.Bridge, Capricorn.Bridge, SummitPage, false)
+        CisternRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Capricorn.Bridge, Cancer.Bridge, CisternPage, CapricornStudy)
+        SummitRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Cancer.Bridge, Capricorn.Bridge, SummitPage, CancerStudy)
         set ToCancer = option{CisternRoute}
         set ToCapricorn = option{SummitRoute}
         CisternRoute.SetUp()
@@ -144,6 +150,35 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         Capricorn.Scree.InteractedWithEvent.Subscribe(BraceScree)
         Capricorn.Hoist.InteractedWithEvent.Subscribe(Hoist)
         set Ready = true
+
+    PrepareEvidence(Mode : stage_one_difficulty) : logic =
+        for (Devices : Cancer.Study):
+            Devices.Disable()
+        for (Devices : Capricorn.Study):
+            Devices.Disable()
+
+        if (Mode = stage_one_difficulty.Easy):
+            return true
+        if (Mode = stage_one_difficulty.Intermediate):
+            if (DayDevices := Cancer.Study[0], NightDevices := Capricorn.Study[0]):
+                DayStudy := MakeCancerStudy(Self, DayDevices)
+                NightStudy := MakeCapricornStudy(Self, NightDevices)
+                set CancerStudy = option{DayStudy}
+                set CapricornStudy = option{NightStudy}
+                DayStudy.SetUp()
+                NightStudy.SetUp()
+                return true
+            ShowUnavailable(StageFourStudyUnavailable)
+            return false
+
+        ShowUnavailable(StageFourExpertUnavailable)
+        false
+
+    ShowUnavailable(Text : message) : void =
+        WriteZodiacBoard(Cancer.Status, Text)
+        WriteZodiacBoard(Capricorn.Status, Text)
+        WriteZodiacBoard(Cancer.Bridge.Incoming, Text)
+        WriteZodiacBoard(Capricorn.Bridge.Incoming, Text)
 
     AssignPlayer(Member : player) : void =
         Wings.Assign(Member)

@@ -114,6 +114,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Cancer–Capricorn Intermediate evidence and Codex recovery. When the native UEFN editor is available, create the blank `HouseOfTwelve` island, wire and compile Stage 1, and run its solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. The Cancer–Capricorn milestone requires all three difficulty routes and successful solo and co-op Fortnite playtests.
 
+## Cancer and Capricorn Intermediate report
+
+- **Completed** Added the Rigging Warrant, Hook Survey, Inlet Charter, and High Water Roll. Each wing has one broken-seal decoy. Two verifications and a folio recovery unlock its bridge page, and the base apparatuses keep their answers. Local simulations covered 16 scenarios across solo and co-op, both resolve orders, both partner roles leaving and rejoining, and the linked Intermediate route to eight sigils. Blender verified all four records, eighteen device and prop landmarks, two concealed folios, and the approaches after reimporting the six new collision hulls.
+- **Next** Build Cancer–Capricorn Expert with wall evidence, three decoys per chamber, and a shared signal lock. When the native UEFN editor is visible, create `HouseOfTwelve`, import and wire Stage 1, build Verse, and run the solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. The fourth pair's milestone requires all three paths and live solo and co-op verification.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

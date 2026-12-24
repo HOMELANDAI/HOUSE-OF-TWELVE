@@ -54,7 +54,7 @@ Stage 3 pairs the Twin Lantern Hall with the Archer's Meridian. Gemini uses the 
 
 Stage 3 Expert uses four wall references for orbital directions, the sight rail, the lantern window, and the twins' watch. Players match each reference to its register, reject three decoys per wing, and commit both bridge signals to unlock the two apparatuses. This route is available for standalone tests. [Stage 3 Expert source](../uefn/Verse/stage_three_expert_evidence.verse)
 
-Stage 4 pairs Cancer's Tide Cistern with Capricorn's Summit Winch in a new Easy prototype. The cistern gauges the difference between the selected inlet and drain. The winch combines a counterweight and an anchored climbing path. The split Codex gives each side the rule for its apparatus. [Stage 4 Verse source](../uefn/Verse/house_of_twelve_stage_four.verse)
+Stage 4 pairs Cancer's Tide Cistern with Capricorn's Summit Winch. The cistern gauges the difference between the selected inlet and drain. The winch combines a counterweight and an anchored climbing path. The split Codex gives each side the rule for its apparatus. On Intermediate, the Rigging Warrant, Hook Survey, Inlet Charter, and High Water Roll lead to the two hidden folios. Local campaign checks reach eight sigils on both difficulties. [Stage 4 controller](../uefn/Verse/house_of_twelve_stage_four.verse) · [Intermediate evidence source](../uefn/Verse/stage_four_codex_records.verse)
 
 ## Later editions
 
