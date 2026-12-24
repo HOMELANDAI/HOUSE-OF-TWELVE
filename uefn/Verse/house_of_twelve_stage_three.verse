@@ -1,0 +1,272 @@
+using { /Fortnite.com/Devices }
+using { /Fortnite.com/Playspaces }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+twin_lantern_hall_devices := class<concrete>():
+    @editable
+    Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
+    @editable
+    Dawn : button_device = button_device{}
+    @editable
+    Dusk : button_device = button_device{}
+    @editable
+    JoinLanterns : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lamps in Castor, Pollux order at each lantern.
+    @editable
+    DawnLamps : []customizable_light_device = array{}
+    @editable
+    DuskLamps : []customizable_light_device = array{}
+
+archer_meridian_devices := class<concrete>():
+    @editable
+    Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
+    @editable
+    Metal : button_device = button_device{}
+    @editable
+    Element : button_device = button_device{}
+    @editable
+    SealSighting : button_device = button_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lamps in Iron, Tin, Lead order.
+    @editable
+    MetalLamps : []customizable_light_device = array{}
+    # Optional lamps in Air, Earth, Fire, Water order.
+    @editable
+    ElementLamps : []customizable_light_device = array{}
+
+# The room names, evidence delivery, and final locks are prototype designs.
+TwinWatchPage<localizes> : message = "The mortal twin tends Dawn. The immortal twin tends Dusk. Set both lanterns and join them."
+ArcherRulePage<localizes> : message = "Use the metal of the Archer's ruling planet. Sight the Archer's element. Then seal the sighting."
+StageThreeLocked<localizes> : message = "Clear Taurus and Scorpio to open the third pair."
+StageThreeEasyOnly<localizes> : message = "This chamber build uses Easy. Start a new Easy round to play this pair."
+StageThreeOtherWing<localizes> : message = "Your co-op partner operates the other wing."
+StageThreeCleared<localizes> : message = "Stage 3 cleared. Gemini and Sagittarius sigils collected. Both exits are open."
+
+UnsetStageThree<localizes> : message = "Unset"
+TwinCastor<localizes> : message = "Castor"
+TwinPollux<localizes> : message = "Pollux"
+ArcherIron<localizes> : message = "Iron"
+ArcherTin<localizes> : message = "Tin"
+ArcherLead<localizes> : message = "Lead"
+ArcherAir<localizes> : message = "Air"
+ArcherEarth<localizes> : message = "Earth"
+ArcherFire<localizes> : message = "Fire"
+ArcherWater<localizes> : message = "Water"
+LanternStatus<localizes>(Dawn : string, Dusk : string) : message = "DAWN  {Dawn}\nDUSK  {Dusk}"
+MeridianStatus<localizes>(Metal : string, Element : string) : message = "METAL  {Metal}\nSIGHT  {Element}"
+LanternsWrong<localizes> : message = "The beams remain apart. Check which twin tends each watch."
+MeridianWrong<localizes> : message = "The sighting is out of alignment. Check the Archer's metal and element."
+GeminiSealed<localizes> : message = "Gemini sigil set. Both exits open when Sagittarius seals the sighting."
+SagittariusSealed<localizes> : message = "Sagittarius sigil set. Both exits open when Gemini joins the lanterns."
+
+house_of_twelve_stage_three := class(creative_device, codex_study_host):
+    @editable
+    Gemini : twin_lantern_hall_devices = twin_lantern_hall_devices{}
+    @editable
+    Sagittarius : archer_meridian_devices = archer_meridian_devices{}
+    @editable
+    Feedback : hud_message_device = hud_message_device{}
+    @editable
+    Sigils : tracker_device = tracker_device{}
+    @editable
+    StageCleared : trigger_device = trigger_device{}
+    @editable
+    Campaign : []house_of_twelve_zodiac_progression = array{}
+
+    PairNumber : int = 3
+    TwinOptions : []message = array{UnsetStageThree, TwinCastor, TwinPollux}
+    MetalOptions : []message = array{UnsetStageThree, ArcherIron, ArcherTin, ArcherLead}
+    ElementOptions : []message = array{UnsetStageThree, ArcherAir, ArcherEarth, ArcherFire, ArcherWater}
+    CastorIndex : int = 1
+    PolluxIndex : int = 2
+    TinIndex : int = 2
+    FireIndex : int = 3
+
+    var Wings : zodiac_wing_roster = zodiac_wing_roster{}
+    var Ready : logic = false
+    var ToGemini : ?zodiac_codex_route = false
+    var ToSagittarius : ?zodiac_codex_route = false
+    var DawnTwin : int = 0
+    var DuskTwin : int = 0
+    var SelectedMetal : int = 0
+    var SelectedElement : int = 0
+    var LanternsJoined : logic = false
+    var SightingSealed : logic = false
+    var PairCleared : logic = false
+
+    OnBegin<override>()<suspends> : void =
+        Gemini.ExitBarrier.Enable()
+        Sagittarius.ExitBarrier.Enable()
+        RefreshLanterns()
+        RefreshMeridian()
+        if (Progression := Campaign[0]):
+            set Wings = Progression.Wings
+        Playspace := GetPlayspace()
+        Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+        Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+        for (Member : Playspace.GetPlayers()):
+            Wings.Assign(Member)
+
+        Mode := ResolveZodiacDifficulty(stage_one_difficulty.Easy, Campaign)
+        if (Mode <> stage_one_difficulty.Easy):
+            WriteZodiacBoard(Gemini.Bridge.Incoming, StageThreeEasyOnly)
+            WriteZodiacBoard(Sagittarius.Bridge.Incoming, StageThreeEasyOnly)
+            WriteZodiacBoard(Gemini.Status, StageThreeEasyOnly)
+            WriteZodiacBoard(Sagittarius.Status, StageThreeEasyOnly)
+            return
+
+        TwinRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Sagittarius.Bridge, Gemini.Bridge, TwinWatchPage)
+        ArcherRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Gemini.Bridge, Sagittarius.Bridge, ArcherRulePage)
+        set ToGemini = option{TwinRoute}
+        set ToSagittarius = option{ArcherRoute}
+        TwinRoute.SetUp()
+        ArcherRoute.SetUp()
+        Gemini.Dawn.InteractedWithEvent.Subscribe(ChangeDawn)
+        Gemini.Dusk.InteractedWithEvent.Subscribe(ChangeDusk)
+        Gemini.JoinLanterns.InteractedWithEvent.Subscribe(JoinLanterns)
+        Sagittarius.Metal.InteractedWithEvent.Subscribe(ChangeMetal)
+        Sagittarius.Element.InteractedWithEvent.Subscribe(ChangeElement)
+        Sagittarius.SealSighting.InteractedWithEvent.Subscribe(SealSighting)
+        set Ready = true
+
+    AssignPlayer(Member : player) : void =
+        Wings.Assign(Member)
+
+    RemovePlayer(Member : player) : void =
+        Wings.Remove(Member)
+
+    CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+        if (PairCleared?):
+            Notify(Actor, StageThreeCleared)
+            return false
+        if (not Ready?):
+            return false
+        if (Progression := Campaign[0]):
+            Open := Progression.CanPlayPair(PairNumber)
+            if (not Open?):
+                Notify(Actor, StageThreeLocked)
+                return false
+        if (Member := player[Actor]):
+            Allowed := Wings.CanUse(Member, Wing)
+            if (Allowed?):
+                return true
+            Notify(Actor, StageThreeOtherWing)
+        false
+
+    CanWorkLanterns(Actor : agent) : logic =
+        Allowed := CanUseWing(Actor, zodiac_wing.Day)
+        if (not Allowed?):
+            return false
+        if (LanternsJoined?):
+            Notify(Actor, GeminiSealed)
+            return false
+        if (Route := ToGemini?):
+            return Route.CanRead(Actor)
+        false
+
+    CanWorkMeridian(Actor : agent) : logic =
+        Allowed := CanUseWing(Actor, zodiac_wing.Night)
+        if (not Allowed?):
+            return false
+        if (SightingSealed?):
+            Notify(Actor, SagittariusSealed)
+            return false
+        if (Route := ToSagittarius?):
+            return Route.CanRead(Actor)
+        false
+
+    ChangeDawn(Actor : agent) : void =
+        Allowed := CanWorkLanterns(Actor)
+        if (Allowed?):
+            set DawnTwin = NextZodiacOption(DawnTwin, TwinOptions.Length)
+            RefreshLanterns()
+
+    ChangeDusk(Actor : agent) : void =
+        Allowed := CanWorkLanterns(Actor)
+        if (Allowed?):
+            set DuskTwin = NextZodiacOption(DuskTwin, TwinOptions.Length)
+            RefreshLanterns()
+
+    JoinLanterns(Actor : agent) : void =
+        Allowed := CanWorkLanterns(Actor)
+        if (not Allowed?):
+            return
+        if (DawnTwin = CastorIndex, DuskTwin = PolluxIndex):
+            set LanternsJoined = true
+            WriteZodiacBoard(Gemini.Status, GeminiSealed)
+            CheckPair(Actor, GeminiSealed)
+        else:
+            Notify(Actor, LanternsWrong)
+
+    RefreshLanterns() : void =
+        SetSelectionLamps(Gemini.DawnLamps, DawnTwin)
+        SetSelectionLamps(Gemini.DuskLamps, DuskTwin)
+        if (Dawn := TwinOptions[DawnTwin], Dusk := TwinOptions[DuskTwin]):
+            WriteZodiacBoard(Gemini.Status, LanternStatus(Localize(Dawn), Localize(Dusk)))
+
+    ChangeMetal(Actor : agent) : void =
+        Allowed := CanWorkMeridian(Actor)
+        if (Allowed?):
+            set SelectedMetal = NextZodiacOption(SelectedMetal, MetalOptions.Length)
+            RefreshMeridian()
+
+    ChangeElement(Actor : agent) : void =
+        Allowed := CanWorkMeridian(Actor)
+        if (Allowed?):
+            set SelectedElement = NextZodiacOption(SelectedElement, ElementOptions.Length)
+            RefreshMeridian()
+
+    SealSighting(Actor : agent) : void =
+        Allowed := CanWorkMeridian(Actor)
+        if (not Allowed?):
+            return
+        if (SelectedMetal = TinIndex, SelectedElement = FireIndex):
+            set SightingSealed = true
+            WriteZodiacBoard(Sagittarius.Status, SagittariusSealed)
+            CheckPair(Actor, SagittariusSealed)
+        else:
+            Notify(Actor, MeridianWrong)
+
+    RefreshMeridian() : void =
+        SetSelectionLamps(Sagittarius.MetalLamps, SelectedMetal)
+        SetSelectionLamps(Sagittarius.ElementLamps, SelectedElement)
+        if (Metal := MetalOptions[SelectedMetal], Element := ElementOptions[SelectedElement]):
+            WriteZodiacBoard(Sagittarius.Status, MeridianStatus(Localize(Metal), Localize(Element)))
+
+    # Index zero is Unset. The first physical lamp represents option one.
+    SetSelectionLamps(Lamps : []customizable_light_device, Selection : int) : void =
+        for (Index -> Lamp : Lamps):
+            if (Index + 1 = Selection):
+                Lamp.TurnOn()
+            else:
+                Lamp.TurnOff()
+
+    CheckPair(Actor : agent, WaitingForPartner : message) : void =
+        if (PairCleared?):
+            return
+        if (LanternsJoined?, SightingSealed?):
+            if (Progression := Campaign[0]):
+                Accepted := Progression.TryCompletePair(PairNumber)
+                if (not Accepted?):
+                    return
+            else:
+                NewSigilTotal := Sigils.GetValue(Actor) + 2
+                Sigils.SetValue(Actor, NewSigilTotal)
+            set PairCleared = true
+            Gemini.ExitBarrier.Disable()
+            Sagittarius.ExitBarrier.Disable()
+            Feedback.Show(StageThreeCleared, 8.0)
+            StageCleared.Trigger(Actor)
+        else:
+            Notify(Actor, WaitingForPartner)
+
+    Notify<override>(Actor : agent, Text : message) : void =
+        Feedback.Show(Actor, Text, 5.0)

@@ -10,7 +10,7 @@ The first Fortnite release follows the **Zodiac Wing** in Unreal Editor for Fort
 | --- | --- | --- |
 | 1 | Aries · The Cold Forge | Libra · The Hall of Scales |
 | 2 | Taurus | Scorpio |
-| 3 | Gemini | Sagittarius |
+| 3 | Gemini · Twin Lantern Hall | Sagittarius · Archer's Meridian |
 | 4 | Cancer | Capricorn |
 | 5 | Leo | Aquarius |
 | 6 | Virgo | Pisces |
@@ -49,6 +49,8 @@ When both Stage 1 rooms are solved, the Aries and Libra doors swing toward the s
 Stage 2 includes Easy and Intermediate prototypes for Taurus's Vault of Offerings and Scorpio's Witness Archive. Each wing holds a clue for its partner. On Intermediate, players verify two records to recover a folio before exchanging pages. The foyer locks one of those two difficulties for the round, and the campaign carries the Day and Night assignments across both pairs. [Stage 2 Verse source](../uefn/Verse/house_of_twelve_stage_two.verse)
 
 The standalone Taurus–Scorpio Expert build replaces the folios with a bell ledger, gate entries, crate weights, and a threshold rule. The first register on each side gives the order for the second. When both relays are sent, the paired apparatuses accept the same token and witness solutions used in the other modes. [Stage 2 Expert source](../uefn/Verse/stage_two_expert_evidence.verse)
+
+Stage 3 pairs the Twin Lantern Hall with the Archer's Meridian in a new Easy prototype. Gemini uses the twin legend and an incoming watch rule to set two lanterns. Sagittarius uses the Archer's chart and an incoming sighting rule to set the meridian. A linked Easy campaign reaches six sigils when both chambers clear. [Stage 3 Verse source](../uefn/Verse/house_of_twelve_stage_three.verse)
 
 ## Later editions
 

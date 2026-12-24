@@ -90,6 +90,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Gemini–Sagittarius Easy prototype, including the two room locks, bridge clues, and the first blockout. In a connected UEFN session, compile the Aries–Libra and Taurus–Scorpio builds. Start live testing with the first pair solo before bringing in a second player.
 - **Overall completion** 10% of the Zodiac release roadmap. The remaining Taurus–Scorpio points are earned after both play modes pass in Fortnite on all three difficulties. Both Expert builds currently run as standalone pair tests.
 
+## Gemini and Sagittarius Easy report
+
+- **Completed** Built the Twin Lantern Hall and Archer's Meridian as provisional locks for the recovered third pairing. The Twin Legend and shared watch rule guide the two lanterns. The Archer's chart and the second page guide the metal and element selectors. Local simulations checked every apparatus combination, both send and solve orders in solo and co-op, and a partner departure and return. The linked Easy simulation cleared the first three controller pairs to reach six sigils. Blender reimport verified the evidence plaques, eight controls, paired approaches, and thirty collision boxes.
+- **Next** Build the Gemini–Sagittarius Intermediate records, decoys, and hidden folios around the same answers. Once UEFN is connected, compile the first three Easy pairs, start with a solo Fortnite run, and then repeat with two players.
+- **Overall completion** 10% of the Zodiac release roadmap. The third pair earns its nine points after all difficulty routes pass the live Fortnite checks in both play modes.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
