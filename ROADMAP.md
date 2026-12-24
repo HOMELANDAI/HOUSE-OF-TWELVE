@@ -138,6 +138,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Leo–Aquarius Expert route with environmental clues, three decoys per room, and the shared bridge lock. When the native UEFN editor is reachable, create `HouseOfTwelve`, record the exact editor version, compile Stage 1, and run the solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. The fifth pair's milestone requires all three paths and live solo and co-op Fortnite tests.
 
+## Leo and Aquarius Expert report
+
+- **Completed** Built the standalone Expert route with four wall references for vent heights, flume arches, shadow lengths, and shutter rays. Each wing rules out three competing rows and files six marks before sending its signal. Local simulations checked all 108 three-mark inputs, both signal and solve orders, and either partner leaving and rejoining. Both signals unlock the original apparatuses. Blender reimport verified the four references, eighteen register rows, twenty device placements, and approaches to all controls and both exits.
+- **Next** Build the provisional Virgo–Pisces Easy route with two apparatuses, two Codex clues, and the sixth pair's room blockout. When the native UEFN editor is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. The first five pairs have three local difficulty prototypes. The fifth pair's milestone requires all three paths to pass in solo and co-op in Fortnite.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

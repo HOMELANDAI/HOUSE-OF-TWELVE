@@ -60,6 +60,8 @@ The standalone Stage 4 Expert build uses engraved anchor positions, lever states
 
 Stage 5 pairs Leo's Sun Gallery with Aquarius's Windwell. Leo uses a shadow chart and three lens samples to focus the lion seal. Aquarius uses an elemental vent chart and a flume map to prime the well. On Intermediate, each wing verifies two engraved records and recovers a folio before sending its clue. The linked Easy and Intermediate simulations reach ten sigils when both chambers clear. [Stage 5 controller](../uefn/Verse/house_of_twelve_stage_five.verse) · [Intermediate evidence source](../uefn/Verse/stage_five_codex_records.verse)
 
+The standalone Stage 5 Expert build uses vent heights, arch counts, shadow lengths, and ray counts to identify and order the marks in four registers. The wall evidence rules out three competing entries in each wing. Both signals unlock the original apparatuses. [Stage 5 Expert source](../uefn/Verse/stage_five_expert_evidence.verse)
+
 ## Later editions
 
 | Edition | Framework |

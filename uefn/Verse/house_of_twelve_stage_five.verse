@@ -26,6 +26,8 @@ sun_gallery_devices := class<concrete>():
     FocusedLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 windwell_devices := class<concrete>():
     @editable
@@ -50,13 +52,15 @@ windwell_devices := class<concrete>():
     PrimedLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 # The handoff identifies the pairing. Both rooms and the evidence below are prototypes.
 SunGalleryPage<localizes> : message = "Aim for the station of the shortest shadow. Choose the lens that casts a full disk. Focus the beam."
 WindwellPage<localizes> : message = "Open the vent for the Water-Bearer's element. Route the flow under two arches, then prime the well."
 StageFiveLocked<localizes> : message = "Clear Cancer and Capricorn to open the fifth pair."
 StageFiveStudyUnavailable<localizes> : message = "Intermediate requires both Stage 5 Codex studies."
-StageFiveExpertUnavailable<localizes> : message = "This fifth-pair build is available on Easy and Intermediate."
+StageFiveExpertUnavailable<localizes> : message = "Expert requires both registers and the signal relay in each wing."
 StageFiveWrongWing<localizes> : message = "Your co-op partner operates the other wing."
 StageFiveCleared<localizes> : message = "Stage 5 cleared. Leo and Aquarius sigils collected. Both exits are open."
 StageFiveClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
@@ -110,6 +114,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     var Ready : logic = false
     var LeoStudy : ?zodiac_codex_study = false
     var AquariusStudy : ?zodiac_codex_study = false
+    var ExpertBridge : ?zodiac_expert_bridge = false
     var ToLeo : ?zodiac_codex_route = false
     var ToAquarius : ?zodiac_codex_route = false
     var MirrorIndex : int = 0
@@ -142,7 +147,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         if (not Configured?):
             return
 
-        SetUpCodex()
+        if (not ExpertBridge?):
+            SetUpCodex()
         Leo.Mirror.InteractedWithEvent.Subscribe(ChangeMirror)
         Leo.Lens.InteractedWithEvent.Subscribe(ChangeLens)
         Leo.Focus.InteractedWithEvent.Subscribe(FocusBeam)
@@ -156,6 +162,10 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             Devices.Disable()
         for (Devices : Aquarius.Study):
             Devices.Disable()
+        for (Devices : Leo.Expert):
+            Devices.Hide()
+        for (Devices : Aquarius.Expert):
+            Devices.Hide()
 
         if (Mode = stage_one_difficulty.Easy):
             return true
@@ -171,6 +181,15 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             ShowUnavailable(StageFiveStudyUnavailable)
             return false
 
+        if (DayDevices := Leo.Expert[0], NightDevices := Aquarius.Expert[0]):
+            Bridge := MakeStageFiveExpertBridge(Self, DayDevices, NightDevices)
+            set ExpertBridge = option{Bridge}
+            Leo.Bridge.Send.Disable()
+            Aquarius.Bridge.Send.Disable()
+            Leo.Bridge.Incoming.HideText()
+            Aquarius.Bridge.Incoming.HideText()
+            Bridge.SetUp()
+            return true
         ShowUnavailable(StageFiveExpertUnavailable)
         false
 
@@ -220,6 +239,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         if (Solved?):
             Notify(Actor, Waiting)
             return false
+        if (Bridge := ExpertBridge?):
+            return Bridge.CanUseApparatus(Actor)
         FolioReady := CanUseZodiacFolio(Actor, Study)
         if (FolioReady?, Incoming := Route?):
             return Incoming.CanRead(Actor)
