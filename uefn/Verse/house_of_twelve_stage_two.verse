@@ -96,6 +96,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
     PairNumber : int = 2
     WitnessOrder : []int = array{0, 1}
     var Wings : zodiac_wing_roster = zodiac_wing_roster{}
+    var Ready : logic = false
     var HeldOfferings : []logic = array{true, true, true}
     var WitnessesRevealed : int = 0
     var VaultPageReceived : logic = false
@@ -126,6 +127,13 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
         SetUpCodexStudies(Mode)
         SetUpExpert(Mode)
+        if (Campaign[0]):
+            if (Mode = stage_one_difficulty.Intermediate, not TaurusStudy?):
+                ShowEvidenceError(ZodiacStudySetupMissing)
+                return
+            if (Mode = stage_one_difficulty.Expert, not ExpertBridge?):
+                ShowEvidenceError(ZodiacExpertSetupMissing)
+                return
 
         Taurus.SendArchivePage.InteractedWithEvent.Subscribe(SendArchivePage)
         Taurus.Crown.InteractedWithEvent.Subscribe(ToggleCrown)
@@ -137,6 +145,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         Scorpio.Tide.InteractedWithEvent.Subscribe(RevealTide)
         Scorpio.Root.InteractedWithEvent.Subscribe(RevealRoot)
         Scorpio.Seal.InteractedWithEvent.Subscribe(SealArchive)
+        set Ready = true
 
     OnPlayerAdded(Member : player) : void =
         Wings.Assign(Member)
@@ -145,6 +154,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         Wings.Remove(Member)
 
     CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+        if (not Ready?):
+            return false
         if (PairCleared?):
             Notify(Actor, StageTwoCleared)
             return false
@@ -161,6 +172,10 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         false
 
     SetUpCodexStudies(Mode : stage_one_difficulty) : void =
+        for (Setup : Taurus.Study):
+            Setup.Disable()
+        for (Setup : Scorpio.Study):
+            Setup.Disable()
         if (Mode = stage_one_difficulty.Intermediate):
             if (VaultDevices := Taurus.Study[0], ArchiveDevices := Scorpio.Study[0]):
                 VaultStudy := MakeTaurusStudy(Self, VaultDevices)
@@ -170,15 +185,14 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
                 VaultStudy.SetUp()
                 ArchiveStudy.SetUp()
                 return
-            else:
+            else if (Campaign.Length = 0):
                 Print("Stage 2 is using Easy. Intermediate needs a Codex study setup in each wing.")
 
-        for (Setup : Taurus.Study):
-            Setup.Disable()
-        for (Setup : Scorpio.Study):
-            Setup.Disable()
-
     SetUpExpert(Mode : stage_one_difficulty) : void =
+        for (Setup : Taurus.Expert):
+            Setup.Hide()
+        for (Setup : Scorpio.Expert):
+            Setup.Hide()
         if (Mode = stage_one_difficulty.Expert):
             if (DayDevices := Taurus.Expert[0], NightDevices := Scorpio.Expert[0]):
                 Bridge := MakeStageTwoExpertBridge(Self, DayDevices, NightDevices)
@@ -189,13 +203,14 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
                 Scorpio.SendVaultPage.Disable()
                 Bridge.SetUp()
                 return
-            else:
+            else if (Campaign.Length = 0):
                 Print("Stage 2 starts on Easy. Expert needs registers and a bridge relay in both wings.")
 
-        for (Setup : Taurus.Expert):
-            Setup.Hide()
-        for (Setup : Scorpio.Expert):
-            Setup.Hide()
+    ShowEvidenceError(Text : message) : void =
+        Taurus.SendArchivePage.Disable()
+        Scorpio.SendVaultPage.Disable()
+        WriteBoard(Taurus.Status, Text)
+        WriteBoard(Scorpio.Status, Text)
 
     StudyForWing(Wing : zodiac_wing) : ?zodiac_codex_study =
         if (Wing = zodiac_wing.Day):

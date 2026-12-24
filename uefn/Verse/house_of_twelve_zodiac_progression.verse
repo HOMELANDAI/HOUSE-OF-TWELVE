@@ -18,6 +18,9 @@ zodiac_difficulty_controls := class<concrete>():
     Easy : button_device = button_device{}
     @editable
     Intermediate : button_device = button_device{}
+    # An empty array keeps existing two-mode foyer setups usable.
+    @editable
+    Expert : []button_device = array{}
     @editable
     Begin : button_device = button_device{}
     @editable
@@ -25,6 +28,7 @@ zodiac_difficulty_controls := class<concrete>():
 
 CampaignEasy<localizes> : message = "Easy"
 CampaignIntermediate<localizes> : message = "Intermediate"
+CampaignExpert<localizes> : message = "Expert"
 CampaignDifficultyChoice<localizes>(Mode : string) : message = "Difficulty {Mode}\nChoose a mode, then begin."
 CampaignDifficultyLocked<localizes>(Mode : string) : message = "Difficulty {Mode}\nThe Zodiac Wing is open."
 CampaignDifficultyUnavailable<localizes> : message = "The Zodiac Wing needs six configured pairs."
@@ -42,6 +46,11 @@ house_of_twelve_zodiac_progression := class(creative_device):
     # With no selector, the campaign starts in DefaultDifficulty.
     @editable
     DifficultyControls : []zodiac_difficulty_controls = array{}
+    # Place each mode's separate FBX overlay as a creative prop.
+    @editable
+    IntermediateProps : []creative_prop = array{}
+    @editable
+    ExpertProps : []creative_prop = array{}
 
     PairCount : int = 6
     SigilsPerPair : int = 2
@@ -61,13 +70,12 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set CompletedPairs = 0
         set DifficultyLocked = false
         set SelectedDifficulty = DefaultDifficulty
-        if (SelectedDifficulty = stage_one_difficulty.Expert):
-            set SelectedDifficulty = stage_one_difficulty.Easy
-            Print("The campaign starts on Easy. Use a standalone pair for an Expert playtest.")
         OphiuchusEntrance.Enable()
         for (Pair : Pairs):
             Pair.DayEntrance.Enable()
             Pair.NightEntrance.Enable()
+        SetZodiacPropsVisible(IntermediateProps, false)
+        SetZodiacPropsVisible(ExpertProps, false)
 
         if (Pairs.Length = PairCount):
             Sigils.SetTarget(PairCount * SigilsPerPair)
@@ -85,9 +93,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         else:
             Print("House of Twelve progression needs six configured Zodiac pairs.")
             if (Controls := DifficultyControls[0]):
-                Controls.Easy.Disable()
-                Controls.Intermediate.Disable()
-                Controls.Begin.Disable()
+                DisableDifficultyButtons(Controls)
                 Controls.Status.SetText(CampaignDifficultyUnavailable)
                 Controls.Status.UpdateDisplay()
 
@@ -105,13 +111,27 @@ house_of_twelve_zodiac_progression := class(creative_device):
         Controls.Easy.Enable()
         Controls.Intermediate.Enable()
         Controls.Begin.Enable()
+        if (ExpertButton := Controls.Expert[0]):
+            ExpertChoice := ExpertButton.InteractedWithEvent.Subscribe(ChooseExpert)
+            set ChoiceSubscriptions = ChoiceSubscriptions + array{ExpertChoice}
+            ExpertButton.Enable()
         RefreshDifficulty(Controls)
+
+    DisableDifficultyButtons(Controls : zodiac_difficulty_controls) : void =
+        Controls.Easy.Disable()
+        Controls.Intermediate.Disable()
+        Controls.Begin.Disable()
+        if (ExpertButton := Controls.Expert[0]):
+            ExpertButton.Disable()
 
     ChooseEasy(Actor : agent) : void =
         SelectDifficulty(Actor, stage_one_difficulty.Easy)
 
     ChooseIntermediate(Actor : agent) : void =
         SelectDifficulty(Actor, stage_one_difficulty.Intermediate)
+
+    ChooseExpert(Actor : agent) : void =
+        SelectDifficulty(Actor, stage_one_difficulty.Expert)
 
     SelectDifficulty(Actor : agent, Mode : stage_one_difficulty) : void =
         if (Ready?, not DifficultyLocked?, player[Actor], Controls := DifficultyControls[0]):
@@ -126,10 +146,12 @@ house_of_twelve_zodiac_progression := class(creative_device):
         if (Ready?, not DifficultyLocked?, FirstPair := Pairs[0]):
             set DifficultyLocked = true
             if (Controls := DifficultyControls[0]):
-                Controls.Easy.Disable()
-                Controls.Intermediate.Disable()
-                Controls.Begin.Disable()
+                DisableDifficultyButtons(Controls)
                 RefreshDifficulty(Controls)
+            if (SelectedDifficulty = stage_one_difficulty.Intermediate):
+                SetZodiacPropsVisible(IntermediateProps, true)
+            else if (SelectedDifficulty = stage_one_difficulty.Expert):
+                SetZodiacPropsVisible(ExpertProps, true)
             DifficultyConfirmed.Signal(SelectedDifficulty)
             FirstPair.Open()
 
@@ -142,6 +164,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
         var Name : message = CampaignEasy
         if (SelectedDifficulty = stage_one_difficulty.Intermediate):
             set Name = CampaignIntermediate
+        else if (SelectedDifficulty = stage_one_difficulty.Expert):
+            set Name = CampaignExpert
         if (DifficultyLocked?):
             Controls.Status.SetText(CampaignDifficultyLocked(Localize(Name)))
         else:

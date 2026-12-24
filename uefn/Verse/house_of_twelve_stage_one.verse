@@ -103,17 +103,17 @@ SundayName<localizes> : message = "Sunday"
 ColdForgeUnlit<localizes>(Day : string) : message = "{Day}\nForge cold"
 ColdForgeLit<localizes>(Day : string) : message = "{Day}\nForge lit"
 ColdForgeSealed<localizes> : message = "Aries sigil set"
-WrongWeekday<localizes> : message = "The forge stays cold. Check Mars's weekday in the Codex."
+WrongWeekday<localizes> : message = "The forge stays cold. Check the bridge clue for Mars's weekday."
 ForgeReady<localizes> : message = "Tuesday is set and the forge is lit. Sound a drum."
 PrematureStrike<localizes> : message = "You struck too soon. The wheel returns to Monday. Set the weekday before sounding a drum."
-WrongDrum<localizes> : message = "The forge went cold and the wheel returned to Monday. Check the Emperor's number in the Codex."
+WrongDrum<localizes> : message = "The forge went cold and the wheel returned to Monday. Check the bridge clue for the Emperor's number."
 ForgeLockedIn<localizes> : message = "The weekday is set while the forge is lit. Choose a drum."
 AriesAwaitingLibra<localizes> : message = "Aries sigil set. Both passages open when Libra's scales are sealed."
 
 ScalesWeight<localizes>(Left : int, Right : int) : message = "Copper weights\nLeft {Left}    Right {Right}"
 ScalesSealed<localizes> : message = "Libra sigil set"
 ScalesUneven<localizes> : message = "The pans are uneven. Balance them before you seal."
-ScalesWrongTotal<localizes> : message = "The pans balance. Check how many weights the Codex calls for."
+ScalesWrongTotal<localizes> : message = "The pans balance. Check how many weights the bridge clue calls for."
 LibraAwaitingAries<localizes> : message = "Libra sigil set. Both passages open when Aries's forge is sealed."
 StageOneExitsOpening<localizes> : message = "Both sigils set. The paired passages are opening."
 StageOneCleared<localizes> : message = "Stage 1 cleared. Aries and Libra sigils collected. Both passages are open."
@@ -145,6 +145,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     RequiredCopperTotal : int = 6
 
     var Wings : zodiac_wing_roster = zodiac_wing_roster{}
+    var Ready : logic = false
     var ForgePageReceived : logic = false
     var ScalesPageReceived : logic = false
     var WeekdayIndex : int = 0
@@ -183,7 +184,13 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
         SetUpCodexStudies(Mode)
         SetUpExpert(Mode)
-        AnnounceWingAssignments()
+        if (Campaign[0]):
+            if (Mode = stage_one_difficulty.Intermediate, not AriesStudy?):
+                ShowEvidenceError(ZodiacStudySetupMissing)
+                return
+            if (Mode = stage_one_difficulty.Expert, not ExpertBridge?):
+                ShowEvidenceError(ZodiacExpertSetupMissing)
+                return
 
         Aries.SendScalesPage.InteractedWithEvent.Subscribe(SendScalesPage)
         Aries.WeekdayWheel.InteractedWithEvent.Subscribe(CycleWeekday)
@@ -196,6 +203,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         Libra.LeftPan.InteractedWithEvent.Subscribe(CycleLeftPan)
         Libra.RightPan.InteractedWithEvent.Subscribe(CycleRightPan)
         Libra.SealScales.InteractedWithEvent.Subscribe(SealScales)
+        set Ready = true
+        AnnounceWingAssignments()
 
     OnPlayerAdded(Member : player) : void =
         Wings.Assign(Member)
@@ -213,7 +222,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         AnnounceWingAssignments()
 
     AnnounceWingAssignments() : void =
-        if (StageSolved? or ExitsOpening?):
+        if (not Ready? or StageSolved? or ExitsOpening?):
             return
         if (Progression := Campaign[0], not Progression.DifficultyLocked?):
             return
@@ -226,6 +235,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             Feedback.Show(SoloNight, StageOneSolo, 8.0)
 
     CanUseWing<override>(Actor : agent, Wing : zodiac_wing) : logic =
+        if (not Ready?):
+            return false
         if (Member := player[Actor]):
             if (not StageSolved?):
                 Open := CanPlayStageOne()
@@ -247,6 +258,10 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         true
 
     SetUpCodexStudies(Mode : stage_one_difficulty) : void =
+        for (Setup : Aries.Study):
+            Setup.Disable()
+        for (Setup : Libra.Study):
+            Setup.Disable()
         if (Mode = stage_one_difficulty.Intermediate):
             if (AriesDevices := Aries.Study[0], LibraDevices := Libra.Study[0]):
                 ColdForgeStudy := MakeColdForgeStudy(Self, AriesDevices)
@@ -256,15 +271,14 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
                 ColdForgeStudy.SetUp()
                 HallOfScalesStudy.SetUp()
                 return
-            else:
+            else if (Campaign.Length = 0):
                 Print("Stage 1 is using Easy. Intermediate needs a Codex study setup in each wing.")
 
-        for (Setup : Aries.Study):
-            Setup.Disable()
-        for (Setup : Libra.Study):
-            Setup.Disable()
-
     SetUpExpert(Mode : stage_one_difficulty) : void =
+        for (Setup : Aries.Expert):
+            Setup.Hide()
+        for (Setup : Libra.Expert):
+            Setup.Hide()
         if (Mode = stage_one_difficulty.Expert):
             if (DayDevices := Aries.Expert[0], NightDevices := Libra.Expert[0]):
                 Bridge := MakeStageOneExpertBridge(Self, DayDevices, NightDevices)
@@ -275,13 +289,14 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
                 Libra.SendForgePage.Disable()
                 Bridge.SetUp()
                 return
-            else:
+            else if (Campaign.Length = 0):
                 Print("Stage 1 starts on Easy. Expert needs registers and a bridge relay in both wings.")
 
-        for (Setup : Aries.Expert):
-            Setup.Hide()
-        for (Setup : Libra.Expert):
-            Setup.Hide()
+    ShowEvidenceError(Text : message) : void =
+        Aries.SendScalesPage.Disable()
+        Libra.SendForgePage.Disable()
+        WriteBoard(Aries.Status, Text)
+        WriteBoard(Libra.Status, Text)
 
     StudyForWing(Wing : zodiac_wing) : ?zodiac_codex_study =
         if (Wing = zodiac_wing.Day):

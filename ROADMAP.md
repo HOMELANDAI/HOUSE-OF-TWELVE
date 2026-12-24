@@ -162,6 +162,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Add Expert to the campaign foyer and verify the six-pair route to twelve sigils. The Intermediate and Expert overlays share placement space in Stages 3 through 5. Set up their visibility and collision to follow the selected difficulty. When the native UEFN editor is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. Every pair has all three local difficulty prototypes. The linked Expert route, live Fortnite verification, and release remain pending.
 
+## Linked difficulty report
+
+- **Completed** Added the Expert choice to the campaign foyer, split the first two Codex cabinets into Intermediate overlays, and bound overlay visibility and collision to the selected difficulty in Verse. In twelve local campaigns, Easy, Intermediate, and Expert each reached twelve sigils in solo and two-player play with both solve orders. Ophiuchus held until the second Stage 6 lock. The chooser held its setting through a run and reset for a fresh round. Blender reimport verified the new four-button lectern, both separate archive meshes, and the Stage 1 and Stage 2 approaches.
+- **Next** Build the three-teammate solo switching prototype and its onboarding, with the new roles and abilities marked as provisional. When native UEFN is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. The linked routes reach the Ophiuchus entrance in local simulations. Solo teammate abilities, the Ophiuchus finale, relics, live Fortnite verification, and publication remain pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

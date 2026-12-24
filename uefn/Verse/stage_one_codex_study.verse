@@ -5,6 +5,14 @@ using { /Verse.org/Verse }
 
 stage_one_difficulty := enum{Easy, Intermediate, Expert}
 
+SetZodiacPropsVisible(Props : []creative_prop, Visible : logic) : void =
+    for (Prop : Props):
+        if (Prop.IsValid[]):
+            if (Visible?):
+                Prop.Show()
+            else:
+                Prop.Hide()
+
 codex_study_host := interface:
     CanUseWing(Actor : agent, Wing : zodiac_wing) : logic
     Notify(Actor : agent, Text : message) : void
@@ -50,7 +58,10 @@ stage_one_study_devices := class<concrete>():
         FirstStation.Hide()
         SecondStation.Hide()
         RecoverPage.Disable()
+        SetZodiacPropsVisible(DrawerParts, false)
 
+ZodiacStudySetupMissing<localizes> : message = "This pair needs a Codex study in each wing for Intermediate."
+ZodiacExpertSetupMissing<localizes> : message = "This pair needs both registers and a signal relay in each wing for Expert."
 StudySelection<localizes>(Prompt : string, Choice : string) : message = "{Prompt}\nSelected {Choice}"
 StudyAccepted<localizes>(Choice : string) : message = "Record verified\n{Choice}"
 StudyWrongChoice<localizes> : message = "The record rejects this choice. Check its evidence and try again."
@@ -103,8 +114,7 @@ zodiac_codex_study := class:
 
     SetUp() : void =
         Devices.RecoverPage.Disable()
-        if (Folio := Devices.DrawerParts[1], Folio.IsValid[]):
-            Folio.Show()
+        SetZodiacPropsVisible(Devices.DrawerParts, true)
         First.Refresh()
         Second.Refresh()
         Devices.FirstStation.Show()
