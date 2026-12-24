@@ -70,6 +70,8 @@ Stage 6 Expert uses channel counts, river features, pressed leaves, and elementa
 
 In the provisional Serpent Court finale, each wing shares a relief that identifies the other wing's alignment. Both seals open the sanctuary. Players can return to the wing or choose to finish the run for the team. [Ophiuchus controller](../uefn/Verse/house_of_twelve_ophiuchus.verse)
 
+The team shares a collection of 26 original relics, including two per chamber and two provisional extra placements. Players can backtrack from the Serpent Court to search earlier rooms. Finding all 26 opens the projection room and its six original illustrated stills. [Relic controller](../uefn/Verse/house_of_twelve_relics.verse)
+
 ## Later editions
 
 | Edition | Framework |

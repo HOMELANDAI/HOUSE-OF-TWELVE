@@ -1,0 +1,245 @@
+using { /Fortnite.com/Devices }
+using { /Fortnite.com/Playspaces }
+using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+zodiac_relic_installation := class<concrete>():
+    @editable
+    Pickup : button_device = button_device{}
+    @editable
+    RelicProp : []creative_prop = array{}
+
+zodiac_relic_record := class:
+    Title : message
+    ClearsNeeded : int
+
+zodiac_relic_listener := class:
+    Hunt : house_of_twelve_relics
+    Index : int
+
+    Collect(Actor : agent) : void =
+        Hunt.TryCollect(Actor, Index)
+
+RelicForgeSlate<localizes> : message = "Forge Slate"
+RelicEmberStrike<localizes> : message = "Ember Strike"
+RelicSplitTicket<localizes> : message = "Split Ticket"
+RelicBrassCounterweight<localizes> : message = "Brass Counterweight"
+RelicVaultKey<localizes> : message = "Vault Key"
+RelicCastCoin<localizes> : message = "Cast Coin"
+RelicEvidenceSeal<localizes> : message = "Evidence Seal"
+RelicNegativeStrip<localizes> : message = "Negative Strip"
+RelicTwinExposure<localizes> : message = "Twin Exposure"
+RelicSplicedFrame<localizes> : message = "Spliced Frame"
+RelicTrailCompass<localizes> : message = "Trail Compass"
+RelicHorizonBadge<localizes> : message = "Horizon Badge"
+RelicTidalLantern<localizes> : message = "Tidal Lantern"
+RelicDrownedKey<localizes> : message = "Drowned Key"
+RelicMissionCanister<localizes> : message = "Mission Canister"
+RelicLanderToken<localizes> : message = "Lander Token"
+RelicLionMedallion<localizes> : message = "Lion Medallion"
+RelicSunCrown<localizes> : message = "Sun Crown"
+RelicWindLens<localizes> : message = "Wind Lens"
+RelicWaterFlask<localizes> : message = "Water Flask"
+RelicPressedLeaf<localizes> : message = "Pressed Leaf"
+RelicSeedWeight<localizes> : message = "Seed Weight"
+RelicSilverFish<localizes> : message = "Silver Fish"
+RelicShellReel<localizes> : message = "Shell Reel"
+RelicBridgeSplice<localizes> : message = "Bridge Splice"
+RelicSerpentFrame<localizes> : message = "Serpent Frame"
+
+RelicProjectionLocked<localizes>(Count : int, Total : int) : message = "PROJECTION ROOM\nRELICS {Count}/{Total}"
+RelicProjectionOpen<localizes>(Total : int) : message = "PROJECTION ROOM OPEN\nRELICS {Total}/{Total}"
+RelicCollection<localizes>(Found : string, Count : int, Total : int) : message = "{Found} collected  {Count}/{Total}"
+RelicCollectionComplete<localizes> : message = "All 26 relics collected. The projection room is open in the first foyer."
+RelicSetupMissing<localizes> : message = "Connect the campaign and assign all 26 relics."
+RelicReelAries<localizes> : message = "Aries and Libra"
+RelicReelTaurus<localizes> : message = "Taurus and Scorpio"
+RelicReelGemini<localizes> : message = "Gemini and Sagittarius"
+RelicReelCancer<localizes> : message = "Cancer and Capricorn"
+RelicReelLeo<localizes> : message = "Leo and Aquarius"
+RelicReelVirgo<localizes> : message = "Virgo and Pisces"
+RelicReelTitle<localizes>(Current : int, Total : int, Name : string) : message = "REEL {Current}/{Total}\n{Name}"
+
+house_of_twelve_relics := class(creative_device):
+    @editable
+    Campaign : []house_of_twelve_zodiac_progression = array{}
+    # Bind the placements in catalog order. Each slot has its own button and prop.
+    @editable
+    Relics : []zodiac_relic_installation = array{}
+    @editable
+    Collection : tracker_device = tracker_device{}
+    @editable
+    Feedback : hud_message_device = hud_message_device{}
+    @editable
+    ProjectionEntry : button_device = button_device{}
+    @editable
+    ProjectionStatus : billboard_device = billboard_device{}
+    @editable
+    ProjectionArrival : teleporter_device = teleporter_device{}
+    @editable
+    ReturnToFoyer : button_device = button_device{}
+    @editable
+    FoyerArrival : teleporter_device = teleporter_device{}
+    @editable
+    NextReel : button_device = button_device{}
+    @editable
+    ReelStatus : billboard_device = billboard_device{}
+    @editable
+    ReelFrames : []creative_prop = array{}
+
+    Catalog : []zodiac_relic_record = array{
+        zodiac_relic_record{Title := RelicForgeSlate, ClearsNeeded := 0},
+        zodiac_relic_record{Title := RelicEmberStrike, ClearsNeeded := 0},
+        zodiac_relic_record{Title := RelicSplitTicket, ClearsNeeded := 0},
+        zodiac_relic_record{Title := RelicBrassCounterweight, ClearsNeeded := 0},
+        zodiac_relic_record{Title := RelicVaultKey, ClearsNeeded := 1},
+        zodiac_relic_record{Title := RelicCastCoin, ClearsNeeded := 1},
+        zodiac_relic_record{Title := RelicEvidenceSeal, ClearsNeeded := 1},
+        zodiac_relic_record{Title := RelicNegativeStrip, ClearsNeeded := 1},
+        zodiac_relic_record{Title := RelicTwinExposure, ClearsNeeded := 2},
+        zodiac_relic_record{Title := RelicSplicedFrame, ClearsNeeded := 2},
+        zodiac_relic_record{Title := RelicTrailCompass, ClearsNeeded := 2},
+        zodiac_relic_record{Title := RelicHorizonBadge, ClearsNeeded := 2},
+        zodiac_relic_record{Title := RelicTidalLantern, ClearsNeeded := 3},
+        zodiac_relic_record{Title := RelicDrownedKey, ClearsNeeded := 3},
+        zodiac_relic_record{Title := RelicMissionCanister, ClearsNeeded := 3},
+        zodiac_relic_record{Title := RelicLanderToken, ClearsNeeded := 3},
+        zodiac_relic_record{Title := RelicLionMedallion, ClearsNeeded := 4},
+        zodiac_relic_record{Title := RelicSunCrown, ClearsNeeded := 4},
+        zodiac_relic_record{Title := RelicWindLens, ClearsNeeded := 4},
+        zodiac_relic_record{Title := RelicWaterFlask, ClearsNeeded := 4},
+        zodiac_relic_record{Title := RelicPressedLeaf, ClearsNeeded := 5},
+        zodiac_relic_record{Title := RelicSeedWeight, ClearsNeeded := 5},
+        zodiac_relic_record{Title := RelicSilverFish, ClearsNeeded := 5},
+        zodiac_relic_record{Title := RelicShellReel, ClearsNeeded := 5},
+        # Provisional extra discoveries beyond the two in each Zodiac chamber.
+        zodiac_relic_record{Title := RelicBridgeSplice, ClearsNeeded := 3},
+        zodiac_relic_record{Title := RelicSerpentFrame, ClearsNeeded := 6}
+    }
+    ReelTitles : []message = array{RelicReelAries, RelicReelTaurus, RelicReelGemini, RelicReelCancer, RelicReelLeo, RelicReelVirgo}
+    var Collected : [int]logic = map{}
+    var ReelIndex : int = 0
+    var Ready : logic = false
+    var Subscriptions : []cancelable = array{}
+
+    OnBegin<override>()<suspends> : void =
+        StopWatching()
+        set Ready = false
+        set Collected = map{}
+        set ReelIndex = 0
+        ProjectionEntry.Disable()
+        NextReel.Disable()
+        SetZodiacPropsVisible(ReelFrames, false)
+        for (Relic : Relics):
+            Relic.Pickup.Disable()
+            SetZodiacPropsVisible(Relic.RelicProp, true)
+
+        Valid := HasEveryRelic()
+        if (Campaign[0], Valid?):
+            Collection.SetTarget(Catalog.Length)
+            for (Member : GetPlayspace().GetPlayers()):
+                Collection.Assign(Member)
+            Joined := GetPlayspace().PlayerAddedEvent().Subscribe(AssignJoiningPlayer)
+            Enter := ProjectionEntry.InteractedWithEvent.Subscribe(EnterProjectionRoom)
+            Leave := ReturnToFoyer.InteractedWithEvent.Subscribe(LeaveProjectionRoom)
+            Advance := NextReel.InteractedWithEvent.Subscribe(AdvanceReel)
+            set Subscriptions = array{Joined, Enter, Leave, Advance}
+            set Ready = true
+            for (Index -> Relic : Relics):
+                Listener := zodiac_relic_listener{Hunt := Self, Index := Index}
+                Pickup := Relic.Pickup.InteractedWithEvent.Subscribe(Listener.Collect)
+                set Subscriptions = Subscriptions + array{Pickup}
+                Relic.Pickup.Enable()
+            RefreshCollection()
+        else:
+            WriteZodiacBoard(ProjectionStatus, RelicSetupMissing)
+
+    HasEveryRelic() : logic =
+        if (Relics.Length <> Catalog.Length):
+            return false
+        var Anchors : []vector3 = array{}
+        for (Relic : Relics):
+            if (Prop := Relic.RelicProp[0], Prop.IsValid[]):
+                Anchor := Prop.GetTransform().Translation
+                for (Existing : Anchors):
+                    if (Existing.X = Anchor.X, Existing.Y = Anchor.Y, Existing.Z = Anchor.Z):
+                        return false
+                set Anchors = Anchors + array{Anchor}
+        if (Anchors.Length = Catalog.Length):
+            return true
+        false
+
+    OnEnd<override>() : void =
+        set Ready = false
+        StopWatching()
+
+    StopWatching() : void =
+        for (Subscription : Subscriptions):
+            Subscription.Cancel()
+        set Subscriptions = array{}
+
+    TryCollect(Actor : agent, Index : int) : void =
+        if (Ready?, Member := player[Actor], Progression := Campaign[0], Relic := Relics[Index],
+            Record := Catalog[Index], not Collected[Index]?):
+            Accessible := Progression.CanSearchRelics(Record.ClearsNeeded)
+            Present := IsPresent(Member)
+            if (Accessible?, Present?, set Collected[Index] = true):
+                Relic.Pickup.Disable()
+                SetZodiacPropsVisible(Relic.RelicProp, false)
+                RefreshCollection()
+                if (Collected.Length = Catalog.Length):
+                    ProjectionEntry.Enable()
+                    RefreshReel()
+                    if (ReelFrames.Length = ReelTitles.Length):
+                        NextReel.Enable()
+                    Feedback.Show(RelicCollectionComplete, 7.0)
+                else:
+                    Feedback.Show(RelicCollection(Localize(Record.Title), Collected.Length, Catalog.Length), 4.0)
+
+    IsPresent(Member : player) : logic =
+        for (Present : GetPlayspace().GetPlayers()):
+            if (Present = Member):
+                return true
+        false
+
+    RefreshCollection() : void =
+        Collection.SetValue(Collected.Length)
+        if (Collected.Length = Catalog.Length):
+            WriteZodiacBoard(ProjectionStatus, RelicProjectionOpen(Catalog.Length))
+        else:
+            WriteZodiacBoard(ProjectionStatus, RelicProjectionLocked(Collected.Length, Catalog.Length))
+
+    AssignJoiningPlayer(Member : player) : void =
+        if (Ready?):
+            Collection.Assign(Member)
+            Collection.SetValue(Collected.Length)
+
+    EnterProjectionRoom(Actor : agent) : void =
+        if (Ready?, Collected.Length = Catalog.Length, Member := player[Actor]):
+            Present := IsPresent(Member)
+            if (Present?):
+                ProjectionArrival.Teleport(Member)
+
+    LeaveProjectionRoom(Actor : agent) : void =
+        if (Member := player[Actor]):
+            Present := IsPresent(Member)
+            if (Present?):
+                FoyerArrival.Teleport(Member)
+
+    AdvanceReel(Actor : agent) : void =
+        if (Ready?, Collected.Length = Catalog.Length, ReelFrames.Length = ReelTitles.Length, Member := player[Actor]):
+            Present := IsPresent(Member)
+            if (Present?):
+                set ReelIndex = NextZodiacOption(ReelIndex, ReelTitles.Length)
+                RefreshReel()
+
+    RefreshReel() : void =
+        for (Index -> Frame : ReelFrames):
+            if (Frame.IsValid[]):
+                if (Index = ReelIndex):
+                    Frame.Show()
+                else:
+                    Frame.Hide()
+        if (Title := ReelTitles[ReelIndex]):
+            WriteZodiacBoard(ReelStatus, RelicReelTitle(ReelIndex + 1, ReelTitles.Length, Localize(Title)))

@@ -180,6 +180,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the shared relic collection and projection room, place two original relics in each ordinary chamber, and record the decisions for the last two. Connect routes for players returning from the finale to search the wing. When native UEFN is reachable, create the blank `HouseOfTwelve` island, record its editor version, assemble and compile Stage 1, and run solo first in Fortnite.
 - **Overall completion** 10% of the Zodiac release roadmap. A complete local prototype run now ends at Ophiuchus. Relics, native UEFN compilation, live Fortnite playtests, and verified publication remain pending.
 
+## Relics and projection report
+
+- **Completed** Built the shared 26-relic hunt, backtracking routes, and a projection room with six original stills. Each ordinary chamber has two relics. The Stage 3 landing and Serpent Court are provisional locations for the other two. Local solo and co-op simulations covered all three difficulties, unique credit per relic, late joins, and round resets. The projection room opened on the 26th relic before Ophiuchus was solved. A separate run completed Ophiuchus with zero relics. Blender checks verified the exports and walkable approaches.
+- **Next** Prepare the release candidate and its live test checklist. The first editor session will create `HouseOfTwelve` in native UEFN, record the editor version, assemble Stage 1, build Verse, and run the solo Fortnite playtest. Once solo passes, test Stage 1 in co-op and integrate the rest of the wing.
+- **Overall completion** 10% of the Zodiac release roadmap. The remaining release points require UEFN compilation, Fortnite playtests, release checks, or verified publication.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

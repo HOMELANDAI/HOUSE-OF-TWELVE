@@ -187,6 +187,11 @@ house_of_twelve_zodiac_progression := class(creative_device):
             return true
         false
 
+    CanSearchRelics(ClearsNeeded : int) : logic =
+        if (Ready?, DifficultyLocked?, ClearsNeeded <= CompletedPairs):
+            return true
+        false
+
     # The room controller calls this after both locks in its pair have resolved.
     TryCompletePair(PairNumber : int) : logic =
         Allowed := CanPlayPair(PairNumber)
