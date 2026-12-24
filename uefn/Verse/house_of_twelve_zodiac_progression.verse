@@ -24,6 +24,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
 
     PairCount : int = 6
     SigilsPerPair : int = 2
+    Wings : zodiac_wing_roster = zodiac_wing_roster{}
     var CompletedPairs : int = 0
     var Ready : logic = false
     var PlayerJoinSubscription : ?cancelable = false

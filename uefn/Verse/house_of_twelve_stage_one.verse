@@ -3,8 +3,6 @@ using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
 
-zodiac_wing := enum{Day, Night}
-
 cold_forge_devices := class<concrete>():
     @editable
     SendScalesPage : button_device = button_device{}
@@ -142,8 +140,7 @@ house_of_twelve_stage_one := class(creative_device):
     MaximumPanWeight : int = 4
     RequiredCopperTotal : int = 6
 
-    var DayPlayer : ?player = false
-    var NightPlayer : ?player = false
+    var Wings : zodiac_wing_roster = zodiac_wing_roster{}
     var ForgePageReceived : logic = false
     var ScalesPageReceived : logic = false
     var WeekdayIndex : int = 0
@@ -171,11 +168,13 @@ house_of_twelve_stage_one := class(creative_device):
         UpdateForgeStatus()
         UpdateScalesStatus()
 
+        if (Progression := Campaign[0]):
+            set Wings = Progression.Wings
         Playspace := GetPlayspace()
         Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
         Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         for (Member : Playspace.GetPlayers()):
-            AssignWing(Member)
+            Wings.Assign(Member)
         AnnounceWingAssignments()
         SetUpCodexStudies()
 
@@ -192,42 +191,29 @@ house_of_twelve_stage_one := class(creative_device):
         Libra.SealScales.InteractedWithEvent.Subscribe(SealScales)
 
     OnPlayerAdded(Member : player) : void =
-        AssignWing(Member)
+        Wings.Assign(Member)
         if (StageSolved?):
             AwardStandaloneSigils(Member)
-            Feedback.Show(Member, StageOneCleared, 8.0)
+            if (Campaign.Length = 0):
+                Feedback.Show(Member, StageOneCleared, 8.0)
         else if (ExitsOpening?):
             Notify(Member, StageOneExitsOpening)
         else:
             AnnounceWingAssignments()
 
     OnPlayerRemoved(Member : player) : void =
-        if (DayOwner := DayPlayer?, DayOwner = Member):
-            set DayPlayer = false
-        if (NightOwner := NightPlayer?, NightOwner = Member):
-            set NightPlayer = false
-        # The remaining player can use both wings without resetting the rooms.
+        Wings.Remove(Member)
         AnnounceWingAssignments()
-
-    AssignWing(Member : player) : void =
-        if (DayOwner := DayPlayer?, DayOwner = Member):
-            return
-        if (NightOwner := NightPlayer?, NightOwner = Member):
-            return
-        if (not DayPlayer?):
-            set DayPlayer = option{Member}
-        else if (not NightPlayer?):
-            set NightPlayer = option{Member}
 
     AnnounceWingAssignments() : void =
         if (StageSolved? or ExitsOpening?):
             return
-        if (DayOwner := DayPlayer?, NightOwner := NightPlayer?):
+        if (DayOwner := Wings.Day?, NightOwner := Wings.Night?):
             Feedback.Show(DayOwner, StageOneDay, 8.0)
             Feedback.Show(NightOwner, StageOneNight, 8.0)
-        else if (SoloDay := DayPlayer?):
+        else if (SoloDay := Wings.Day?):
             Feedback.Show(SoloDay, StageOneSolo, 8.0)
-        else if (SoloNight := NightPlayer?):
+        else if (SoloNight := Wings.Night?):
             Feedback.Show(SoloNight, StageOneSolo, 8.0)
 
     CanUseWing(Actor : agent, Wing : zodiac_wing) : logic =
@@ -237,13 +223,12 @@ house_of_twelve_stage_one := class(creative_device):
                 if (not Open?):
                     Notify(Actor, StageOneEntranceClosed)
                     return false
-            if (DayOwner := DayPlayer?, DayOwner = Member):
-                if (Wing = zodiac_wing.Day or not NightPlayer?):
-                    return true
+            Allowed := Wings.CanUse(Member, Wing)
+            if (Allowed?):
+                return true
+            if (DayOwner := Wings.Day?, DayOwner = Member):
                 Notify(Actor, StageOneDay)
-            else if (NightOwner := NightPlayer?, NightOwner = Member):
-                if (Wing = zodiac_wing.Night or not DayPlayer?):
-                    return true
+            else if (NightOwner := Wings.Night?, NightOwner = Member):
                 Notify(Actor, StageOneNight)
         false
 
@@ -326,7 +311,7 @@ house_of_twelve_stage_one := class(creative_device):
         if (not ScalesPageReceived?):
             set ScalesPageReceived = true
             WriteBoard(Libra.Codex, Page)
-            if (DayPlayer?, Recipient := NightPlayer?):
+            if (Wings.Day?, Recipient := Wings.Night?):
                 Notify(Recipient, HallOfScalesPageArrived)
             FireCues(Libra.PageArrivalCues, Actor)
 
@@ -338,7 +323,7 @@ house_of_twelve_stage_one := class(creative_device):
         if (not ForgePageReceived?):
             set ForgePageReceived = true
             WriteBoard(Aries.Codex, ColdForgePage)
-            if (NightPlayer?, Recipient := DayPlayer?):
+            if (Wings.Night?, Recipient := Wings.Day?):
                 Notify(Recipient, ColdForgePageArrived)
             FireCues(Aries.PageArrivalCues, Actor)
 

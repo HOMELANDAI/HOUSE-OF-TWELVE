@@ -1,0 +1,305 @@
+using { /Fortnite.com/Devices }
+using { /Fortnite.com/Playspaces }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+vault_of_offerings_devices := class<concrete>():
+    @editable
+    SendArchivePage : button_device = button_device{}
+    @editable
+    Codex : billboard_device = billboard_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    Crown : button_device = button_device{}
+    @editable
+    Key : button_device = button_device{}
+    @editable
+    Bell : button_device = button_device{}
+    @editable
+    Seal : button_device = button_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lamps in Crown, Key, Bell order.
+    @editable
+    HeldLamps : []customizable_light_device = array{}
+
+witness_archive_devices := class<concrete>():
+    @editable
+    SendVaultPage : button_device = button_device{}
+    @editable
+    Codex : billboard_device = billboard_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    @editable
+    Moon : button_device = button_device{}
+    @editable
+    Tide : button_device = button_device{}
+    @editable
+    Root : button_device = button_device{}
+    @editable
+    Seal : button_device = button_device{}
+    @editable
+    ExitBarrier : barrier_device = barrier_device{}
+    # Optional lamps in Moon, Tide, Root order.
+    @editable
+    WitnessLamps : []customizable_light_device = array{}
+
+# Stage 2 room names, evidence and solutions are new Easy prototypes.
+VaultPage<localizes> : message = "Keep the token that opens a door. Return the other two tokens to their niches, then seal the vault."
+ArchivePage<localizes> : message = "The moon rose first. The tide followed it. The root was entered later. Reveal the first two witnesses in order, then seal the record."
+VaultAwaitingPage<localizes> : message = "The Vault needs the ledger from the Night Wing's bridge console."
+ArchiveAwaitingPage<localizes> : message = "The Archive needs the witness page from the Day Wing's bridge console."
+VaultDelivered<localizes> : message = "The ledger is on the Vault of Offerings Codex board."
+ArchiveDelivered<localizes> : message = "The witness page is on the Witness Archive Codex board."
+StageTwoLocked<localizes> : message = "Clear the Aries and Libra chambers to open Stage 2."
+StageTwoOtherWing<localizes> : message = "In co-op, your partner handles the other wing's controls."
+OfferingHeld<localizes> : message = "Held"
+OfferingReturned<localizes> : message = "Returned"
+OfferingsStatus<localizes>(Crown : string, Key : string, Bell : string) : message = "Crown {Crown}\nKey {Key}\nBell {Bell}"
+VaultWrongOfferings<localizes> : message = "The vault stays closed. Check the ledger for the one token you should keep."
+VaultSealed<localizes> : message = "Taurus sigil set. Both exits open when Scorpio's record is sealed."
+WitnessesNone<localizes> : message = "No witnesses revealed"
+WitnessesMoon<localizes> : message = "1. Moon"
+WitnessesReady<localizes> : message = "1. Moon\n2. Tide\nSeal the record"
+WrongWitness<localizes> : message = "The shutters reset. Check the order of the two witnesses."
+WitnessesIncomplete<localizes> : message = "Reveal both witnesses in order before sealing the record."
+ArchiveSealed<localizes> : message = "Scorpio sigil set. Both exits open when Taurus's vault is sealed."
+StageTwoCleared<localizes> : message = "Stage 2 cleared. Taurus and Scorpio sigils collected. Both exits are open."
+
+house_of_twelve_stage_two := class(creative_device):
+    @editable
+    Taurus : vault_of_offerings_devices = vault_of_offerings_devices{}
+    @editable
+    Scorpio : witness_archive_devices = witness_archive_devices{}
+    @editable
+    Feedback : hud_message_device = hud_message_device{}
+    @editable
+    Sigils : tracker_device = tracker_device{}
+    @editable
+    StageCleared : trigger_device = trigger_device{}
+    # Use one campaign controller for the full island. An empty array allows
+    # the pair to be tested on its own.
+    @editable
+    Campaign : []house_of_twelve_zodiac_progression = array{}
+
+    PairNumber : int = 2
+    WitnessOrder : []int = array{0, 1}
+    var Wings : zodiac_wing_roster = zodiac_wing_roster{}
+    var HeldOfferings : []logic = array{true, true, true}
+    var WitnessesRevealed : int = 0
+    var VaultPageReceived : logic = false
+    var ArchivePageReceived : logic = false
+    var VaultSolved : logic = false
+    var ArchiveSolved : logic = false
+    var PairCleared : logic = false
+
+    OnBegin<override>()<suspends> : void =
+        Taurus.ExitBarrier.Enable()
+        Scorpio.ExitBarrier.Enable()
+        WriteBoard(Taurus.Codex, VaultAwaitingPage)
+        WriteBoard(Scorpio.Codex, ArchiveAwaitingPage)
+        RefreshVault()
+        RefreshArchive()
+
+        if (Progression := Campaign[0]):
+            set Wings = Progression.Wings
+        Playspace := GetPlayspace()
+        Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
+        Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
+        for (Member : Playspace.GetPlayers()):
+            Wings.Assign(Member)
+
+        Taurus.SendArchivePage.InteractedWithEvent.Subscribe(SendArchivePage)
+        Taurus.Crown.InteractedWithEvent.Subscribe(ToggleCrown)
+        Taurus.Key.InteractedWithEvent.Subscribe(ToggleKey)
+        Taurus.Bell.InteractedWithEvent.Subscribe(ToggleBell)
+        Taurus.Seal.InteractedWithEvent.Subscribe(SealVault)
+        Scorpio.SendVaultPage.InteractedWithEvent.Subscribe(SendVaultPage)
+        Scorpio.Moon.InteractedWithEvent.Subscribe(RevealMoon)
+        Scorpio.Tide.InteractedWithEvent.Subscribe(RevealTide)
+        Scorpio.Root.InteractedWithEvent.Subscribe(RevealRoot)
+        Scorpio.Seal.InteractedWithEvent.Subscribe(SealArchive)
+
+    OnPlayerAdded(Member : player) : void =
+        Wings.Assign(Member)
+
+    OnPlayerRemoved(Member : player) : void =
+        Wings.Remove(Member)
+
+    CanAct(Actor : agent, Wing : zodiac_wing) : logic =
+        if (PairCleared?):
+            Notify(Actor, StageTwoCleared)
+            return false
+        if (Progression := Campaign[0]):
+            Open := Progression.CanPlayPair(PairNumber)
+            if (not Open?):
+                Notify(Actor, StageTwoLocked)
+                return false
+        if (Member := player[Actor]):
+            Allowed := Wings.CanUse(Member, Wing)
+            if (Allowed?):
+                return true
+            Notify(Actor, StageTwoOtherWing)
+        false
+
+    SendArchivePage(Actor : agent) : void =
+        Allowed := CanAct(Actor, zodiac_wing.Day)
+        if (Allowed?):
+            if (not ArchivePageReceived?):
+                set ArchivePageReceived = true
+                WriteBoard(Scorpio.Codex, ArchivePage)
+                if (Wings.Day?, Reader := Wings.Night?):
+                    Notify(Reader, ArchiveDelivered)
+            Notify(Actor, ArchiveDelivered)
+
+    SendVaultPage(Actor : agent) : void =
+        Allowed := CanAct(Actor, zodiac_wing.Night)
+        if (Allowed?):
+            if (not VaultPageReceived?):
+                set VaultPageReceived = true
+                WriteBoard(Taurus.Codex, VaultPage)
+                if (Wings.Night?, Reader := Wings.Day?):
+                    Notify(Reader, VaultDelivered)
+            Notify(Actor, VaultDelivered)
+
+    CanWorkVault(Actor : agent) : logic =
+        Allowed := CanAct(Actor, zodiac_wing.Day)
+        if (not Allowed?):
+            return false
+        if (VaultSolved?):
+            Notify(Actor, VaultSealed)
+            return false
+        if (not VaultPageReceived?):
+            Notify(Actor, VaultAwaitingPage)
+            return false
+        true
+
+    ToggleCrown(Actor : agent) : void =
+        ToggleOffering(Actor, 0)
+
+    ToggleKey(Actor : agent) : void =
+        ToggleOffering(Actor, 1)
+
+    ToggleBell(Actor : agent) : void =
+        ToggleOffering(Actor, 2)
+
+    ToggleOffering(Actor : agent, Index : int) : void =
+        Allowed := CanWorkVault(Actor)
+        if (Allowed?, Held := HeldOfferings[Index]):
+            var Keep : logic = true
+            if (Held?):
+                set Keep = false
+            if (set HeldOfferings[Index] = Keep):
+                RefreshVault()
+
+    SealVault(Actor : agent) : void =
+        Allowed := CanWorkVault(Actor)
+        if (not Allowed?):
+            return
+        if (Crown := HeldOfferings[0], Key := HeldOfferings[1], Bell := HeldOfferings[2],
+            not Crown?, Key?, not Bell?):
+            set VaultSolved = true
+            RefreshVault()
+            CheckPair(Actor, VaultSealed)
+        else:
+            Notify(Actor, VaultWrongOfferings)
+
+    RefreshVault() : void =
+        for (Index -> Lamp : Taurus.HeldLamps):
+            if (Held := HeldOfferings[Index], Held?):
+                Lamp.TurnOn()
+            else:
+                Lamp.TurnOff()
+        if (VaultSolved?):
+            WriteBoard(Taurus.Status, VaultSealed)
+        else if (Crown := HeldOfferings[0], Key := HeldOfferings[1], Bell := HeldOfferings[2]):
+            WriteBoard(Taurus.Status, OfferingsStatus(OfferingText(Crown), OfferingText(Key), OfferingText(Bell)))
+
+    OfferingText(Held : logic) : string =
+        if (Held?):
+            return Localize(OfferingHeld)
+        return Localize(OfferingReturned)
+
+    CanWorkArchive(Actor : agent) : logic =
+        Allowed := CanAct(Actor, zodiac_wing.Night)
+        if (not Allowed?):
+            return false
+        if (ArchiveSolved?):
+            Notify(Actor, ArchiveSealed)
+            return false
+        if (not ArchivePageReceived?):
+            Notify(Actor, ArchiveAwaitingPage)
+            return false
+        true
+
+    RevealMoon(Actor : agent) : void =
+        RevealWitness(Actor, 0)
+
+    RevealTide(Actor : agent) : void =
+        RevealWitness(Actor, 1)
+
+    RevealRoot(Actor : agent) : void =
+        RevealWitness(Actor, 2)
+
+    RevealWitness(Actor : agent, Index : int) : void =
+        Allowed := CanWorkArchive(Actor)
+        if (not Allowed?):
+            return
+        if (Expected := WitnessOrder[WitnessesRevealed]):
+            if (Index = Expected):
+                set WitnessesRevealed = WitnessesRevealed + 1
+            else:
+                set WitnessesRevealed = 0
+                Notify(Actor, WrongWitness)
+            RefreshArchive()
+
+    SealArchive(Actor : agent) : void =
+        Allowed := CanWorkArchive(Actor)
+        if (not Allowed?):
+            return
+        if (WitnessesRevealed = WitnessOrder.Length):
+            set ArchiveSolved = true
+            RefreshArchive()
+            CheckPair(Actor, ArchiveSealed)
+        else:
+            Notify(Actor, WitnessesIncomplete)
+
+    RefreshArchive() : void =
+        for (Index -> Lamp : Scorpio.WitnessLamps):
+            if (Index < WitnessesRevealed):
+                Lamp.TurnOn()
+            else:
+                Lamp.TurnOff()
+        if (ArchiveSolved?):
+            WriteBoard(Scorpio.Status, ArchiveSealed)
+        else if (WitnessesRevealed = WitnessOrder.Length):
+            WriteBoard(Scorpio.Status, WitnessesReady)
+        else if (WitnessesRevealed = 1):
+            WriteBoard(Scorpio.Status, WitnessesMoon)
+        else:
+            WriteBoard(Scorpio.Status, WitnessesNone)
+
+    CheckPair(Actor : agent, WaitingForPartner : message) : void =
+        if (PairCleared?):
+            return
+        if (VaultSolved?, ArchiveSolved?):
+            set PairCleared = true
+            Taurus.ExitBarrier.Disable()
+            Scorpio.ExitBarrier.Disable()
+            if (Progression := Campaign[0]):
+                Progression.TryCompletePair(PairNumber)
+            else:
+                NewSigilTotal := Sigils.GetValue(Actor) + 2
+                Sigils.SetValue(Actor, NewSigilTotal)
+            Feedback.Show(StageTwoCleared, 8.0)
+            StageCleared.Trigger(Actor)
+        else:
+            Feedback.Show(WaitingForPartner, 6.0)
+
+    WriteBoard(Board : billboard_device, Text : message) : void =
+        Board.SetText(Text)
+        Board.UpdateDisplay()
+
+    Notify(Actor : agent, Text : message) : void =
+        Feedback.Show(Actor, Text, 5.0)

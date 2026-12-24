@@ -66,6 +66,12 @@ The weights total 100. A session earns its points when its completion evidence i
 - **Next** Import and compile the updated kit in UEFN. Test the full solo route through both exits on Easy and Intermediate, then repeat with two players in Fortnite.
 - **Overall completion** 6% of the Zodiac release. Live UEFN and Fortnite verification are pending.
 
+## Taurus and Scorpio preparation report
+
+- **Completed** Built the Easy prototypes for Taurus's Vault of Offerings and Scorpio's Witness Archive, with a shared foyer, bridge clues, puzzle controls, and paired exits. Added a campaign roster that carries Day and Night assignments across pairs and lets a remaining player continue after a departure. Reimported the Stage 2 FBX and checked access to all controls. Local simulations passed both solve orders in solo and co-op and advanced the shared ledger from two to four sigils.
+- **Next** Compile and play the two-pair route in UEFN and Fortnite, solo first. Verify the landing transfer, both Stage 2 entrances, the clue exchange, and role continuity. Stage 2's Intermediate and Expert paths remain in the difficulty work.
+- **Overall completion** 6% of the Zodiac release. Stage 2's room names and puzzles are prototypes. The live milestones still need in-game evidence.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
