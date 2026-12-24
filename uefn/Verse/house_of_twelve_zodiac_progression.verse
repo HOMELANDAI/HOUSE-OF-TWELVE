@@ -29,8 +29,8 @@ zodiac_difficulty_controls := class<concrete>():
 CampaignEasy<localizes> : message = "Easy"
 CampaignIntermediate<localizes> : message = "Intermediate"
 CampaignExpert<localizes> : message = "Expert"
-CampaignDifficultyChoice<localizes>(Mode : string) : message = "Difficulty {Mode}\nChoose a mode, then begin."
-CampaignDifficultyLocked<localizes>(Mode : string) : message = "Difficulty {Mode}\nThe Zodiac Wing is open."
+CampaignDifficultyChoice<localizes>(Mode : string, Evidence : string) : message = "Difficulty {Mode}\n{Evidence}\nPress Begin when ready."
+CampaignDifficultyLocked<localizes>(Mode : string, Evidence : string) : message = "Difficulty {Mode}\n{Evidence}\nThe Zodiac Wing is open."
 CampaignDifficultyUnavailable<localizes> : message = "The Zodiac Wing needs six configured pairs."
 
 house_of_twelve_zodiac_progression := class(creative_device):
@@ -167,14 +167,18 @@ house_of_twelve_zodiac_progression := class(creative_device):
 
     RefreshDifficulty(Controls : zodiac_difficulty_controls) : void =
         var Name : message = CampaignEasy
+        var Directions : message = ZodiacEasyDirections
         if (SelectedDifficulty = stage_one_difficulty.Intermediate):
             set Name = CampaignIntermediate
+            set Directions = ZodiacIntermediateDirections
         else if (SelectedDifficulty = stage_one_difficulty.Expert):
             set Name = CampaignExpert
+            set Directions = ZodiacExpertDirections
+        Evidence := Localize(Directions)
         if (DifficultyLocked?):
-            Controls.Status.SetText(CampaignDifficultyLocked(Localize(Name)))
+            Controls.Status.SetText(CampaignDifficultyLocked(Localize(Name), Evidence))
         else:
-            Controls.Status.SetText(CampaignDifficultyChoice(Localize(Name)))
+            Controls.Status.SetText(CampaignDifficultyChoice(Localize(Name), Evidence))
         Controls.Status.UpdateDisplay()
 
     CanPlayPair(PairNumber : int) : logic =

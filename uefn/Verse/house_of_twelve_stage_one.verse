@@ -81,9 +81,13 @@ hall_of_scales_devices := class<concrete>():
     @editable
     Expert : []zodiac_expert_wing_devices = array{}
 
-StageOneSolo<localizes> : message = "Solo. Use the foyer to work in both wings and exchange their clues at the bridge."
-StageOneDay<localizes> : message = "Day Wing. Work the Cold Forge and use its bridge console to help the Hall of Scales."
-StageOneNight<localizes> : message = "Night Wing. Work the Hall of Scales and use its bridge console to help the Cold Forge."
+ZodiacEasyDirections<localizes> : message = "Send your Codex page at the bridge."
+ZodiacIntermediateDirections<localizes> : message = "Verify both records to find your Codex page."
+ZodiacExpertDirections<localizes> : message = "Solve both registers. Send a bridge signal."
+StageOneSolo<localizes> : message = "Solo. Use the foyer to reach both wings."
+StageOneDay<localizes> : message = "Day Wing. Enter the Cold Forge."
+StageOneNight<localizes> : message = "Night Wing. Enter the Hall of Scales."
+StageOneOpeningGuide<localizes>(WingGuide : string, EvidenceGuide : string) : message = "{WingGuide}\n{EvidenceGuide}"
 StageOneEntranceClosed<localizes> : message = "The Zodiac Wing is waiting to open."
 
 ColdForgeWaitingForPage<localizes> : message = "The Cold Forge needs the Codex page from the Night Wing."
@@ -231,19 +235,28 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             return
         if (Progression := Campaign[0], not Progression.DifficultyLocked?):
             return
+        Evidence := Localize(OpeningEvidenceGuide())
         if (DayOwner := Wings.Day?, NightOwner := Wings.Night?):
-            Feedback.Show(DayOwner, StageOneDay, 8.0)
-            Feedback.Show(NightOwner, StageOneNight, 8.0)
+            Feedback.Show(DayOwner, StageOneOpeningGuide(Localize(StageOneDay), Evidence), 8.0)
+            Feedback.Show(NightOwner, StageOneOpeningGuide(Localize(StageOneNight), Evidence), 8.0)
         else if (SoloDay := Wings.Day?):
-            AnnounceSolo(SoloDay)
+            AnnounceSolo(SoloDay, Evidence)
         else if (SoloNight := Wings.Night?):
-            AnnounceSolo(SoloNight)
+            AnnounceSolo(SoloNight, Evidence)
 
-    AnnounceSolo(Member : player) : void =
+    OpeningEvidenceGuide() : message =
+        # A standalone test can fall back to Easy when its optional fixtures are absent.
+        if (ExpertBridge?):
+            return ZodiacExpertDirections
+        if (AriesStudy?):
+            return ZodiacIntermediateDirections
+        return ZodiacEasyDirections
+
+    AnnounceSolo(Member : player, Evidence : string) : void =
+        var WingGuide : message = StageOneSolo
         if (Team := Wings.SoloTeam?, Team.Stations.Length > 0):
-            Feedback.Show(Member, SoloTeamIntro, 8.0)
-        else:
-            Feedback.Show(Member, StageOneSolo, 8.0)
+            set WingGuide = SoloTeamIntro
+        Feedback.Show(Member, StageOneOpeningGuide(Localize(WingGuide), Evidence), 8.0)
 
     CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (not Ready?):

@@ -258,6 +258,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile the 28 Verse files. Assemble Stage 1 and play it solo in Fortnite before inviting a second player. Check the sanctuary animation, victory cue, and fresh-round reset when the full wing is installed.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verified publication are still pending.
 
+## Foyer and Stage 1 onboarding report
+
+- **Completed** Added mode-specific instructions to the foyer selector and the Stage 1 solo and co-op greetings. The guidance directs players to the bridge on Easy, records on Intermediate, and registers on Expert. Local tests verified the selector before and after Begin, both wing assignments, partner departure and rejoin, and the effective mode in a standalone test. Built a provisional bronze slate frame and checked all six readouts from both foyer spawn approaches in Blender. The campaign, finale, and relic simulations passed again.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the version, and compile the current Verse. Play Stage 1 solo first and verify the starting prompt, wing signs, and first puzzle action at each difficulty. Bring in a second player after solo passes.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verified publication are still pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
