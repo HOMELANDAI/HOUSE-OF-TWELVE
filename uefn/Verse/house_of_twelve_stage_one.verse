@@ -92,8 +92,8 @@ StageOneEntranceClosed<localizes> : message = "The Zodiac Wing is waiting to ope
 
 ColdForgeWaitingForPage<localizes> : message = "The Cold Forge needs the Codex page from the Night Wing."
 HallOfScalesWaitingForPage<localizes> : message = "The Hall of Scales needs the Codex page from the Day Wing."
-ColdForgePage<localizes> : message = "Mars rules Aries, and his forge wakes on Tuesday. Once it is lit, sound the drum of the Emperor, IV."
-HallOfScalesPage<localizes>(Total : int) : message = "Venus lends copper to the scales. Divide {Total} copper weights evenly between the pans, then seal your choice."
+ColdForgePage<localizes> : message = "Aries is ruled by Mars.\nMars's day is Tuesday.\nThe Emperor is card IV."
+HallOfScalesPage<localizes>(Total : int) : message = "Libra is ruled by Venus.\nThe offering is {Total} copper weights."
 ColdForgePageArrived<localizes> : message = "The Night Wing's page is on the Cold Forge Codex board."
 HallOfScalesPageArrived<localizes> : message = "The Day Wing's page is on the Hall of Scales Codex board."
 

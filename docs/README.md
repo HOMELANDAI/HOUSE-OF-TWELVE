@@ -42,6 +42,8 @@ The solo teammate stations share one active role across the campaign. Changing r
 
 The Cold Forge calendar pointer follows the selected weekday and returns to Monday on a forge reset. Its model and the numbered drum meshes are in the private UEFN import kit.
 
+The Stage 1 rule plates are a presentation prototype. The Cold Forge plate tells players when to light the forge and which figure to strike for. The other wing's page supplies the recovered lore connecting Mars to Tuesday and the Emperor to IV. Libra's prototype plate defines an equal split, and the page supplies the six copper weights. [Stage 1 Verse source](../uefn/Verse/house_of_twelve_stage_one.verse)
+
 On Intermediate, verifying both records opens that wing's Codex drawer. The tray and folio move together, then the assigned player can collect the folio and send the page at the bridge. The drawer meshes and device placements are in the import kit.
 
 On Expert, the players authenticate two engraved records per chamber and send signals across the bridge. The four registers use Sun, Moon, and Star marks. Three decoys in each wing can be ruled out from their punch marks. The two signals open the apparatus controls and supply the same answers used in the other modes. [Expert bridge source](../uefn/Verse/zodiac_expert_registers.verse)

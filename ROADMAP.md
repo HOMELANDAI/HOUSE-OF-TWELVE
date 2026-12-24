@@ -282,6 +282,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile the 28 Verse files. Run Stage 1 solo in Fortnite before bringing in a second player. During full-wing integration, verify the resume console after a co-op rejoin and a solo visit to the Projection Room.
 - **Overall completion** 10% of the Zodiac release roadmap. The native build, live Fortnite playtests, release checks, and published-island verification are pending.
 
+## Stage 1 split clue report
+
+- **Completed** Built two engraved rule plates into the Cold Forge and the Hall of Scales and revised the pages exchanged at the bridge. The Cold Forge uses the recovered Tuesday and Emperor IV lore. The plate presentation and Libra's copper balance are prototypes. Blender verified both plates from player height, and local campaign, replay, rejoin, and relic tests passed.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and build Verse. Run Stage 1 solo first and confirm both plates and incoming pages can be read with the Fortnite camera. Then run co-op and verify both players can derive their answers from the rule and the page their partner sends.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, solo and co-op Fortnite playtests, release checks, and verification of the published island are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
