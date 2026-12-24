@@ -216,6 +216,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Light the Sun Gallery and Windwell. Check the mirror, lens, vent, and flume selections and both success lights under the room lighting. With native UEFN connected, create the island, record the editor version, build Verse, and run Stage 1 solo before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. UEFN compilation, Fortnite playtests, release checks, and verified publication are pending.
 
+## Stage 5 lighting and feedback report
+
+- **Completed** Lit the Sun Gallery and Windwell and built their entrance crests, a shared foyer relief, and a low lens-bench bezel. Verified 61 placements and the player-height clue and Codex views. Matched Blender renders distinguished all twelve selections and both success cues. The local apparatus, campaign, finale, and relic checks passed.
+- **Next** Light the Herbarium and Twin Current and check their clues, success indicators, and the route to the Ophiuchus door. In the first native UEFN session, create the island, record the editor version, build Verse, and playtest Stage 1 solo before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. Full-wing compilation, live Fortnite tests, release checks, and verified publication are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
