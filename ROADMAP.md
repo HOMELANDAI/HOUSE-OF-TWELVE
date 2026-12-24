@@ -222,6 +222,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Light the Herbarium and Twin Current and check their clues, success indicators, and the route to the Ophiuchus door. In the first native UEFN session, create the island, record the editor version, build Verse, and playtest Stage 1 solo before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. Full-wing compilation, live Fortnite tests, release checks, and verified publication are pending.
 
+## Stage 6 lighting and Ophiuchus approach report
+
+- **Completed** Lit the Herbarium, Twin Current, and Ophiuchus approach. Added two success medallions, a serpent crest, and a plaque marking the twelve-sigil requirement. Blender verified 73 placements, all fourteen gameplay lights, the evidence views, and the approach to the departure and return pads. The six-pair audit verified 311 lighting and fixture placements, and the local campaign tests confirmed the Ophiuchus gate opens on the second Stage 6 clear.
+- **Next** Light the Serpent Court and check the relief exchanges, the sanctuary reveal, the Finish Run controls, and the optional Projection Room. In the first native UEFN session, create the island, record the editor version, compile Verse, and playtest Stage 1 solo before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. Full-wing native compilation, Fortnite playtests, release checks, and verified publication are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
