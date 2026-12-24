@@ -276,6 +276,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile Verse. Start with the Stage 1 solo playtest, then add the second player. Verify the same-session restart and full-wing progression in Fortnite after assembling the rest of the island.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verification of the published island remain pending.
 
+## Campaign resume report
+
+- **Completed** Added a prototype **Resume the run** console to the first foyer. The console sends a player to the current pair's foyer once the team clears Stage 1, and to the Serpent Court at twelve sigils. Local checks covered all six destinations and a Stage 4 co-op rejoin with six sigils and one seal already set. The player kept their wing assignment and the pair cleared once. Blender verified the console approach from both spawn pads across all three difficulty layouts.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile the 28 Verse files. Run Stage 1 solo in Fortnite before bringing in a second player. During full-wing integration, verify the resume console after a co-op rejoin and a solo visit to the Projection Room.
+- **Overall completion** 10% of the Zodiac release roadmap. The native build, live Fortnite playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
