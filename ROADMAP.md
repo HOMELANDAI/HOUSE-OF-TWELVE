@@ -186,6 +186,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Prepare the release candidate and its live test checklist. The first editor session will create `HouseOfTwelve` in native UEFN, record the editor version, assemble Stage 1, build Verse, and run the solo Fortnite playtest. Once solo passes, test Stage 1 in co-op and integrate the rest of the wing.
 - **Overall completion** 10% of the Zodiac release roadmap. The remaining release points require UEFN compilation, Fortnite playtests, release checks, or verified publication.
 
+## Live build preparation report
+
+- **Completed** Prepared the native build and release checklist with Stage 1 solo first, the six full-wing playthroughs across three difficulties, reconnect and optional relic checks, memory and publishing checks, and a published-code verification. Audited the Verse device and movement calls against Epic's API reference. Planned eight zone origins, reimported 20 room and overlay meshes to verify separate footprints, and extracted 581 room-relative placements from Blender. The local campaign and relic regressions passed again.
+- **Next** Develop the Stage 1 lighting and legibility pass around the gold Day Wing and blue Night Wing treatment. With a native UEFN session connected, create `HouseOfTwelve`, record the editor version, build Verse, assemble Stage 1, and run the solo Fortnite checks before co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite tests, release checks, and verified publication are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
