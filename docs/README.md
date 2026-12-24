@@ -58,7 +58,7 @@ Stage 4 pairs Cancer's Tide Cistern with Capricorn's Summit Winch. The cistern g
 
 The standalone Stage 4 Expert build uses engraved anchor positions, lever states, hauling rules, and fill rules. Matching the four wall references to their registers rules out three decoys in each wing. Both signals are required before the cistern and winch will respond. [Stage 4 Expert source](../uefn/Verse/stage_four_expert_evidence.verse)
 
-Stage 5 pairs Leo's Sun Gallery with Aquarius's Windwell in the Easy prototype. Leo uses a shadow chart and three lens samples to focus the lion seal. Aquarius uses an elemental vent chart and a flume map to prime the well. The incoming Codex pages identify the rule for each apparatus. [Stage 5 controller](../uefn/Verse/house_of_twelve_stage_five.verse)
+Stage 5 pairs Leo's Sun Gallery with Aquarius's Windwell. Leo uses a shadow chart and three lens samples to focus the lion seal. Aquarius uses an elemental vent chart and a flume map to prime the well. On Intermediate, each wing verifies two engraved records and recovers a folio before sending its clue. The linked Easy and Intermediate simulations reach ten sigils when both chambers clear. [Stage 5 controller](../uefn/Verse/house_of_twelve_stage_five.verse) · [Intermediate evidence source](../uefn/Verse/stage_five_codex_records.verse)
 
 ## Later editions
 

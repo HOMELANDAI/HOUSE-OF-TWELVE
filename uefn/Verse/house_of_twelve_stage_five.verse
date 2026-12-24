@@ -24,6 +24,8 @@ sun_gallery_devices := class<concrete>():
     LensLamps : []customizable_light_device = array{}
     @editable
     FocusedLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 windwell_devices := class<concrete>():
     @editable
@@ -46,12 +48,15 @@ windwell_devices := class<concrete>():
     FlumeLamps : []customizable_light_device = array{}
     @editable
     PrimedLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 # The handoff identifies the pairing. Both rooms and the evidence below are prototypes.
 SunGalleryPage<localizes> : message = "Aim for the station of the shortest shadow. Choose the lens that casts a full disk. Focus the beam."
 WindwellPage<localizes> : message = "Open the vent for the Water-Bearer's element. Route the flow under two arches, then prime the well."
 StageFiveLocked<localizes> : message = "Clear Cancer and Capricorn to open the fifth pair."
-StageFiveEasyOnly<localizes> : message = "This fifth-pair build is available on Easy."
+StageFiveStudyUnavailable<localizes> : message = "Intermediate requires both Stage 5 Codex studies."
+StageFiveExpertUnavailable<localizes> : message = "This fifth-pair build is available on Easy and Intermediate."
 StageFiveWrongWing<localizes> : message = "Your co-op partner operates the other wing."
 StageFiveCleared<localizes> : message = "Stage 5 cleared. Leo and Aquarius sigils collected. Both exits are open."
 StageFiveClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
@@ -88,6 +93,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     StageCleared : trigger_device = trigger_device{}
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
+    @editable
+    Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
 
     PairNumber : int = 5
     MirrorOptions : []message = array{StageFiveUnset, GalleryEast, GalleryZenith, GalleryWest}
@@ -101,6 +108,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
 
     var Wings : zodiac_wing_roster = zodiac_wing_roster{}
     var Ready : logic = false
+    var LeoStudy : ?zodiac_codex_study = false
+    var AquariusStudy : ?zodiac_codex_study = false
     var ToLeo : ?zodiac_codex_route = false
     var ToAquarius : ?zodiac_codex_route = false
     var MirrorIndex : int = 0
@@ -128,20 +137,12 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
-        Mode := ResolveZodiacDifficulty(stage_one_difficulty.Easy, Campaign)
-        if (Mode <> stage_one_difficulty.Easy):
-            WriteZodiacBoard(Leo.Status, StageFiveEasyOnly)
-            WriteZodiacBoard(Aquarius.Status, StageFiveEasyOnly)
-            WriteZodiacBoard(Leo.Bridge.Incoming, StageFiveEasyOnly)
-            WriteZodiacBoard(Aquarius.Bridge.Incoming, StageFiveEasyOnly)
+        Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        Configured := PrepareEvidence(Mode)
+        if (not Configured?):
             return
 
-        GalleryRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Aquarius.Bridge, Leo.Bridge, SunGalleryPage, false)
-        WellRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Leo.Bridge, Aquarius.Bridge, WindwellPage, false)
-        set ToLeo = option{GalleryRoute}
-        set ToAquarius = option{WellRoute}
-        GalleryRoute.SetUp()
-        WellRoute.SetUp()
+        SetUpCodex()
         Leo.Mirror.InteractedWithEvent.Subscribe(ChangeMirror)
         Leo.Lens.InteractedWithEvent.Subscribe(ChangeLens)
         Leo.Focus.InteractedWithEvent.Subscribe(FocusBeam)
@@ -149,6 +150,43 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         Aquarius.Flume.InteractedWithEvent.Subscribe(ChangeFlume)
         Aquarius.Prime.InteractedWithEvent.Subscribe(PrimeWell)
         set Ready = true
+
+    PrepareEvidence(Mode : stage_one_difficulty) : logic =
+        for (Devices : Leo.Study):
+            Devices.Disable()
+        for (Devices : Aquarius.Study):
+            Devices.Disable()
+
+        if (Mode = stage_one_difficulty.Easy):
+            return true
+        if (Mode = stage_one_difficulty.Intermediate):
+            if (DayDevices := Leo.Study[0], NightDevices := Aquarius.Study[0]):
+                DayStudy := MakeLeoStudy(Self, DayDevices)
+                NightStudy := MakeAquariusStudy(Self, NightDevices)
+                set LeoStudy = option{DayStudy}
+                set AquariusStudy = option{NightStudy}
+                DayStudy.SetUp()
+                NightStudy.SetUp()
+                return true
+            ShowUnavailable(StageFiveStudyUnavailable)
+            return false
+
+        ShowUnavailable(StageFiveExpertUnavailable)
+        false
+
+    SetUpCodex() : void =
+        GalleryRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Aquarius.Bridge, Leo.Bridge, SunGalleryPage, AquariusStudy)
+        WellRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Leo.Bridge, Aquarius.Bridge, WindwellPage, LeoStudy)
+        set ToLeo = option{GalleryRoute}
+        set ToAquarius = option{WellRoute}
+        GalleryRoute.SetUp()
+        WellRoute.SetUp()
+
+    ShowUnavailable(Text : message) : void =
+        WriteZodiacBoard(Leo.Status, Text)
+        WriteZodiacBoard(Aquarius.Status, Text)
+        WriteZodiacBoard(Leo.Bridge.Incoming, Text)
+        WriteZodiacBoard(Aquarius.Bridge.Incoming, Text)
 
     AssignPlayer(Member : player) : void =
         Wings.Assign(Member)
@@ -174,31 +212,33 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             Notify(Actor, StageFiveWrongWing)
         false
 
-    CanWork(Actor : agent, Wing : zodiac_wing, Solved : logic, Waiting : message, Route : ?zodiac_codex_route) : logic =
+    CanWork(Actor : agent, Wing : zodiac_wing, Solved : logic, Waiting : message,
+        Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
         Allowed := CanUseWing(Actor, Wing)
         if (not Allowed?):
             return false
         if (Solved?):
             Notify(Actor, Waiting)
             return false
-        if (Incoming := Route?):
+        FolioReady := CanUseZodiacFolio(Actor, Study)
+        if (FolioReady?, Incoming := Route?):
             return Incoming.CanRead(Actor)
         false
 
     ChangeMirror(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, ToLeo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, LeoStudy, ToLeo)
         if (Allowed?):
             set MirrorIndex = NextZodiacOption(MirrorIndex, MirrorOptions.Length)
             RefreshGallery()
 
     ChangeLens(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, ToLeo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, LeoStudy, ToLeo)
         if (Allowed?):
             set LensIndex = NextZodiacOption(LensIndex, LensOptions.Length)
             RefreshGallery()
 
     FocusBeam(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, ToLeo)
+        Allowed := CanWork(Actor, zodiac_wing.Day, BeamFocused, LeoFocused, LeoStudy, ToLeo)
         if (not Allowed?):
             return
         if (MirrorIndex = ZenithIndex, LensIndex = ClearIndex):
@@ -211,19 +251,19 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             Notify(Actor, GalleryWrong)
 
     ChangeVent(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, ToAquarius)
+        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
         if (Allowed?):
             set VentIndex = NextZodiacOption(VentIndex, VentOptions.Length)
             RefreshWindwell()
 
     ChangeFlume(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, ToAquarius)
+        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
         if (Allowed?):
             set FlumeIndex = NextZodiacOption(FlumeIndex, FlumeOptions.Length)
             RefreshWindwell()
 
     PrimeWell(Actor : agent) : void =
-        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, ToAquarius)
+        Allowed := CanWork(Actor, zodiac_wing.Night, WellPrimed, AquariusPrimed, AquariusStudy, ToAquarius)
         if (not Allowed?):
             return
         if (VentIndex = HighIndex, FlumeIndex = CenterIndex):

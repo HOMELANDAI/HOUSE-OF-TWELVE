@@ -132,6 +132,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Leo–Aquarius Intermediate evidence and hidden folios. Once the native UEFN editor is reachable, create the blank `HouseOfTwelve` island, record its exact editor version, import and wire Stage 1, build Verse, and run the solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. The fifth pair's milestone requires all three difficulty paths and live solo and co-op Fortnite tests.
 
+## Leo and Aquarius Intermediate report
+
+- **Completed** Added the Vent Charter, Arch Tally, Mirror Writ, and Lens Inventory. Each wing verifies two records and rules out one broken-seal decoy. Recovering the folio allows its bridge page to be sent. Both apparatuses require their local folio and incoming clue. Local solo and co-op simulations reached ten sigils in the linked Intermediate campaign, exercised both record and solve orders, and passed both player departure cases. Blender reimport verified six collision hulls, eighteen placements, both drawer poses, and routes to the clue stations, pickups, and exits.
+- **Next** Build the Leo–Aquarius Expert route with environmental clues, three decoys per room, and the shared bridge lock. When the native UEFN editor is reachable, create `HouseOfTwelve`, record the exact editor version, compile Stage 1, and run the solo Fortnite playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. The fifth pair's milestone requires all three paths and live solo and co-op Fortnite tests.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
