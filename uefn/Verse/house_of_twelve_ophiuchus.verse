@@ -1,0 +1,207 @@
+using { /Fortnite.com/Devices }
+using { /Fortnite.com/Playspaces }
+using { /Verse.org/Simulation }
+using { /Verse.org/Verse }
+
+ophiuchus_console := class<concrete>():
+    @editable
+    ReadRelief : button_device = button_device{}
+    @editable
+    Turn : button_device = button_device{}
+    @editable
+    Seal : button_device = button_device{}
+    @editable
+    Incoming : billboard_device = billboard_device{}
+    @editable
+    Status : billboard_device = billboard_device{}
+    # Optional selection lamps in Sun, Moon, Star order.
+    @editable
+    MarkLamps : []customizable_light_device = array{}
+
+ophiuchus_alignment := class:
+    var ReliefSent : logic = false
+    var MarkIndex : int = 0
+    var Sealed : logic = false
+
+OphiuchusNeedsCampaign<localizes> : message = "Connect the Zodiac campaign to open Ophiuchus."
+OphiuchusNeedsSigils<localizes> : message = "Collect all twelve Zodiac sigils before working the serpent lock."
+OphiuchusOtherWing<localizes> : message = "Your co-op partner operates this wing."
+OphiuchusReliefWaiting<localizes> : message = "RELIEF WAITING\nStudy the carving in the opposite wing."
+OphiuchusClueSent<localizes> : message = "The carving's clue is on the opposite wing's board."
+OphiuchusHeadClue<localizes> : message = "SERPENT'S HEAD\nChoose the mark with five points."
+OphiuchusTailClue<localizes> : message = "SERPENT'S TAIL\nChoose the silver horn that curves around the dark."
+OphiuchusUnset<localizes> : message = "Unset"
+OphiuchusSun<localizes> : message = "Sun"
+OphiuchusMoon<localizes> : message = "Moon"
+OphiuchusStar<localizes> : message = "Star"
+OphiuchusMark<localizes>(Mark : string) : message = "ALIGNMENT\n{Mark}"
+OphiuchusWrongMark<localizes> : message = "The mark does not fit. Read the opposite wing's relief and turn again."
+OphiuchusSealHeld<localizes> : message = "ALIGNMENT SEALED"
+OphiuchusWaitingForOtherSeal<localizes> : message = "Alignment sealed. The passage opens when both wings seal their marks."
+OphiuchusSanctuaryOpen<localizes> : message = "Ophiuchus is solved. Enter the sanctuary to finish the run when your team is ready."
+
+# The recovered design places Ophiuchus beyond twelve sigils. This shared alignment puzzle is provisional.
+house_of_twelve_ophiuchus := class(creative_device):
+    @editable
+    Campaign : []house_of_twelve_zodiac_progression = array{}
+    @editable
+    DayHead : ophiuchus_console = ophiuchus_console{}
+    @editable
+    NightTail : ophiuchus_console = ophiuchus_console{}
+    @editable
+    Feedback : hud_message_device = hud_message_device{}
+    @editable
+    SanctuaryBarrier : barrier_device = barrier_device{}
+    @editable
+    FinishRun : button_device = button_device{}
+    @editable
+    EndRun : end_game_device = end_game_device{}
+    @editable
+    VictoryCues : []trigger_device = array{}
+
+    Marks : []message = array{OphiuchusUnset, OphiuchusSun, OphiuchusMoon, OphiuchusStar}
+    HeadMark : int = 3
+    TailMark : int = 2
+    var Head : ophiuchus_alignment = ophiuchus_alignment{}
+    var Tail : ophiuchus_alignment = ophiuchus_alignment{}
+    var SanctuaryOpen : logic = false
+    var RunEnded : logic = false
+    var Subscriptions : []cancelable = array{}
+
+    OnBegin<override>()<suspends> : void =
+        StopWatching()
+        set Head = ophiuchus_alignment{}
+        set Tail = ophiuchus_alignment{}
+        set SanctuaryOpen = false
+        set RunEnded = false
+        SanctuaryBarrier.Enable()
+        FinishRun.Disable()
+        RefreshMark(DayHead, Head)
+        RefreshMark(NightTail, Tail)
+
+        if (Campaign[0]):
+            WriteZodiacBoard(DayHead.Incoming, OphiuchusReliefWaiting)
+            WriteZodiacBoard(NightTail.Incoming, OphiuchusReliefWaiting)
+            DayRead := DayHead.ReadRelief.InteractedWithEvent.Subscribe(ReadDayRelief)
+            NightRead := NightTail.ReadRelief.InteractedWithEvent.Subscribe(ReadNightRelief)
+            DayTurn := DayHead.Turn.InteractedWithEvent.Subscribe(TurnHead)
+            NightTurn := NightTail.Turn.InteractedWithEvent.Subscribe(TurnTail)
+            DaySeal := DayHead.Seal.InteractedWithEvent.Subscribe(SealHead)
+            NightSeal := NightTail.Seal.InteractedWithEvent.Subscribe(SealTail)
+            Finish := FinishRun.InteractedWithEvent.Subscribe(FinishZodiacWing)
+            set Subscriptions = array{DayRead, NightRead, DayTurn, NightTurn, DaySeal, NightSeal, Finish}
+        else:
+            WriteZodiacBoard(DayHead.Incoming, OphiuchusNeedsCampaign)
+            WriteZodiacBoard(NightTail.Incoming, OphiuchusNeedsCampaign)
+
+    OnEnd<override>() : void =
+        StopWatching()
+
+    StopWatching() : void =
+        for (Subscription : Subscriptions):
+            Subscription.Cancel()
+        set Subscriptions = array{}
+
+    CanWork(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
+        if (RunEnded? or SanctuaryOpen?):
+            return false
+        if (Progression := Campaign[0], Member := player[Actor]):
+            Unlocked := Progression.CanPlayOphiuchus()
+            if (not Unlocked?):
+                Feedback.Show(Actor, OphiuchusNeedsSigils, 5.0)
+                return false
+            Allowed := Progression.Wings.CanUse(Member, Wing)
+            if (Allowed?):
+                return Progression.Wings.CanUseTeammate(Actor, Teammate)
+            Feedback.Show(Actor, OphiuchusOtherWing, 5.0)
+        false
+
+    ReadDayRelief(Actor : agent) : void =
+        SendRelief(Actor, zodiac_wing.Day, Head, NightTail.Incoming, OphiuchusTailClue)
+
+    ReadNightRelief(Actor : agent) : void =
+        SendRelief(Actor, zodiac_wing.Night, Tail, DayHead.Incoming, OphiuchusHeadClue)
+
+    SendRelief(Actor : agent, Wing : zodiac_wing, Local : ophiuchus_alignment, PartnerBoard : billboard_device,
+        Text : message) : void =
+        Allowed := CanWork(Actor, Wing, zodiac_teammate.Reader)
+        if (Allowed?):
+            if (not Local.ReliefSent?):
+                set Local.ReliefSent = true
+                WriteZodiacBoard(PartnerBoard, Text)
+            Feedback.Show(Actor, OphiuchusClueSent, 4.0)
+
+    CanAdjust(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Local : ophiuchus_alignment,
+        Partner : ophiuchus_alignment) : logic =
+        Allowed := CanWork(Actor, Wing, Teammate)
+        if (not Allowed?):
+            return false
+        if (Local.Sealed?):
+            Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, 5.0)
+            return false
+        if (not Partner.ReliefSent?):
+            Feedback.Show(Actor, OphiuchusReliefWaiting, 5.0)
+            return false
+        true
+
+    TurnHead(Actor : agent) : void =
+        TurnAlignment(Actor, zodiac_wing.Day, DayHead, Head, Tail)
+
+    TurnTail(Actor : agent) : void =
+        TurnAlignment(Actor, zodiac_wing.Night, NightTail, Tail, Head)
+
+    TurnAlignment(Actor : agent, Wing : zodiac_wing, Console : ophiuchus_console, Local : ophiuchus_alignment,
+        Partner : ophiuchus_alignment) : void =
+        Allowed := CanAdjust(Actor, Wing, zodiac_teammate.Mechanist, Local, Partner)
+        if (Allowed?):
+            set Local.MarkIndex = NextZodiacOption(Local.MarkIndex, Marks.Length)
+            RefreshMark(Console, Local)
+
+    RefreshMark(Console : ophiuchus_console, Local : ophiuchus_alignment) : void =
+        if (Mark := Marks[Local.MarkIndex]):
+            WriteZodiacBoard(Console.Status, OphiuchusMark(Localize(Mark)))
+        for (Index -> Lamp : Console.MarkLamps):
+            if (Index + 1 = Local.MarkIndex):
+                Lamp.TurnOn()
+            else:
+                Lamp.TurnOff()
+
+    SealHead(Actor : agent) : void =
+        SealAlignment(Actor, zodiac_wing.Day, DayHead, Head, Tail, HeadMark)
+
+    SealTail(Actor : agent) : void =
+        SealAlignment(Actor, zodiac_wing.Night, NightTail, Tail, Head, TailMark)
+
+    SealAlignment(Actor : agent, Wing : zodiac_wing, Console : ophiuchus_console, Local : ophiuchus_alignment,
+        Partner : ophiuchus_alignment, Target : int) : void =
+        Allowed := CanAdjust(Actor, Wing, zodiac_teammate.Keeper, Local, Partner)
+        if (not Allowed?):
+            return
+        if (Local.MarkIndex <> Target):
+            Feedback.Show(Actor, OphiuchusWrongMark, 5.0)
+            return
+
+        set Local.Sealed = true
+        WriteZodiacBoard(Console.Status, OphiuchusSealHeld)
+        if (Partner.Sealed?):
+            set SanctuaryOpen = true
+            SanctuaryBarrier.Disable()
+            FinishRun.Enable()
+            for (Cue : VictoryCues):
+                Cue.Trigger(Actor)
+            Feedback.Show(OphiuchusSanctuaryOpen, 8.0)
+        else:
+            Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, 5.0)
+
+    FinishZodiacWing(Actor : agent) : void =
+        if (not SanctuaryOpen? or RunEnded?):
+            return
+        if (Progression := Campaign[0]):
+            Allowed := Progression.CanPlayOphiuchus()
+            if (Allowed?):
+                for (Member : GetPlayspace().GetPlayers()):
+                    if (Member = Actor):
+                        set RunEnded = true
+                        FinishRun.Disable()
+                        EndRun.Activate(Member)
+                        return

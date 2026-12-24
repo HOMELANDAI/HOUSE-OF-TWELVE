@@ -17,7 +17,7 @@ The first Fortnite release follows the **Zodiac Wing** in Unreal Editor for Fort
 
 - **Co-op** assigns one player to each wing. Both hold pages from the Codex that help solve the opposite room. The bridge carries the missing evidence or puzzle piece across the hall.
 - **Solo** lets one player switch between a Reader for evidence, a Mechanist for apparatus settings, and a Keeper for final seals. These are provisional abilities based on the handoff's three-teammate rule.
-- **Progression** waits for both locks in a pair. The two exits open together and grant two sigils. Twelve sigils open the Ophiuchus door.
+- **Progression** waits for both locks in a pair. The two exits open together and grant two sigils. Twelve sigils open the Ophiuchus door into the Serpent Court.
 - **Relics** form an optional collection leading to the projection room. The hunt runs alongside the main progression.
 
 ## Puzzle framework
@@ -67,6 +67,8 @@ Stage 5 Expert uses vent heights, arch counts, shadow lengths, and ray counts to
 Stage 6 pairs Virgo's Herbarium with Pisces's Twin Current. Virgo uses specimen leaves and the earth association to file the pressed plant. Pisces uses the river chart to turn the two fish toward different destinations. On Intermediate, the River Warrant, Bronze Run, Specimen Index, and Drawer Register lead to the two hidden folios. The linked Easy and Intermediate simulations clear all twelve rooms and open the Ophiuchus threshold at twelve sigils. [Stage 6 controller](../uefn/Verse/house_of_twelve_stage_six.verse) · [Intermediate evidence source](../uefn/Verse/stage_six_codex_records.verse)
 
 Stage 6 Expert uses channel counts, river features, pressed leaves, and elemental layers to read four registers. Each wing rules out three false entries before sending its signal. The two signals unlock the original apparatuses. [Stage 6 Expert source](../uefn/Verse/stage_six_expert_evidence.verse)
+
+In the provisional Serpent Court finale, each wing shares a relief that identifies the other wing's alignment. Both seals open the sanctuary. Players can return to the wing or choose to finish the run for the team. [Ophiuchus controller](../uefn/Verse/house_of_twelve_ophiuchus.verse)
 
 ## Later editions
 

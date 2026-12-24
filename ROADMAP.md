@@ -174,6 +174,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Ophiuchus chamber beyond the twelve-sigil door, its prototype finale puzzle, and the release completion flow. Keep relic collection independent of the finale. When native UEFN is reachable, create `HouseOfTwelve`, record the exact editor version, import and compile Stage 1, and run the solo Fortnite playtest first.
 - **Overall completion** 10% of the Zodiac release roadmap. The local routes reach the Ophiuchus threshold with teammate switching. The finale, relic hunt, live Fortnite verification, and publication remain pending.
 
+## Ophiuchus finale report
+
+- **Completed** Built the provisional Serpent Court after the twelve-sigil door. Both wings share relief clues, align the serpent's head and tail, and seal the sanctuary together. The team can return to Stage 6 or explicitly finish the run. Twelve full local campaigns cleared the finale across all three difficulties, both player counts, and both solve orders. The tests covered approaches before twelve sigils, both players returning, wrong marks, one victory event, and a fresh round. Blender reimport verified the room's collision, carved clues, twenty-six placements, and the gated sanctuary approach.
+- **Next** Build the shared relic collection and projection room, place two original relics in each ordinary chamber, and record the decisions for the last two. Connect routes for players returning from the finale to search the wing. When native UEFN is reachable, create the blank `HouseOfTwelve` island, record its editor version, assemble and compile Stage 1, and run solo first in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. A complete local prototype run now ends at Ophiuchus. Relics, native UEFN compilation, live Fortnite playtests, and verified publication remain pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
