@@ -84,6 +84,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build Taurus and Scorpio's Expert evidence, relay, and import assets. In UEFN, assemble the Aries–Libra kit, compile all three paths, and complete the solo Fortnite tests before bringing in a second player.
 - **Overall completion** 10% of the Zodiac release roadmap. The build and playtest gates require evidence from UEFN and Fortnite. The release goal stays active through all twelve chambers, Ophiuchus, the relic hunt, and island-code verification.
 
+## Taurus and Scorpio Expert report
+
+- **Completed** Built the standalone Expert route. Taurus reconstructs the witness order from the bell ledger and gate entries. Scorpio uses crate weights and a threshold rule to work out what Taurus must keep. The nine-step routes add three decoys per chamber and require both signals at the bridge. The original Stage 2 prototype solutions carry through all three difficulties. Local simulations passed both relay and solve orders solo and in co-op, including a partner leaving mid-puzzle. Blender verified all eighteen evidence plates, the fourteen Expert controls, and the existing apparatus and exit routes after FBX reimport.
+- **Next** Build the Gemini–Sagittarius Easy prototype, including the two room locks, bridge clues, and the first blockout. In a connected UEFN session, compile the Aries–Libra and Taurus–Scorpio builds. Start live testing with the first pair solo before bringing in a second player.
+- **Overall completion** 10% of the Zodiac release roadmap. The remaining Taurus–Scorpio points are earned after both play modes pass in Fortnite on all three difficulties. Both Expert builds currently run as standalone pair tests.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

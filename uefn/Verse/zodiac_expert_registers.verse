@@ -43,7 +43,7 @@ zodiac_expert_wing_devices := class<concrete>():
 
 ExpertRegisterCount<localizes>(Count : int, Total : int) : message = "REGISTER {Count}/{Total}"
 ExpertRegisterComplete<localizes> : message = "REGISTER SEALED"
-ExpertWrongMark<localizes> : message = "This register reset. Follow the original stamps in the engraved order."
+ExpertWrongMark<localizes> : message = "This register reset. Use the engraved rules to choose the marks."
 ExpertBothRegistersRequired<localizes> : message = "Seal both registers in this wing before sending its signal."
 ExpertNoSignal<localizes> : message = "RELAY WAITING\nNo signal from the opposite wing"
 ExpertSignalSent<localizes> : message = "Signal sent. The bridge must receive both signals before the apparatus will respond."
@@ -152,3 +152,23 @@ zodiac_expert_bridge := class:
             return true
         Stage.Notify(Actor, ExpertSignalsRequired)
         false
+
+MakeZodiacExpertWing(Stage : codex_study_host, Wing : zodiac_wing, Devices : zodiac_expert_wing_devices,
+    Signal : message, FirstOrder : []expert_mark, SecondOrder : []expert_mark) : zodiac_expert_wing =
+    zodiac_expert_wing{
+        Wing := Wing,
+        Devices := Devices,
+        Signal := Signal,
+        First := zodiac_expert_register{
+            Stage := Stage,
+            Wing := Wing,
+            Devices := Devices.First,
+            Order := FirstOrder
+        },
+        Second := zodiac_expert_register{
+            Stage := Stage,
+            Wing := Wing,
+            Devices := Devices.Second,
+            Order := SecondOrder
+        }
+    }

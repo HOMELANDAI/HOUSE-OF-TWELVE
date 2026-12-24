@@ -25,6 +25,8 @@ vault_of_offerings_devices := class<concrete>():
     HeldLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 witness_archive_devices := class<concrete>():
     @editable
@@ -48,6 +50,8 @@ witness_archive_devices := class<concrete>():
     WitnessLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 # Stage 2 room names, evidence and solutions are development prototypes.
 VaultPage<localizes> : message = "Keep the token that opens a door. Return the other two tokens to their niches, then seal the vault."
@@ -61,7 +65,7 @@ StageTwoOtherWing<localizes> : message = "In co-op, your partner handles the oth
 OfferingHeld<localizes> : message = "Held"
 OfferingReturned<localizes> : message = "Returned"
 OfferingsStatus<localizes>(Crown : string, Key : string, Bell : string) : message = "Crown {Crown}\nKey {Key}\nBell {Bell}"
-VaultWrongOfferings<localizes> : message = "The vault stays closed. Check the ledger for the one token you should keep."
+VaultWrongOfferings<localizes> : message = "The vault stays closed. Check the bridge clue for the one token to keep."
 VaultSealed<localizes> : message = "Taurus sigil set. Both exits open when Scorpio's record is sealed."
 WitnessesNone<localizes> : message = "No witnesses revealed"
 WitnessesMoon<localizes> : message = "1. Moon"
@@ -101,6 +105,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
     var PairCleared : logic = false
     var TaurusStudy : ?zodiac_codex_study = false
     var ScorpioStudy : ?zodiac_codex_study = false
+    var ExpertBridge : ?zodiac_expert_bridge = false
 
     OnBegin<override>()<suspends> : void =
         Taurus.ExitBarrier.Enable()
@@ -120,6 +125,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
         SetUpCodexStudies(Mode)
+        SetUpExpert(Mode)
 
         Taurus.SendArchivePage.InteractedWithEvent.Subscribe(SendArchivePage)
         Taurus.Crown.InteractedWithEvent.Subscribe(ToggleCrown)
@@ -155,8 +161,6 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         false
 
     SetUpCodexStudies(Mode : stage_one_difficulty) : void =
-        if (Mode = stage_one_difficulty.Expert):
-            Print("Stage 2 starts on Easy. Expert currently runs in standalone Stage 1.")
         if (Mode = stage_one_difficulty.Intermediate):
             if (VaultDevices := Taurus.Study[0], ArchiveDevices := Scorpio.Study[0]):
                 VaultStudy := MakeTaurusStudy(Self, VaultDevices)
@@ -174,6 +178,25 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         for (Setup : Scorpio.Study):
             Setup.Disable()
 
+    SetUpExpert(Mode : stage_one_difficulty) : void =
+        if (Mode = stage_one_difficulty.Expert):
+            if (DayDevices := Taurus.Expert[0], NightDevices := Scorpio.Expert[0]):
+                Bridge := MakeStageTwoExpertBridge(Self, DayDevices, NightDevices)
+                set ExpertBridge = option{Bridge}
+                Taurus.Codex.HideText()
+                Scorpio.Codex.HideText()
+                Taurus.SendArchivePage.Disable()
+                Scorpio.SendVaultPage.Disable()
+                Bridge.SetUp()
+                return
+            else:
+                Print("Stage 2 starts on Easy. Expert needs registers and a bridge relay in both wings.")
+
+        for (Setup : Taurus.Expert):
+            Setup.Hide()
+        for (Setup : Scorpio.Expert):
+            Setup.Hide()
+
     StudyForWing(Wing : zodiac_wing) : ?zodiac_codex_study =
         if (Wing = zodiac_wing.Day):
             return TaurusStudy
@@ -189,6 +212,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         true
 
     SendArchivePage(Actor : agent) : void =
+        if (ExpertBridge?):
+            return
         Allowed := CanActAfterStudy(Actor, zodiac_wing.Day)
         if (Allowed?):
             if (not ArchivePageReceived?):
@@ -199,6 +224,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             Notify(Actor, ArchiveDelivered)
 
     SendVaultPage(Actor : agent) : void =
+        if (ExpertBridge?):
+            return
         Allowed := CanActAfterStudy(Actor, zodiac_wing.Night)
         if (Allowed?):
             if (not VaultPageReceived?):
@@ -215,6 +242,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         if (VaultSolved?):
             Notify(Actor, VaultSealed)
             return false
+        if (Bridge := ExpertBridge?):
+            return Bridge.CanUseApparatus(Actor)
         if (not VaultPageReceived?):
             Notify(Actor, VaultAwaitingPage)
             return false
@@ -273,6 +302,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         if (ArchiveSolved?):
             Notify(Actor, ArchiveSealed)
             return false
+        if (Bridge := ExpertBridge?):
+            return Bridge.CanUseApparatus(Actor)
         if (not ArchivePageReceived?):
             Notify(Actor, ArchiveAwaitingPage)
             return false

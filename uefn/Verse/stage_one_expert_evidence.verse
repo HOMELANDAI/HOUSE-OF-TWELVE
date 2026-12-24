@@ -8,38 +8,14 @@ ExpertSignalToLibra<localizes> : message = "COPPER   II TRAYS OF III\nDIVIDE THE
 MakeStageOneExpertBridge(Stage : codex_study_host, Aries : zodiac_expert_wing_devices, Libra : zodiac_expert_wing_devices) : zodiac_expert_bridge =
     zodiac_expert_bridge{
         Stage := Stage,
-        Day := zodiac_expert_wing{
-            Wing := zodiac_wing.Day,
-            Devices := Aries,
-            Signal := ExpertSignalToLibra,
-            First := zodiac_expert_register{
-                Stage := Stage,
-                Wing := zodiac_wing.Day,
-                Devices := Aries.First,
-                Order := array{expert_mark.Star, expert_mark.Sun, expert_mark.Moon}
-            },
-            Second := zodiac_expert_register{
-                Stage := Stage,
-                Wing := zodiac_wing.Day,
-                Devices := Aries.Second,
-                Order := array{expert_mark.Moon, expert_mark.Star, expert_mark.Sun}
-            }
-        },
-        Night := zodiac_expert_wing{
-            Wing := zodiac_wing.Night,
-            Devices := Libra,
-            Signal := ExpertSignalToAries,
-            First := zodiac_expert_register{
-                Stage := Stage,
-                Wing := zodiac_wing.Night,
-                Devices := Libra.First,
-                Order := array{expert_mark.Sun, expert_mark.Star, expert_mark.Moon}
-            },
-            Second := zodiac_expert_register{
-                Stage := Stage,
-                Wing := zodiac_wing.Night,
-                Devices := Libra.Second,
-                Order := array{expert_mark.Moon, expert_mark.Sun, expert_mark.Star}
-            }
-        }
+        Day := MakeZodiacExpertWing(
+            Stage, zodiac_wing.Day, Aries, ExpertSignalToLibra,
+            array{expert_mark.Star, expert_mark.Sun, expert_mark.Moon},
+            array{expert_mark.Moon, expert_mark.Star, expert_mark.Sun}
+        ),
+        Night := MakeZodiacExpertWing(
+            Stage, zodiac_wing.Night, Libra, ExpertSignalToAries,
+            array{expert_mark.Sun, expert_mark.Star, expert_mark.Moon},
+            array{expert_mark.Moon, expert_mark.Sun, expert_mark.Star}
+        )
     }
