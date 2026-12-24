@@ -120,6 +120,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build Cancer–Capricorn Expert with wall evidence, three decoys per chamber, and a shared signal lock. When the native UEFN editor is visible, create `HouseOfTwelve`, import and wire Stage 1, build Verse, and run the solo Fortnite playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. The fourth pair's milestone requires all three paths and live solo and co-op verification.
 
+## Cancer and Capricorn Expert report
+
+- **Completed** Built the standalone Expert route with the Cliff Survey, Summit Standard, Valve Diagram, and Tide Standard. The four registers each accept one three-mark sequence. Three competing rows per wing can be ruled out from the wall evidence. Local simulations checked all 108 three-mark inputs, both signal and solve orders in both play modes, and either player's departure and return. Both signals are required before the apparatuses will respond. The original lock answers passed, and Intermediate now checks for the local folio as well as the incoming page. Blender verified all four wall references, eighteen register rows, fourteen Expert buttons, and both exit routes after FBX reimport.
+- **Next** Create the blank `HouseOfTwelve` island in UEFN when the editor is connected, then import Stage 1, build Verse, and run the solo Fortnite playtest. Build the Leo–Aquarius Easy prototype with its two apparatuses, split Codex clues, and room blockout while editor access is pending.
+- **Overall completion** 10% of the Zodiac release roadmap. The first four pairs have all three local difficulty prototypes. The Cancer–Capricorn milestone requires live solo and co-op checks of all three routes.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

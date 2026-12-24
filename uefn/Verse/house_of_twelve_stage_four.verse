@@ -21,6 +21,8 @@ tide_cistern_devices := class<concrete>():
     GaugeLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 summit_winch_devices := class<concrete>():
     @editable
@@ -49,13 +51,15 @@ summit_winch_devices := class<concrete>():
     AnchorLamps : []customizable_light_device = array{}
     @editable
     Study : []stage_one_study_devices = array{}
+    @editable
+    Expert : []zodiac_expert_wing_devices = array{}
 
 # The recovery identifies the pairing. The rooms, apparatuses and clue rules are prototypes.
 CisternPage<localizes> : message = "Use the metal of Cancer's ruler at the inlet. Drain until the gauge holds at II. Then seal the cistern."
 SummitPage<localizes> : message = "Load the metal of Capricorn's ruler. Brace the path with a hook on each side of its line. Then hoist."
 StageFourLocked<localizes> : message = "Clear Gemini and Sagittarius to open the fourth pair."
 StageFourStudyUnavailable<localizes> : message = "Intermediate requires both Stage 4 Codex studies."
-StageFourExpertUnavailable<localizes> : message = "This fourth-pair build is available on Easy and Intermediate."
+StageFourExpertUnavailable<localizes> : message = "Expert requires both registers and the signal relay in each wing."
 StageFourOtherWing<localizes> : message = "Your co-op partner operates the other wing."
 StageFourCleared<localizes> : message = "Stage 4 cleared. Cancer and Capricorn sigils collected. Both exits are open."
 StageFourClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
@@ -105,6 +109,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     var Ready : logic = false
     var CancerStudy : ?zodiac_codex_study = false
     var CapricornStudy : ?zodiac_codex_study = false
+    var ExpertBridge : ?zodiac_expert_bridge = false
     var ToCancer : ?zodiac_codex_route = false
     var ToCapricorn : ?zodiac_codex_route = false
     var InletIndex : int = 0
@@ -133,13 +138,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         if (not Configured?):
             return
 
-        CisternRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Capricorn.Bridge, Cancer.Bridge, CisternPage, CapricornStudy)
-        SummitRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Cancer.Bridge, Capricorn.Bridge, SummitPage, CancerStudy)
-        set ToCancer = option{CisternRoute}
-        set ToCapricorn = option{SummitRoute}
-        CisternRoute.SetUp()
-        SummitRoute.SetUp()
-
+        if (not ExpertBridge?):
+            SetUpCodex()
         Cancer.Inlet.InteractedWithEvent.Subscribe(ChangeInlet)
         Cancer.Drain.InteractedWithEvent.Subscribe(ChangeDrain)
         Cancer.SealCistern.InteractedWithEvent.Subscribe(SealCistern)
@@ -156,6 +156,10 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
             Devices.Disable()
         for (Devices : Capricorn.Study):
             Devices.Disable()
+        for (Devices : Cancer.Expert):
+            Devices.Hide()
+        for (Devices : Capricorn.Expert):
+            Devices.Hide()
 
         if (Mode = stage_one_difficulty.Easy):
             return true
@@ -171,8 +175,25 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
             ShowUnavailable(StageFourStudyUnavailable)
             return false
 
+        if (DayDevices := Cancer.Expert[0], NightDevices := Capricorn.Expert[0]):
+            Bridge := MakeStageFourExpertBridge(Self, DayDevices, NightDevices)
+            set ExpertBridge = option{Bridge}
+            Cancer.Bridge.Send.Disable()
+            Capricorn.Bridge.Send.Disable()
+            Cancer.Bridge.Incoming.HideText()
+            Capricorn.Bridge.Incoming.HideText()
+            Bridge.SetUp()
+            return true
         ShowUnavailable(StageFourExpertUnavailable)
         false
+
+    SetUpCodex() : void =
+        CisternRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Capricorn.Bridge, Cancer.Bridge, CisternPage, CapricornStudy)
+        SummitRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Cancer.Bridge, Capricorn.Bridge, SummitPage, CancerStudy)
+        set ToCancer = option{CisternRoute}
+        set ToCapricorn = option{SummitRoute}
+        CisternRoute.SetUp()
+        SummitRoute.SetUp()
 
     ShowUnavailable(Text : message) : void =
         WriteZodiacBoard(Cancer.Status, Text)
@@ -211,9 +232,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         if (CisternSealed?):
             Notify(Actor, CancerSealed)
             return false
-        if (Route := ToCancer?):
-            return Route.CanRead(Actor)
-        false
+        return CanUseEvidence(Actor, CancerStudy, ToCancer)
 
     CanWorkSummit(Actor : agent) : logic =
         Allowed := CanUseWing(Actor, zodiac_wing.Night)
@@ -222,8 +241,14 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         if (WinchHoisted?):
             Notify(Actor, CapricornSealed)
             return false
-        if (Route := ToCapricorn?):
-            return Route.CanRead(Actor)
+        return CanUseEvidence(Actor, CapricornStudy, ToCapricorn)
+
+    CanUseEvidence(Actor : agent, Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
+        if (Bridge := ExpertBridge?):
+            return Bridge.CanUseApparatus(Actor)
+        FolioReady := CanUseZodiacFolio(Actor, Study)
+        if (FolioReady?, Incoming := Route?):
+            return Incoming.CanRead(Actor)
         false
 
     ChangeInlet(Actor : agent) : void =
