@@ -50,7 +50,7 @@ Stage 2 includes Easy and Intermediate prototypes for Taurus's Vault of Offering
 
 The standalone Taurus–Scorpio Expert build replaces the folios with a bell ledger, gate entries, crate weights, and a threshold rule. The first register on each side gives the order for the second. When both relays are sent, the paired apparatuses accept the same token and witness solutions used in the other modes. [Stage 2 Expert source](../uefn/Verse/stage_two_expert_evidence.verse)
 
-Stage 3 pairs the Twin Lantern Hall with the Archer's Meridian in a new Easy prototype. Gemini uses the twin legend and an incoming watch rule to set two lanterns. Sagittarius uses the Archer's chart and an incoming sighting rule to set the meridian. A linked Easy campaign reaches six sigils when both chambers clear. [Stage 3 Verse source](../uefn/Verse/house_of_twelve_stage_three.verse)
+Stage 3 pairs the Twin Lantern Hall with the Archer's Meridian. Gemini uses the twin legend and an incoming watch rule to set two lanterns. Sagittarius uses the Archer's chart and an incoming sighting rule to set the meridian. On Intermediate, each wing checks two engraved records, spots a broken-seal decoy, and recovers a hidden folio before it can send its page. Linked Easy and Intermediate tests reach six sigils when both chambers clear. [Stage 3 controller](../uefn/Verse/house_of_twelve_stage_three.verse) · [Intermediate evidence source](../uefn/Verse/stage_three_codex_records.verse)
 
 ## Later editions
 

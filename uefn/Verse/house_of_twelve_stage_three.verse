@@ -21,6 +21,8 @@ twin_lantern_hall_devices := class<concrete>():
     DawnLamps : []customizable_light_device = array{}
     @editable
     DuskLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 archer_meridian_devices := class<concrete>():
     @editable
@@ -41,12 +43,15 @@ archer_meridian_devices := class<concrete>():
     # Optional lamps in Air, Earth, Fire, Water order.
     @editable
     ElementLamps : []customizable_light_device = array{}
+    @editable
+    Study : []stage_one_study_devices = array{}
 
 # The room names, evidence delivery, and final locks are prototype designs.
 TwinWatchPage<localizes> : message = "The mortal twin tends Dawn. The immortal twin tends Dusk. Set both lanterns and join them."
 ArcherRulePage<localizes> : message = "Use the metal of the Archer's ruling planet. Sight the Archer's element. Then seal the sighting."
 StageThreeLocked<localizes> : message = "Clear Taurus and Scorpio to open the third pair."
-StageThreeEasyOnly<localizes> : message = "This chamber build uses Easy. Start a new Easy round to play this pair."
+StageThreeDifficultyUnavailable<localizes> : message = "This pair is available on Easy and Intermediate."
+StageThreeStudyUnavailable<localizes> : message = "Intermediate needs the two records and the Codex drawer wired in both wings."
 StageThreeOtherWing<localizes> : message = "Your co-op partner operates the other wing."
 StageThreeCleared<localizes> : message = "Stage 3 cleared. Gemini and Sagittarius sigils collected. Both exits are open."
 
@@ -80,6 +85,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
     StageCleared : trigger_device = trigger_device{}
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
+    @editable
+    Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
 
     PairNumber : int = 3
     TwinOptions : []message = array{UnsetStageThree, TwinCastor, TwinPollux}
@@ -92,6 +99,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
 
     var Wings : zodiac_wing_roster = zodiac_wing_roster{}
     var Ready : logic = false
+    var GeminiStudy : ?zodiac_codex_study = false
+    var SagittariusStudy : ?zodiac_codex_study = false
     var ToGemini : ?zodiac_codex_route = false
     var ToSagittarius : ?zodiac_codex_route = false
     var DawnTwin : int = 0
@@ -115,16 +124,13 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
 
-        Mode := ResolveZodiacDifficulty(stage_one_difficulty.Easy, Campaign)
-        if (Mode <> stage_one_difficulty.Easy):
-            WriteZodiacBoard(Gemini.Bridge.Incoming, StageThreeEasyOnly)
-            WriteZodiacBoard(Sagittarius.Bridge.Incoming, StageThreeEasyOnly)
-            WriteZodiacBoard(Gemini.Status, StageThreeEasyOnly)
-            WriteZodiacBoard(Sagittarius.Status, StageThreeEasyOnly)
+        Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
+        Configured := PrepareStudies(Mode)
+        if (not Configured?):
             return
 
-        TwinRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Sagittarius.Bridge, Gemini.Bridge, TwinWatchPage)
-        ArcherRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Gemini.Bridge, Sagittarius.Bridge, ArcherRulePage)
+        TwinRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Sagittarius.Bridge, Gemini.Bridge, TwinWatchPage, SagittariusStudy)
+        ArcherRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Gemini.Bridge, Sagittarius.Bridge, ArcherRulePage, GeminiStudy)
         set ToGemini = option{TwinRoute}
         set ToSagittarius = option{ArcherRoute}
         TwinRoute.SetUp()
@@ -136,6 +142,34 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         Sagittarius.Element.InteractedWithEvent.Subscribe(ChangeElement)
         Sagittarius.SealSighting.InteractedWithEvent.Subscribe(SealSighting)
         set Ready = true
+
+    PrepareStudies(Mode : stage_one_difficulty) : logic =
+        for (Devices : Gemini.Study):
+            Devices.Disable()
+        for (Devices : Sagittarius.Study):
+            Devices.Disable()
+
+        if (Mode = stage_one_difficulty.Easy):
+            return true
+        if (Mode = stage_one_difficulty.Intermediate):
+            if (DayDevices := Gemini.Study[0], NightDevices := Sagittarius.Study[0]):
+                DayStudy := MakeGeminiStudy(Self, DayDevices)
+                NightStudy := MakeSagittariusStudy(Self, NightDevices)
+                set GeminiStudy = option{DayStudy}
+                set SagittariusStudy = option{NightStudy}
+                DayStudy.SetUp()
+                NightStudy.SetUp()
+                return true
+            ShowUnavailable(StageThreeStudyUnavailable)
+        else:
+            ShowUnavailable(StageThreeDifficultyUnavailable)
+        false
+
+    ShowUnavailable(Text : message) : void =
+        WriteZodiacBoard(Gemini.Bridge.Incoming, Text)
+        WriteZodiacBoard(Sagittarius.Bridge.Incoming, Text)
+        WriteZodiacBoard(Gemini.Status, Text)
+        WriteZodiacBoard(Sagittarius.Status, Text)
 
     AssignPlayer(Member : player) : void =
         Wings.Assign(Member)
@@ -168,7 +202,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (LanternsJoined?):
             Notify(Actor, GeminiSealed)
             return false
-        if (Route := ToGemini?):
+        FolioReady := CanUseZodiacFolio(Actor, GeminiStudy)
+        if (FolioReady?, Route := ToGemini?):
             return Route.CanRead(Actor)
         false
 
@@ -179,7 +214,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (SightingSealed?):
             Notify(Actor, SagittariusSealed)
             return false
-        if (Route := ToSagittarius?):
+        FolioReady := CanUseZodiacFolio(Actor, SagittariusStudy)
+        if (FolioReady?, Route := ToSagittarius?):
             return Route.CanRead(Actor)
         false
 

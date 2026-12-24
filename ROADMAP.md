@@ -96,6 +96,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the Gemini–Sagittarius Intermediate records, decoys, and hidden folios around the same answers. Once UEFN is connected, compile the first three Easy pairs, start with a solo Fortnite run, and then repeat with two players.
 - **Overall completion** 10% of the Zodiac release roadmap. The third pair earns its nine points after all difficulty routes pass the live Fortnite checks in both play modes.
 
+## Gemini and Sagittarius Intermediate report
+
+- **Completed** Built four engraved records and two Codex drawers for the third pair. Gemini follows the closed seal and notched sighting arm. Sagittarius authenticates the Dawn watch and matches the Dusk token. Each wing has one broken-seal decoy. Each player verifies both records and recovers a folio before sending the page. The apparatuses use the Easy answers. Local solo and co-op simulations passed both solve orders, drove both drawers through a 38 cm reveal, and reached six sigils in a linked Intermediate campaign. Blender verified both closed folio positions and the approaches to the four study stations, two pickups, and base controls after FBX reimport.
+- **Next** Build the Gemini–Sagittarius Expert environmental evidence, three decoys per chamber, and shared signal lock. In a connected UEFN session, compile the first three pairs and start the live checks solo before moving to co-op.
+- **Overall completion** 10% of the Zodiac release roadmap. The third pair's milestone still requires all difficulty routes in Fortnite in both play modes.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

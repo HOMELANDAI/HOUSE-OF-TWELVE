@@ -17,6 +17,7 @@ zodiac_codex_route := class:
     SendButton : button_device
     ReceiverBoard : billboard_device
     Page : message
+    SenderStudy : ?zodiac_codex_study
     var Sent : logic = false
 
     SetUp() : void =
@@ -28,6 +29,9 @@ zodiac_codex_route := class:
         if (not Allowed?):
             return
         if (not Sent?):
+            FolioReady := CanUseZodiacFolio(Actor, SenderStudy)
+            if (not FolioReady?):
+                return
             set Sent = true
             WriteZodiacBoard(ReceiverBoard, Page)
         Stage.Notify(Actor, BridgePageSent)
@@ -39,14 +43,21 @@ zodiac_codex_route := class:
         false
 
 MakeZodiacCodexRoute(Stage : codex_study_host, SenderWing : zodiac_wing,
-    Sender : zodiac_codex_console_devices, Receiver : zodiac_codex_console_devices, Page : message) : zodiac_codex_route =
+    Sender : zodiac_codex_console_devices, Receiver : zodiac_codex_console_devices, Page : message,
+    SenderStudy : ?zodiac_codex_study) : zodiac_codex_route =
     zodiac_codex_route{
         Stage := Stage,
         SenderWing := SenderWing,
         SendButton := Sender.Send,
         ReceiverBoard := Receiver.Incoming,
-        Page := Page
+        Page := Page,
+        SenderStudy := SenderStudy
     }
+
+CanUseZodiacFolio(Actor : agent, Study : ?zodiac_codex_study) : logic =
+    if (LocalStudy := Study?):
+        return LocalStudy.CanUseRecoveredPage(Actor)
+    true
 
 WriteZodiacBoard(Board : billboard_device, Text : message) : void =
     Board.SetText(Text)
