@@ -34,6 +34,21 @@ zodiac_resume_controls := class<concrete>():
     # Reuse the five onward receivers for Stages 2 through 6, then the Serpent Court receiver.
     @editable
     Arrivals : []teleporter_device = array{}
+    # Reuse the Stage 1 puzzle HUD for the personal arrival message.
+    @editable
+    ArrivalGuide : []hud_message_device = array{}
+
+zodiac_arrival_destination := struct:
+    Pair : message
+    Day : message
+    Night : message
+
+zodiac_arrival_listener := class:
+    Progression : house_of_twelve_zodiac_progression
+    Index : int
+
+    Announce(Actor : agent) : void =
+        Progression.AnnounceArrival(Actor, Index)
 
 CampaignEasy<localizes> : message = "Easy"
 CampaignIntermediate<localizes> : message = "Intermediate"
@@ -51,6 +66,21 @@ ResumeCancerCapricorn<localizes> : message = "Cancer and Capricorn"
 ResumeLeoAquarius<localizes> : message = "Leo and Aquarius"
 ResumeVirgoPisces<localizes> : message = "Virgo and Pisces"
 ResumeSerpentCourt<localizes> : message = "Serpent Court"
+ArrivalTaurus<localizes> : message = "Vault of Offerings"
+ArrivalScorpio<localizes> : message = "Witness Archive"
+ArrivalGemini<localizes> : message = "Twin Lantern Hall"
+ArrivalSagittarius<localizes> : message = "Archer's Meridian"
+ArrivalCancer<localizes> : message = "Tide Cistern"
+ArrivalCapricorn<localizes> : message = "Summit Winch"
+ArrivalLeo<localizes> : message = "Sun Gallery"
+ArrivalAquarius<localizes> : message = "Windwell"
+ArrivalVirgo<localizes> : message = "Herbarium"
+ArrivalPisces<localizes> : message = "Twin Current"
+ArrivalSerpentHead<localizes> : message = "Serpent's Head"
+ArrivalSerpentTail<localizes> : message = "Serpent's Tail"
+CampaignArrivalSolo<localizes>(Chambers : string) : message = "{Chambers}\nSolo. Work both wings."
+CampaignArrivalDay<localizes>(Chamber : string) : message = "DAY WING\n{Chamber}"
+CampaignArrivalNight<localizes>(Chamber : string) : message = "NIGHT WING\n{Chamber}"
 
 house_of_twelve_zodiac_progression := class(creative_device):
     # Order the pairs from Aries and Libra through Virgo and Pisces.
@@ -77,9 +107,13 @@ house_of_twelve_zodiac_progression := class(creative_device):
 
     PairCount : int = 6
     SigilsPerPair : int = 2
-    ResumeDestinations : []message = array{
-        ResumeTaurusScorpio, ResumeGeminiSagittarius, ResumeCancerCapricorn,
-        ResumeLeoAquarius, ResumeVirgoPisces, ResumeSerpentCourt
+    Destinations : []zodiac_arrival_destination = array{
+        zodiac_arrival_destination{Pair := ResumeTaurusScorpio, Day := ArrivalTaurus, Night := ArrivalScorpio},
+        zodiac_arrival_destination{Pair := ResumeGeminiSagittarius, Day := ArrivalGemini, Night := ArrivalSagittarius},
+        zodiac_arrival_destination{Pair := ResumeCancerCapricorn, Day := ArrivalCancer, Night := ArrivalCapricorn},
+        zodiac_arrival_destination{Pair := ResumeLeoAquarius, Day := ArrivalLeo, Night := ArrivalAquarius},
+        zodiac_arrival_destination{Pair := ResumeVirgoPisces, Day := ArrivalVirgo, Night := ArrivalPisces},
+        zodiac_arrival_destination{Pair := ResumeSerpentCourt, Day := ArrivalSerpentHead, Night := ArrivalSerpentTail}
     }
     Wings : zodiac_wing_roster = zodiac_wing_roster{}
     DifficultyConfirmed : event(stage_one_difficulty) = event(stage_one_difficulty){}
@@ -88,11 +122,11 @@ house_of_twelve_zodiac_progression := class(creative_device):
     var DifficultyLocked : logic = false
     var SelectedDifficulty : stage_one_difficulty = stage_one_difficulty.Easy
     var PlayerJoinSubscription : ?cancelable = false
-    var FoyerSubscriptions : []cancelable = array{}
+    var RoundSubscriptions : []cancelable = array{}
 
     OnBegin<override>()<suspends> : void =
         StopWatchingJoins()
-        StopWatchingFoyer()
+        StopWatchingRoundInputs()
         set Ready = false
         set CompletedPairs = 0
         set DifficultyLocked = false
@@ -124,8 +158,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
             else:
                 LockDifficulty()
             if (Controls := ResumeControls[0], Controls.Arrivals.Length = PairCount):
-                ResumeInput := Controls.ResumeButton.InteractedWithEvent.Subscribe(ResumeRun)
-                set FoyerSubscriptions = FoyerSubscriptions + array{ResumeInput}
+                SetUpArrivals(Controls)
         else:
             Print("House of Twelve progression needs six configured Zodiac pairs.")
             if (Controls := DifficultyControls[0]):
@@ -138,7 +171,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set Ready = false
         set DifficultyLocked = false
         StopWatchingJoins()
-        StopWatchingFoyer()
+        StopWatchingRoundInputs()
         if (Controls := ResumeControls[0]):
             Controls.ResumeButton.Disable()
 
@@ -146,13 +179,13 @@ house_of_twelve_zodiac_progression := class(creative_device):
         EasyChoice := Controls.Easy.InteractedWithEvent.Subscribe(ChooseEasy)
         IntermediateChoice := Controls.Intermediate.InteractedWithEvent.Subscribe(ChooseIntermediate)
         BeginChoice := Controls.Begin.InteractedWithEvent.Subscribe(BeginWithDifficulty)
-        set FoyerSubscriptions = array{EasyChoice, IntermediateChoice, BeginChoice}
+        set RoundSubscriptions = array{EasyChoice, IntermediateChoice, BeginChoice}
         Controls.Easy.Enable()
         Controls.Intermediate.Enable()
         Controls.Begin.Enable()
         if (ExpertButton := Controls.Expert[0]):
             ExpertChoice := ExpertButton.InteractedWithEvent.Subscribe(ChooseExpert)
-            set FoyerSubscriptions = FoyerSubscriptions + array{ExpertChoice}
+            set RoundSubscriptions = RoundSubscriptions + array{ExpertChoice}
             ExpertButton.Enable()
         RefreshDifficulty(Controls)
 
@@ -216,6 +249,15 @@ house_of_twelve_zodiac_progression := class(creative_device):
             Controls.Status.SetText(CampaignDifficultyChoice(Localize(Name), Evidence))
         Controls.Status.UpdateDisplay()
 
+    SetUpArrivals(Controls : zodiac_resume_controls) : void =
+        ResumeInput := Controls.ResumeButton.InteractedWithEvent.Subscribe(ResumeRun)
+        set RoundSubscriptions = RoundSubscriptions + array{ResumeInput}
+        if (Controls.ArrivalGuide[0]):
+            for (Index -> Arrival : Controls.Arrivals):
+                Listener := zodiac_arrival_listener{Progression := Self, Index := Index}
+                Arrived := Arrival.TeleportedEvent.Subscribe(Listener.Announce)
+                set RoundSubscriptions = RoundSubscriptions + array{Arrived}
+
     RefreshResumeStatus() : void =
         if (Controls := ResumeControls[0]):
             Controls.ResumeButton.Disable()
@@ -225,8 +267,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
             else if (DifficultyLocked?):
                 set Status = CampaignResumeFirstPair
                 Index := CompletedPairs - 1
-                if (Destination := ResumeDestinations[Index]):
-                    set Status = CampaignResumeDestination(Localize(Destination))
+                if (Destination := Destinations[Index]):
+                    set Status = CampaignResumeDestination(Localize(Destination.Pair))
                     Controls.ResumeButton.Enable()
             Controls.Status.SetText(Status)
             Controls.Status.UpdateDisplay()
@@ -240,6 +282,22 @@ house_of_twelve_zodiac_progression := class(creative_device):
                     if (Present = Member):
                         Arrival.Teleport(Member)
                         return
+
+    AnnounceArrival(Actor : agent, Index : int) : void =
+        # The older arrivals remain usable for backtracking.
+        if (not Ready? or not DifficultyLocked? or CompletedPairs <> Index + 1):
+            return
+        if (Member := player[Actor], Controls := ResumeControls[0], Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
+            Players := GetPlayspace().GetPlayers()
+            for (Present : Players):
+                if (Present = Member):
+                    if (Players.Length = 1):
+                        Guide.Show(Member, CampaignArrivalSolo(Localize(Destination.Pair)), 7.0)
+                    else if (DayOwner := Wings.Day?, DayOwner = Member):
+                        Guide.Show(Member, CampaignArrivalDay(Localize(Destination.Day)), 7.0)
+                    else if (NightOwner := Wings.Night?, NightOwner = Member):
+                        Guide.Show(Member, CampaignArrivalNight(Localize(Destination.Night)), 7.0)
+                    return
 
     CanPlayPair(PairNumber : int) : logic =
         if (Ready?, DifficultyLocked?, PairNumber = CompletedPairs + 1, PairNumber <= PairCount):
@@ -286,10 +344,10 @@ house_of_twelve_zodiac_progression := class(creative_device):
             Subscription.Cancel()
             set PlayerJoinSubscription = false
 
-    StopWatchingFoyer() : void =
-        for (Subscription : FoyerSubscriptions):
+    StopWatchingRoundInputs() : void =
+        for (Subscription : RoundSubscriptions):
             Subscription.Cancel()
-        set FoyerSubscriptions = array{}
+        set RoundSubscriptions = array{}
 
 ResolveZodiacDifficulty(Standalone : stage_one_difficulty, Campaign : []house_of_twelve_zodiac_progression)<suspends> : stage_one_difficulty =
     if (Progression := Campaign[0]):

@@ -288,6 +288,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and build Verse. Run Stage 1 solo first and confirm both plates and incoming pages can be read with the Fortnite camera. Then run co-op and verify both players can derive their answers from the rule and the page their partner sends.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, solo and co-op Fortnite playtests, release checks, and verification of the published island are pending.
 
+## Campaign arrival guidance report
+
+- **Completed** Added personal directions at the six active arrivals from Taurus and Scorpio through the Serpent Court. Normal portal travel and the foyer resume console reuse the existing Stage 1 HUD. Local tests covered both co-op assignments, solo travel, round resets, and a Stage 4 rejoin where the returning Night player got the Summit Winch direction and kept the team's progress. The device audit verified the HUD assignment and all six receivers.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile Verse. Run Stage 1 solo first, then co-op. After connecting the full wing, verify the directions on both normal portal travel and the resume route in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verification of the published island are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
