@@ -324,6 +324,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in a connected native UEFN session, record the editor version, import Stage 1, and compile Verse. Run the solo Fortnite playtest first. Restart while the scales are tilting and check all three props at spawn and on the first new weight, then run the co-op test.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
 
+## Intermediate Codex drawer report
+
+- **Completed** Added a recovery path for a tray or folio that fails to slide open. The shared Intermediate code retries the open pose and keeps the folio collectible if the retry fails. Local simulations passed for both motion failures, a refused retry, a restart during movement, and the full campaign and relic paths. Blender verified that all twelve folios are concealed at rest and visible beneath their pickup markers at the open pose.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, import Stage 1, and compile Verse. Run the solo Fortnite test first. On Intermediate, check that both folios become visible and collectible after the records, including after a same-session restart. Run co-op after solo passes.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

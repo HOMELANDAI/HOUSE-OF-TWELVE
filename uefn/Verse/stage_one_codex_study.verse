@@ -65,10 +65,10 @@ ZodiacExpertSetupMissing<localizes> : message = "This pair needs both registers 
 StudySelection<localizes>(Prompt : string, Choice : string) : message = "{Prompt}\nSelected {Choice}"
 StudyAccepted<localizes>(Choice : string) : message = "Record verified\n{Choice}"
 StudyWrongChoice<localizes> : message = "The record rejects this choice. Check its evidence and try again."
-StudyPageRevealed<localizes> : message = "Both records agree. The Codex drawer is open."
+StudyPageRevealed<localizes> : message = "Both records agree. Collect the Codex folio at the drawer."
 StudyPageRecovered<localizes> : message = "You recovered the other wing's page. Send it from your bridge console."
 StudyPageRequired<localizes> : message = "Verify both records and recover the page from your Codex drawer."
-StudyFolioReady<localizes> : message = "Your Codex drawer is open. Take the folio, then use the bridge console."
+StudyFolioReady<localizes> : message = "Collect the Codex folio at the drawer, then use the bridge console."
 
 # Draft 3 supplies the difficulty structure. These Intermediate records are
 # prototype clues for the opposite wing, derived from the Stage 1 answers.
@@ -193,15 +193,22 @@ zodiac_codex_study := class:
 
     SlideDrawer()<suspends> : void =
         if (Tray := Devices.DrawerParts[0], Tray.IsValid[]):
-            TrayPose := Tray.GetTransform()
-            Travel := TrayPose.Rotation.RotateVector(vector3{X := DrawerTravelCm})
+            Travel := Tray.GetTransform().Rotation.RotateVector(vector3{X := DrawerTravelCm})
             if (Folio := Devices.DrawerParts[1], Folio.IsValid[]):
-                FolioPose := Folio.GetTransform()
                 sync:
-                    Tray.MoveTo(TrayPose.Translation + Travel, TrayPose.Rotation, DrawerTravelTime)
-                    Folio.MoveTo(FolioPose.Translation + Travel, FolioPose.Rotation, DrawerTravelTime)
+                    SlideDrawerPart(Tray, Travel)
+                    SlideDrawerPart(Folio, Travel)
             else:
-                Tray.MoveTo(TrayPose.Translation + Travel, TrayPose.Rotation, DrawerTravelTime)
+                SlideDrawerPart(Tray, Travel)
+
+    SlideDrawerPart(Part : creative_prop, Travel : vector3)<suspends> : void =
+        if (Part.IsValid[]):
+            Pose := Part.GetTransform()
+            Destination := Pose.Translation + Travel
+            Result := Part.MoveTo(Destination, Pose.Rotation, DrawerTravelTime)
+            if (Result = move_to_result.WillNotReachDestination, not Stopped?, Part.IsValid[]):
+                if (not Part.TeleportTo[Destination, Pose.Rotation]):
+                    Print("House of Twelve could not place a Codex drawer prop in its open pose.")
 
     Recover(Actor : agent) : void =
         Allowed := Stage.CanUseWing(Actor, Wing, zodiac_teammate.Reader)
