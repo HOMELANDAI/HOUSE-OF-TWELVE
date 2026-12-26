@@ -521,6 +521,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current Verse in native UEFN and record both Stage 1 co-op solve orders and a reconnect. Assemble Stages 4 through 6, verify the Herbarium and Twin Current feedback in Fortnite, and reach the Ophiuchus threshold at twelve sigils.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Serpent Court alignment and reveal
+
+- **Completed** Built moving serpent pointers for the two prototype finale locks and wired the sanctuary spotlight to the door and round state. Blender verified all sixteen combinations from both console approaches. Local tests held the light until both doors finished opening, restored the starting marks and darkness on restart, and completed the finale in solo and co-op on all three difficulties.
+- **Next** Compile the current Verse in UEFN and verify both Stage 1 co-op solve orders and a reconnect in Fortnite. In the linked build, verify the Serpent Court at twelve sigils, including both seals, the spotlight reset, and the cooperative Finish Run.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

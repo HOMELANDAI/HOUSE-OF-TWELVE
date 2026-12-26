@@ -3,6 +3,7 @@ using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
 using { /Verse.org/Simulation/Tags }
 using { /Verse.org/Verse }
+using { /UnrealEngine.com/Temporary/SpatialMath }
 
 ophiuchus_day_readrelief := class(tag){}
 ophiuchus_day_turn := class(tag){}
@@ -31,11 +32,15 @@ ophiuchus_console := class<concrete>():
     # Optional selection lamps in Sun, Moon, Star order.
     @editable
     MarkLamps : []customizable_light_device = array{}
+    # Place over Moon with local +X pointing toward Star.
+    @editable
+    AlignmentPointer : []creative_prop = array{}
 
 ophiuchus_alignment := class:
     var ReliefSent : logic = false
     var MarkIndex : int = 0
     var Sealed : logic = false
+    var PointerHome : []zodiac_prop_pose = array{}
 
 OphiuchusNeedsCampaign<localizes> : message = "Connect the Zodiac campaign to open Ophiuchus."
 OphiuchusNeedsSigils<localizes> : message = "Collect all twelve Zodiac sigils before working the serpent lock."
@@ -84,8 +89,11 @@ house_of_twelve_ophiuchus := class(creative_device):
     EndRun : end_game_device = end_game_device{}
     @editable
     VictoryCues : []trigger_device = array{}
+    @editable
+    SanctuaryLights : []customizable_light_device = array{}
 
     Marks : []message = array{OphiuchusUnset, OphiuchusSun, OphiuchusMoon, OphiuchusStar}
+    AlignmentOffsetsCm : []float = array{0.0, -122.0, 0.0, 122.0}
     HeadMark : int = 3
     TailMark : int = 2
     var Head : ophiuchus_alignment = ophiuchus_alignment{}
@@ -129,10 +137,12 @@ house_of_twelve_ophiuchus := class(creative_device):
     OnBegin<override>()<suspends> : void =
         BindTaggedDevices()
         StopRound()
-        set Head = ophiuchus_alignment{}
-        set Tail = ophiuchus_alignment{}
+        ResetAlignment(DayHead, Head)
+        ResetAlignment(NightTail, Tail)
         set RunEnded = false
         SanctuaryBarrier.Enable()
+        for (Lamp : SanctuaryLights):
+            Lamp.TurnOff()
         if (SanctuaryHome.Length = 0):
             set SanctuaryHome = CaptureZodiacPropPoses(SanctuaryLeaves)
         else:
@@ -163,6 +173,13 @@ house_of_twelve_ophiuchus := class(creative_device):
 
     OnEnd<override>() : void =
         StopRound()
+
+    ResetAlignment(Console : ophiuchus_console, Local : ophiuchus_alignment) : void =
+        set Local.ReliefSent = false
+        set Local.MarkIndex = 0
+        set Local.Sealed = false
+        if (Local.PointerHome.Length = 0):
+            set Local.PointerHome = CaptureZodiacPropPoses(Console.AlignmentPointer)
 
     StopRound() : void =
         set RoundRevision = RoundRevision + 1
@@ -229,18 +246,23 @@ house_of_twelve_ophiuchus := class(creative_device):
             RefreshMark(Console, Local)
 
     RefreshMark(Console : ophiuchus_console, Local : ophiuchus_alignment) : void =
-        if (Mark := Marks[Local.MarkIndex]):
+        Selected := Local.MarkIndex
+        if (Mark := Marks[Selected]):
             WriteZodiacBoard(Console.Status, OphiuchusMark(Localize(Mark)))
-        Next := NextZodiacOption(Local.MarkIndex, Marks.Length)
+        Next := NextZodiacOption(Selected, Marks.Length)
         if (Next = 0):
             Console.Turn.SetInteractionText(OphiuchusClearMarkPrompt)
         else if (NextMark := Marks[Next]):
             Console.Turn.SetInteractionText(OphiuchusTurnPrompt(Localize(NextMark)))
         for (Index -> Lamp : Console.MarkLamps):
-            if (Index + 1 = Local.MarkIndex):
+            if (Index + 1 = Selected):
                 Lamp.TurnOn()
             else:
                 Lamp.TurnOff()
+        if (Offset := AlignmentOffsetsCm[Selected]):
+            for (Pose : Local.PointerHome):
+                Shift := Pose.Rest.Rotation.RotateVector(vector3{X := Offset})
+                SetZodiacPropDisplayPose(Pose.Prop, Pose.Rest.Translation + Shift, Pose.Rest.Rotation, logic{Selected > 0})
 
     SealHead(Actor : agent) : void =
         SealAlignment(Actor, zodiac_wing.Day, DayHead, Head, Tail, HeadMark)
@@ -291,6 +313,8 @@ house_of_twelve_ophiuchus := class(creative_device):
         set SanctuaryOpen = true
         SanctuaryBarrier.Disable()
         FinishRun.Enable()
+        for (Lamp : SanctuaryLights):
+            Lamp.TurnOn()
         Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)
         for (Cue : VictoryCues):
             TriggerZodiacClear(Cue, Recipient)
