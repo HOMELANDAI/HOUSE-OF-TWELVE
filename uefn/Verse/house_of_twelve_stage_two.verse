@@ -125,7 +125,9 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             Joined := Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
             Left := Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
             set ExitFlow.Subscriptions = array{Joined, Left}
-            for (Member : Playspace.GetPlayers()):
+            Players := Playspace.GetPlayers()
+            ExitFlow.SetUpStandaloneTracker(Sigils, Players)
+            for (Member : Players):
                 Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
@@ -170,8 +172,6 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         set ExpertBridge = false
 
     ResetPuzzle() : void =
-        if (PairCleared?, Campaign.Length = 0):
-            Sigils.SetValue(0)
         set HeldOfferings = array{true, true, true}
         set WitnessesRevealed = 0
         set VaultPageReceived = false
@@ -191,7 +191,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
 
     OnPlayerAdded(Member : player) : void =
         Wings.Assign(Member)
-        ExitFlow.AwardStandaloneSigils(Sigils, Member)
+        ExitFlow.AssignStandaloneTracker(Sigils, Member, PairCleared)
 
     OnPlayerRemoved(Member : player) : void =
         Wings.Remove(Member)

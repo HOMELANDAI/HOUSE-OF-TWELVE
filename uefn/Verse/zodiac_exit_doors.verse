@@ -26,7 +26,7 @@ RestoreZodiacPropPoses(Poses : []zodiac_prop_pose) : void =
 # Keep the pair's controls and gate motion scoped to one run.
 zodiac_pair_exit_flow := class:
     var Opening : logic = false
-    var StandaloneSigilsDue : logic = false
+    var StandaloneTrackerReset : logic = false
     var RoundRevision : int = 0
     var Home : []zodiac_prop_pose = array{}
     var Subscriptions : []cancelable = array{}
@@ -34,7 +34,7 @@ zodiac_pair_exit_flow := class:
 
     Stop() : void =
         set Opening = false
-        set StandaloneSigilsDue = false
+        set StandaloneTrackerReset = false
         set RoundRevision = RoundRevision + 1
         RoundStopped.Signal(true)
         for (Subscription : Subscriptions):
@@ -48,6 +48,22 @@ zodiac_pair_exit_flow := class:
             set Home = CaptureZodiacPropPoses(DayLeaves + NightLeaves)
         else:
             RestoreZodiacPropPoses(Home)
+
+    SetUpStandaloneTracker(Sigils : tracker_device, Players : []player) : void =
+        Sigils.SetTarget(2)
+        for (Member : Players):
+            Sigils.Reset(Member)
+            Sigils.Assign(Member)
+            set StandaloneTrackerReset = true
+
+    AssignStandaloneTracker(Sigils : tracker_device, Member : player, PairCleared : logic) : void =
+        # An empty round needs to wait for its first player before Reset can run.
+        if (not StandaloneTrackerReset?):
+            Sigils.Reset(Member)
+            set StandaloneTrackerReset = true
+        Sigils.Assign(Member)
+        if (PairCleared?):
+            Sigils.SetValue(2)
 
     Begin(Campaign : []house_of_twelve_zodiac_progression, PairNumber : int) : logic =
         if (Opening?):
@@ -79,15 +95,9 @@ zodiac_pair_exit_flow := class:
         set Opening = false
         if (Progression := Campaign[0]):
             return Progression.TryCompletePair(PairNumber)
-        set StandaloneSigilsDue = true
-        if (Member := Recipient?):
-            AwardStandaloneSigils(Sigils, Member)
+        if (Recipient?):
+            Sigils.SetValue(2)
         true
-
-    AwardStandaloneSigils(Sigils : tracker_device, Member : agent) : void =
-        if (StandaloneSigilsDue?):
-            set StandaloneSigilsDue = false
-            Sigils.SetValue(Member, Sigils.GetValue(Member) + 2)
 
 FindZodiacClearRecipient(Players : []player, Actor : agent) : ?agent =
     for (Member : Players):

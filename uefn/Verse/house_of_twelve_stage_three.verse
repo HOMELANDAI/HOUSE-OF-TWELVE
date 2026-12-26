@@ -133,7 +133,9 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
             Joined := Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
             Left := Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
             set ExitFlow.Subscriptions = array{Joined, Left}
-            for (Member : Playspace.GetPlayers()):
+            Players := Playspace.GetPlayers()
+            ExitFlow.SetUpStandaloneTracker(Sigils, Players)
+            for (Member : Players):
                 Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
@@ -173,8 +175,6 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
             set ToSagittarius = false
 
     ResetPuzzle() : void =
-        if (PairCleared?, Campaign.Length = 0):
-            Sigils.SetValue(0)
         set DawnTwin = 0
         set DuskTwin = 0
         set SelectedMetal = 0
@@ -240,7 +240,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
 
     AssignPlayer(Member : player) : void =
         Wings.Assign(Member)
-        ExitFlow.AwardStandaloneSigils(Sigils, Member)
+        ExitFlow.AssignStandaloneTracker(Sigils, Member, PairCleared)
 
     RemovePlayer(Member : player) : void =
         Wings.Remove(Member)

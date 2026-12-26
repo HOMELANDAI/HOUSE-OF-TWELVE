@@ -399,6 +399,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Native project** Reoriented both spawn pads toward their chamber approaches and walked in from each spawn. Moved Libra's status billboard below the beam and set the Aries forge light's reflection intensity to 35%. Set the eleven puzzle buttons to a 0.3-second reset delay. A fresh Fortnite run verified one step per weekday and weight input, the ignition cue, and the wrong-drum reset message. Compiled the reconnect guidance in UEFN 44.10.
 - **Overall completion** 10% of the Zodiac release roadmap. Two-player acceptance, including a disconnect and rejoin before the pair is clear, is required before connecting Taurus and Scorpio.
 
+## Standalone pair Tracker report
+
+- **Completed** Applied the native Stage 1 Tracker reset sequence to the five later standalone pairs. Each fresh round resets its two-sigil Tracker. The first arrival handles the reset when a round starts empty, and returning players see the two-sigil total after a clear. Local checks passed for occupied and empty restarts, a departure during the door swing, both seal orders, and the linked campaign.
+- **Next** Stage 1 Easy solo cleared both orders in native UEFN 44.10 and Fortnite. Run the two-player Stage 1 acceptance with a mid-pair reconnect before connecting Taurus and Scorpio. [Native solo playtest record](https://github.com/HOMELANDAI/HOUSE-OF-TWELVE/commit/682c97e903a18b7d50127361d285eecd4d2062e9)
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed. Two-player Stage 1 acceptance remains the last step for the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
