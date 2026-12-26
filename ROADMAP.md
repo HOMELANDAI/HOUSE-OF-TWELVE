@@ -312,6 +312,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in a connected native UEFN session, record the editor version, and assemble Stage 1 from the refreshed kit. Compile Verse and run the solo Fortnite test first. Check the light and embers together, including a restart while the forge is lit. Begin co-op after solo passes.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, solo and co-op Fortnite playtests, release checks, and published-island verification are pending.
 
+## Campaign rejoin report
+
+- **Completed** Made the progression controller assign wings on joins and release them on departures. The five later pairs read the campaign roster in linked play and manage their own roster in standalone tests. Local checks covered either wing leaving, temporary solo access, and filling the vacancy with six sigils. A Stage 4 rejoin preserved the prior seal and showed the Summit Winch cue after the Stage 1 controller had stopped. The full campaign, relic, gate motion, and sanctuary regressions passed.
+- **Next** Create `HouseOfTwelve` in a connected native UEFN session, record the editor version, import Stage 1, and compile Verse. Playtest solo before co-op, then verify both wing departure and rejoin cases after connecting the full campaign.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

@@ -44,7 +44,7 @@ Verse owns the stage state, including each wing's role, received clues, and solv
 
 The campaign foyer offers Easy, Intermediate, and Expert. The party locks its choice for the round, and Verse enables the matching overlay props and their collision before the first pair opens. The linked campaign reaches the Ophiuchus threshold on all three difficulties in local solo and two-player tests. UEFN compilation and live Fortnite playtests are pending. [Campaign Verse source](../uefn/Verse/house_of_twelve_zodiac_progression.verse)
 
-The solo teammate stations share one active role across the campaign. Changing role preserves puzzle progress. Two-player sessions continue to use the Day and Night assignments, with solo teammate switching becoming available if one player leaves. [Teammate controller](../uefn/Verse/zodiac_solo_team.verse)
+The solo teammate stations share one active role across the campaign. Changing role preserves puzzle progress. The progression controller assigns the Day and Night wings across all twelve chambers and the Serpent Court. When one player leaves, the other keeps their wing and can switch teammates to work both sides. A returning player fills the vacant wing and receives the current sigil count. [Campaign controller](../uefn/Verse/house_of_twelve_zodiac_progression.verse) · [Teammate controller](../uefn/Verse/zodiac_solo_team.verse)
 
 The Cold Forge calendar pointer follows the selected weekday and returns to Monday on a forge reset. Its model and the numbered drum meshes are in the private UEFN import kit.
 

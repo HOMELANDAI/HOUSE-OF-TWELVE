@@ -133,12 +133,12 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
             set Wings = Progression.Wings
         else:
             set Wings = zodiac_wing_roster{}
-        Playspace := GetPlayspace()
-        Joined := Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
-        Left := Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
-        set ExitFlow.Subscriptions = array{Joined, Left}
-        for (Member : Playspace.GetPlayers()):
-            Wings.Assign(Member)
+            Playspace := GetPlayspace()
+            Joined := Playspace.PlayerAddedEvent().Subscribe(AssignPlayer)
+            Left := Playspace.PlayerRemovedEvent().Subscribe(RemovePlayer)
+            set ExitFlow.Subscriptions = array{Joined, Left}
+            for (Member : Playspace.GetPlayers()):
+                Wings.Assign(Member)
 
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
         if (Revision <> ExitFlow.RoundRevision):

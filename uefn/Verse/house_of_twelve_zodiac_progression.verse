@@ -121,11 +121,11 @@ house_of_twelve_zodiac_progression := class(creative_device):
     var Ready : logic = false
     var DifficultyLocked : logic = false
     var SelectedDifficulty : stage_one_difficulty = stage_one_difficulty.Easy
-    var PlayerJoinSubscription : ?cancelable = false
+    var PlayerSubscriptions : []cancelable = array{}
     var RoundSubscriptions : []cancelable = array{}
 
     OnBegin<override>()<suspends> : void =
-        StopWatchingJoins()
+        StopWatchingPlayers()
         StopWatchingRoundInputs()
         set Ready = false
         set CompletedPairs = 0
@@ -147,8 +147,9 @@ house_of_twelve_zodiac_progression := class(creative_device):
             Sigils.SetTarget(PairCount * SigilsPerPair)
             set Ready = true
             Playspace := GetPlayspace()
-            Subscription := Playspace.PlayerAddedEvent().Subscribe(AssignJoiningPlayer)
-            set PlayerJoinSubscription = option{Subscription}
+            Joined := Playspace.PlayerAddedEvent().Subscribe(AssignJoiningPlayer)
+            Left := Playspace.PlayerRemovedEvent().Subscribe(RemoveLeavingPlayer)
+            set PlayerSubscriptions = array{Joined, Left}
             for (Member : Playspace.GetPlayers()):
                 Wings.Assign(Member)
                 Sigils.Assign(Member)
@@ -170,7 +171,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
     OnEnd<override>() : void =
         set Ready = false
         set DifficultyLocked = false
-        StopWatchingJoins()
+        StopWatchingPlayers()
         StopWatchingRoundInputs()
         if (Controls := ResumeControls[0]):
             Controls.ResumeButton.Disable()
@@ -333,16 +334,21 @@ house_of_twelve_zodiac_progression := class(creative_device):
 
     AssignJoiningPlayer(Member : player) : void =
         if (Ready?):
+            Wings.Assign(Member)
             Sigils.Assign(Member)
             UpdateTracker()
+
+    RemoveLeavingPlayer(Member : player) : void =
+        if (Ready?):
+            Wings.Remove(Member)
 
     UpdateTracker() : void =
         Sigils.SetValue(CompletedPairs * SigilsPerPair)
 
-    StopWatchingJoins() : void =
-        if (Subscription := PlayerJoinSubscription?):
+    StopWatchingPlayers() : void =
+        for (Subscription : PlayerSubscriptions):
             Subscription.Cancel()
-            set PlayerJoinSubscription = false
+        set PlayerSubscriptions = array{}
 
     StopWatchingRoundInputs() : void =
         for (Subscription : RoundSubscriptions):
