@@ -76,6 +76,13 @@ windwell_devices := class<concrete>():
     # Optional lights in Left, Center, Right order.
     @editable
     FlumeLamps : []customizable_light_device = array{}
+    # Place the shutter in its closed pose and the trace on the Center channel.
+    @editable
+    VentShutter : []creative_prop = array{}
+    @editable
+    FlumeTrace : []creative_prop = array{}
+    @editable
+    PrimedFlow : []creative_prop = array{}
     @editable
     PrimedLamps : []customizable_light_device = array{}
     @editable
@@ -145,6 +152,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     LensMarkerOffsetCm : []float = array{0.0, -132.0, 0.0, 132.0}
     VentOptions : []message = array{StageFiveUnset, WindwellLow, WindwellMiddle, WindwellHigh}
     FlumeOptions : []message = array{StageFiveUnset, WindwellLeft, WindwellCenter, WindwellRight}
+    VentShutterLiftCm : []float = array{0.0, 14.0, 28.0, 42.0}
+    FlumeTraceOffsetCm : []float = array{0.0, -124.0, 0.0, 124.0}
     ZenithIndex : int = 2
     ClearIndex : int = 2
     HighIndex : int = 3
@@ -166,6 +175,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     var PairCleared : logic = false
     var MirrorHome : []zodiac_prop_pose = array{}
     var LensMarkerHome : []zodiac_prop_pose = array{}
+    var VentShutterHome : []zodiac_prop_pose = array{}
+    var FlumeTraceHome : []zodiac_prop_pose = array{}
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     BindTaggedDevices() : void =
@@ -212,6 +223,10 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             set MirrorHome = CaptureZodiacPropPoses(Leo.MirrorProp)
         if (LensMarkerHome.Length = 0):
             set LensMarkerHome = CaptureZodiacPropPoses(Leo.LensMarker)
+        if (VentShutterHome.Length = 0):
+            set VentShutterHome = CaptureZodiacPropPoses(Aquarius.VentShutter)
+        if (FlumeTraceHome.Length = 0):
+            set FlumeTraceHome = CaptureZodiacPropPoses(Aquarius.FlumeTrace)
         ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
@@ -277,6 +292,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         Aquarius.Prime.SetInteractionText(PrimeWellPrompt)
         RefreshGallery()
         RefreshWindwell()
+        SetZodiacPropsVisible(Aquarius.PrimedFlow, false)
         for (Lamp : Leo.FocusedLamps):
             Lamp.TurnOff()
         for (Lamp : Aquarius.PrimedLamps):
@@ -420,6 +436,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             set WellPrimed = true
             SetZodiacControlPrompts(array{Aquarius.Vent, Aquarius.Flume, Aquarius.Prime}, WellPrimedPrompt)
             WriteZodiacBoard(Aquarius.Status, AquariusPrimed)
+            SetZodiacPropsVisible(Aquarius.PrimedFlow, true)
             for (Lamp : Aquarius.PrimedLamps):
                 Lamp.TurnOn()
             CheckPair(Actor, BridgeSealGuide(ToLeo, AquariusPrimed))
@@ -441,19 +458,28 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
                 Orientation := Pose.Rest.Rotation.ApplyLocalRotationZ(DegreesToRadians(Yaw))
                 SetZodiacPropDisplayPose(Pose.Prop, Pose.Rest.Translation, Orientation, true)
         if (Offset := LensMarkerOffsetCm[LensIndex]):
-            for (Pose : LensMarkerHome):
-                Base := Pose.Rest
-                if (LensIndex = 0):
-                    SetZodiacPropDisplayPose(Pose.Prop, Base.Translation, Base.Rotation, false)
-                else:
-                    Shift := Base.Rotation.RotateVector(vector3{X := Offset})
-                    SetZodiacPropDisplayPose(Pose.Prop, Base.Translation + Shift, Base.Rotation, true)
+            SetHorizontalMarker(LensMarkerHome, Offset, LensIndex)
+
+    SetHorizontalMarker(Poses : []zodiac_prop_pose, Offset : float, Selection : int) : void =
+        for (Pose : Poses):
+            Base := Pose.Rest
+            if (Selection = 0):
+                SetZodiacPropDisplayPose(Pose.Prop, Base.Translation, Base.Rotation, false)
+            else:
+                Shift := Base.Rotation.RotateVector(vector3{X := Offset})
+                SetZodiacPropDisplayPose(Pose.Prop, Base.Translation + Shift, Base.Rotation, true)
 
     RefreshWindwell() : void =
         SetZodiacNextOptionPrompt(Aquarius.Vent, WindwellVentControl, VentIndex, VentOptions)
         SetZodiacNextOptionPrompt(Aquarius.Flume, WindwellFlumeControl, FlumeIndex, FlumeOptions)
         SetSelection(Aquarius.VentLamps, VentIndex)
         SetSelection(Aquarius.FlumeLamps, FlumeIndex)
+        if (Lift := VentShutterLiftCm[VentIndex]):
+            for (Pose : VentShutterHome):
+                Position := Pose.Rest.Translation + vector3{Z := Lift}
+                SetZodiacPropDisplayPose(Pose.Prop, Position, Pose.Rest.Rotation, true)
+        if (Offset := FlumeTraceOffsetCm[FlumeIndex]):
+            SetHorizontalMarker(FlumeTraceHome, Offset, FlumeIndex)
         if (Height := VentOptions[VentIndex], Channel := FlumeOptions[FlumeIndex]):
             WriteZodiacBoard(Aquarius.Status, WindwellStatus(Localize(Height), Localize(Channel)))
 

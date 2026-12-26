@@ -503,6 +503,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile in UEFN and record both Stage 1 co-op solve orders and a reconnect. Assemble the next two pairs and play from six through ten sigils in Fortnite, checking the new apparatus feedback and round resets.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Windwell feedback
+
+- **Completed** Built the Windwell's three-tier vent shutter, route trace, and primed water effect. Local tests covered all sixteen settings, co-op wing restrictions, reconnects, and round resets. Blender verified which gills open at each tier, the flume clue sightlines, and the flow's fit between the hood and pool. The full wing still passed local solo and co-op runs on all three difficulties.
+- **Next** Compile in UEFN and run both Stage 1 co-op solve orders and a reconnect. Assemble Stages 4 and 5, verify the route from six to ten sigils, then confirm the Windwell resets from its primed state in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
