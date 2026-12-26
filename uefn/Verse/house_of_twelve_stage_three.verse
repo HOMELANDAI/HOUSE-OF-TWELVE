@@ -2,20 +2,38 @@ using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
+using { /Verse.org/Simulation/Tags }
+
+pair3_sigils := class(tag){}
+pair3_stagecleared := class(tag){}
+pair3_gemini_send := class(tag){}
+pair3_gemini_codex := class(tag){}
+pair3_gemini_dawn := class(tag){}
+pair3_gemini_dusk := class(tag){}
+pair3_gemini_joinlanterns := class(tag){}
+pair3_gemini_status := class(tag){}
+pair3_gemini_exitbarrier := class(tag){}
+pair3_sagittarius_send := class(tag){}
+pair3_sagittarius_codex := class(tag){}
+pair3_sagittarius_metal := class(tag){}
+pair3_sagittarius_element := class(tag){}
+pair3_sagittarius_sealsighting := class(tag){}
+pair3_sagittarius_status := class(tag){}
+pair3_sagittarius_exitbarrier := class(tag){}
 
 twin_lantern_hall_devices := class<concrete>():
     @editable
     Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
     @editable
-    Dawn : button_device = button_device{}
+    var Dawn : button_device = button_device{}
     @editable
-    Dusk : button_device = button_device{}
+    var Dusk : button_device = button_device{}
     @editable
-    JoinLanterns : button_device = button_device{}
+    var JoinLanterns : button_device = button_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
     # Optional lamps in Castor, Pollux order at each lantern.
@@ -32,15 +50,15 @@ archer_meridian_devices := class<concrete>():
     @editable
     Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
     @editable
-    Metal : button_device = button_device{}
+    var Metal : button_device = button_device{}
     @editable
-    Element : button_device = button_device{}
+    var Element : button_device = button_device{}
     @editable
-    SealSighting : button_device = button_device{}
+    var SealSighting : button_device = button_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
     # Optional lamps in Iron, Tin, Lead order.
@@ -98,11 +116,11 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
     @editable
     Sagittarius : archer_meridian_devices = archer_meridian_devices{}
     @editable
-    Feedback : hud_message_device = hud_message_device{}
+    var Feedback : hud_message_device = hud_message_device{}
     @editable
-    Sigils : tracker_device = tracker_device{}
+    var Sigils : tracker_device = tracker_device{}
     @editable
-    StageCleared : trigger_device = trigger_device{}
+    var StageCleared : trigger_device = trigger_device{}
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
     @editable
@@ -133,7 +151,44 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
     var PairCleared : logic = false
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
+    BindTaggedDevices() : void =
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_gemini_send), Bound := button_device[ObjectRef]):
+            set Gemini.Bridge.Send = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_gemini_codex), Bound := billboard_device[ObjectRef]):
+            set Gemini.Bridge.Incoming = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_gemini_dawn), Bound := button_device[ObjectRef]):
+            set Gemini.Dawn = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_gemini_dusk), Bound := button_device[ObjectRef]):
+            set Gemini.Dusk = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_gemini_joinlanterns), Bound := button_device[ObjectRef]):
+            set Gemini.JoinLanterns = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_gemini_status), Bound := billboard_device[ObjectRef]):
+            set Gemini.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_gemini_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Gemini.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_sagittarius_send), Bound := button_device[ObjectRef]):
+            set Sagittarius.Bridge.Send = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_sagittarius_codex), Bound := billboard_device[ObjectRef]):
+            set Sagittarius.Bridge.Incoming = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_sagittarius_metal), Bound := button_device[ObjectRef]):
+            set Sagittarius.Metal = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_sagittarius_element), Bound := button_device[ObjectRef]):
+            set Sagittarius.Element = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_sagittarius_sealsighting), Bound := button_device[ObjectRef]):
+            set Sagittarius.SealSighting = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_sagittarius_status), Bound := billboard_device[ObjectRef]):
+            set Sagittarius.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_sagittarius_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Sagittarius.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_feedback), Bound := hud_message_device[ObjectRef]):
+            set Feedback = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_sigils), Bound := tracker_device[ObjectRef]):
+            set Sigils = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair3_stagecleared), Bound := trigger_device[ObjectRef]):
+            set StageCleared = Bound
+
     OnBegin<override>()<suspends> : void =
+        BindTaggedDevices()
         StopRound()
         Revision := ExitFlow.RoundRevision
         ResetPuzzle()

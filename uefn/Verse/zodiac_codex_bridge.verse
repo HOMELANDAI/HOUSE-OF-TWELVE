@@ -4,9 +4,9 @@ using { /Verse.org/Verse }
 
 zodiac_codex_console_devices := class<concrete>():
     @editable
-    Send : button_device = button_device{}
+    var Send : button_device = button_device{}
     @editable
-    Incoming : billboard_device = billboard_device{}
+    var Incoming : billboard_device = billboard_device{}
 
     Reset() : void =
         Send.Disable()
