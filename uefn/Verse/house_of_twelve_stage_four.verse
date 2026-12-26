@@ -464,14 +464,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
 
     # Snap from the placed zero pose so rapid inputs and resets cannot accumulate height.
     SetTidePropHeight(Pose : zodiac_prop_pose, Height : float, Visible : logic) : void =
-        Prop := Pose.Prop
-        if (Prop.IsValid[]):
-            Target := Pose.Rest.Translation + vector3{Z := Height}
-            if (Prop.TeleportTo[Target, Pose.Rest.Rotation]):
-                if (Visible?):
-                    Prop.Show()
-                    return
-            Prop.Hide()
+        Target := Pose.Rest.Translation + vector3{Z := Height}
+        SetZodiacPropDisplayPose(Pose.Prop, Target, Pose.Rest.Rotation, Visible)
 
     LoadIron(Actor : agent) : void =
         LoadWeight(Actor, 1)

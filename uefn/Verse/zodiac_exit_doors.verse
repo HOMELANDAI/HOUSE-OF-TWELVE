@@ -23,6 +23,15 @@ RestoreZodiacPropPoses(Poses : []zodiac_prop_pose) : void =
         if (Prop.IsValid[], Prop.TeleportTo[Pose.Rest.Translation, Pose.Rest.Rotation]):
             Prop.Show()
 
+# Hide a feedback prop if its pose cannot be shown at the selected setting.
+SetZodiacPropDisplayPose(Prop : creative_prop, Position : vector3, Orientation : rotation, Visible : logic) : void =
+    if (Prop.IsValid[]):
+        if (Prop.TeleportTo[Position, Orientation]):
+            if (Visible?):
+                Prop.Show()
+                return
+        Prop.Hide()
+
 # Keep the pair's controls and gate motion scoped to one run.
 zodiac_pair_exit_flow := class:
     var Opening : logic = false

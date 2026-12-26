@@ -1,5 +1,6 @@
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
+using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Verse.org/Simulation }
 using { /Verse.org/Simulation/Tags }
 using { /Verse.org/Verse }
@@ -42,6 +43,11 @@ sun_gallery_devices := class<concrete>():
     # Optional lights in Amber, Clear, Violet order.
     @editable
     LensLamps : []customizable_light_device = array{}
+    # Place the mirror facing the pedestal approach and the marker around the Clear sample.
+    @editable
+    MirrorProp : []creative_prop = array{}
+    @editable
+    LensMarker : []creative_prop = array{}
     @editable
     FocusedLamps : []customizable_light_device = array{}
     @editable
@@ -135,6 +141,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     PairNumber : int = 5
     MirrorOptions : []message = array{StageFiveUnset, GalleryEast, GalleryZenith, GalleryWest}
     LensOptions : []message = array{StageFiveUnset, GalleryAmber, GalleryClear, GalleryViolet}
+    MirrorYawDegrees : []float = array{180.0, -24.0, 0.0, 24.0}
+    LensMarkerOffsetCm : []float = array{0.0, -132.0, 0.0, 132.0}
     VentOptions : []message = array{StageFiveUnset, WindwellLow, WindwellMiddle, WindwellHigh}
     FlumeOptions : []message = array{StageFiveUnset, WindwellLeft, WindwellCenter, WindwellRight}
     ZenithIndex : int = 2
@@ -156,6 +164,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     var BeamFocused : logic = false
     var WellPrimed : logic = false
     var PairCleared : logic = false
+    var MirrorHome : []zodiac_prop_pose = array{}
+    var LensMarkerHome : []zodiac_prop_pose = array{}
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     BindTaggedDevices() : void =
@@ -198,6 +208,10 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         BindTaggedDevices()
         StopRound()
         Revision := ExitFlow.RoundRevision
+        if (MirrorHome.Length = 0):
+            set MirrorHome = CaptureZodiacPropPoses(Leo.MirrorProp)
+        if (LensMarkerHome.Length = 0):
+            set LensMarkerHome = CaptureZodiacPropPoses(Leo.LensMarker)
         ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
@@ -417,8 +431,23 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         SetZodiacNextOptionPrompt(Leo.Lens, GalleryLensControl, LensIndex, LensOptions)
         SetSelection(Leo.MirrorLamps, MirrorIndex)
         SetSelection(Leo.LensLamps, LensIndex)
+        RefreshGalleryProps()
         if (Station := MirrorOptions[MirrorIndex], Filter := LensOptions[LensIndex]):
             WriteZodiacBoard(Leo.Status, GalleryStatus(Localize(Station), Localize(Filter)))
+
+    RefreshGalleryProps() : void =
+        if (Yaw := MirrorYawDegrees[MirrorIndex]):
+            for (Pose : MirrorHome):
+                Orientation := Pose.Rest.Rotation.ApplyLocalRotationZ(DegreesToRadians(Yaw))
+                SetZodiacPropDisplayPose(Pose.Prop, Pose.Rest.Translation, Orientation, true)
+        if (Offset := LensMarkerOffsetCm[LensIndex]):
+            for (Pose : LensMarkerHome):
+                Base := Pose.Rest
+                if (LensIndex = 0):
+                    SetZodiacPropDisplayPose(Pose.Prop, Base.Translation, Base.Rotation, false)
+                else:
+                    Shift := Base.Rotation.RotateVector(vector3{X := Offset})
+                    SetZodiacPropDisplayPose(Pose.Prop, Base.Translation + Shift, Base.Rotation, true)
 
     RefreshWindwell() : void =
         SetZodiacNextOptionPrompt(Aquarius.Vent, WindwellVentControl, VentIndex, VentOptions)
