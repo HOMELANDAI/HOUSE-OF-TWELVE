@@ -64,6 +64,8 @@ twin_current_devices := class<concrete>():
 
 # The handoff identifies the pairing. Both apparatuses and their answers are prototypes.
 HerbariumPage<localizes> : message = "Choose the specimen with leaves paired across the stem. Match the drawer to Virgo's element, then seal the herbarium."
+SendHerbariumPagePrompt<localizes> : message = "Send the Herbarium page"
+SendTwinCurrentPagePrompt<localizes> : message = "Send the Twin Current page"
 TwinCurrentPage<localizes> : message = "Face the silver fish toward the spring and the bronze fish toward the sea. Join the currents."
 StageSixLocked<localizes> : message = "Clear Leo and Aquarius to open the sixth pair."
 StageSixStudyUnavailable<localizes> : message = "Intermediate requires both Stage 6 Codex studies."
@@ -240,12 +242,12 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         false
 
     SetUpCodex() : void =
-        HerbRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Pisces.Bridge, Virgo.Bridge, HerbariumPage, PiscesStudy)
-        CurrentRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Virgo.Bridge, Pisces.Bridge, TwinCurrentPage, VirgoStudy)
+        HerbRoute := MakeZodiacCodexRoute(Self, Wings, zodiac_wing.Night, Pisces.Bridge, Virgo.Bridge, HerbariumPage, PiscesStudy)
+        CurrentRoute := MakeZodiacCodexRoute(Self, Wings, zodiac_wing.Day, Virgo.Bridge, Pisces.Bridge, TwinCurrentPage, VirgoStudy)
         set ToVirgo = option{HerbRoute}
         set ToPisces = option{CurrentRoute}
-        HerbRoute.SetUp()
-        CurrentRoute.SetUp()
+        HerbRoute.SetUp(SendHerbariumPagePrompt)
+        CurrentRoute.SetUp(SendTwinCurrentPagePrompt)
 
     ShowUnavailable(Text : message) : void =
         WriteZodiacBoard(Virgo.Status, Text)
@@ -288,7 +290,10 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         if (not Allowed?):
             return false
         if (Solved?):
-            Notify(Actor, Waiting)
+            if (Wing = zodiac_wing.Day):
+                Notify(Actor, BridgeSealGuide(ToPisces, Waiting))
+            else:
+                Notify(Actor, BridgeSealGuide(ToVirgo, Waiting))
             return false
         if (Bridge := ExpertBridge?):
             return Bridge.CanUseApparatus(Actor)
@@ -327,7 +332,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             WriteZodiacBoard(Virgo.Status, VirgoSealed)
             for (Lamp : Virgo.SealedLamps):
                 Lamp.TurnOn()
-            CheckPair(Actor, VirgoSealed)
+            CheckPair(Actor, BridgeSealGuide(ToPisces, VirgoSealed))
         else:
             Notify(Actor, HerbariumWrong)
 
@@ -352,7 +357,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             WriteZodiacBoard(Pisces.Status, PiscesJoined)
             for (Lamp : Pisces.JoinedLamps):
                 Lamp.TurnOn()
-            CheckPair(Actor, PiscesJoined)
+            CheckPair(Actor, BridgeSealGuide(ToVirgo, PiscesJoined))
         else:
             Notify(Actor, TwinCurrentWrong)
 

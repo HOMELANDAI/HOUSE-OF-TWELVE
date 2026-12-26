@@ -61,6 +61,8 @@ windwell_devices := class<concrete>():
 
 # The handoff identifies the pairing. Both rooms and the evidence below are prototypes.
 SunGalleryPage<localizes> : message = "Aim for the station of the shortest shadow. Choose the lens that casts a full disk. Focus the beam."
+SendSunGalleryPagePrompt<localizes> : message = "Send the Sun Gallery page"
+SendWindwellPagePrompt<localizes> : message = "Send the Windwell page"
 WindwellPage<localizes> : message = "Open the vent for the Water-Bearer's element. Route the flow under two arches, then prime the well."
 StageFiveLocked<localizes> : message = "Clear Cancer and Capricorn to open the fifth pair."
 StageFiveStudyUnavailable<localizes> : message = "Intermediate requires both Stage 5 Codex studies."
@@ -238,12 +240,12 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         false
 
     SetUpCodex() : void =
-        GalleryRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Aquarius.Bridge, Leo.Bridge, SunGalleryPage, AquariusStudy)
-        WellRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Leo.Bridge, Aquarius.Bridge, WindwellPage, LeoStudy)
+        GalleryRoute := MakeZodiacCodexRoute(Self, Wings, zodiac_wing.Night, Aquarius.Bridge, Leo.Bridge, SunGalleryPage, AquariusStudy)
+        WellRoute := MakeZodiacCodexRoute(Self, Wings, zodiac_wing.Day, Leo.Bridge, Aquarius.Bridge, WindwellPage, LeoStudy)
         set ToLeo = option{GalleryRoute}
         set ToAquarius = option{WellRoute}
-        GalleryRoute.SetUp()
-        WellRoute.SetUp()
+        GalleryRoute.SetUp(SendSunGalleryPagePrompt)
+        WellRoute.SetUp(SendWindwellPagePrompt)
 
     ShowUnavailable(Text : message) : void =
         WriteZodiacBoard(Leo.Status, Text)
@@ -281,7 +283,10 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         if (not Allowed?):
             return false
         if (Solved?):
-            Notify(Actor, Waiting)
+            if (Wing = zodiac_wing.Day):
+                Notify(Actor, BridgeSealGuide(ToAquarius, Waiting))
+            else:
+                Notify(Actor, BridgeSealGuide(ToLeo, Waiting))
             return false
         if (Bridge := ExpertBridge?):
             return Bridge.CanUseApparatus(Actor)
@@ -311,7 +316,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             WriteZodiacBoard(Leo.Status, LeoFocused)
             for (Lamp : Leo.FocusedLamps):
                 Lamp.TurnOn()
-            CheckPair(Actor, LeoFocused)
+            CheckPair(Actor, BridgeSealGuide(ToAquarius, LeoFocused))
         else:
             Notify(Actor, GalleryWrong)
 
@@ -336,7 +341,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             WriteZodiacBoard(Aquarius.Status, AquariusPrimed)
             for (Lamp : Aquarius.PrimedLamps):
                 Lamp.TurnOn()
-            CheckPair(Actor, AquariusPrimed)
+            CheckPair(Actor, BridgeSealGuide(ToLeo, AquariusPrimed))
         else:
             Notify(Actor, WindwellWrong)
 

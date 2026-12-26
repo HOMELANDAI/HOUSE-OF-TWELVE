@@ -60,6 +60,8 @@ summit_winch_devices := class<concrete>():
 
 # The recovery identifies the pairing. The rooms, apparatuses and clue rules are prototypes.
 CisternPage<localizes> : message = "Use the metal of Cancer's ruler at the inlet. Drain until the gauge holds at II. Then seal the cistern."
+SendTidePagePrompt<localizes> : message = "Send the Tide page"
+SendSummitPagePrompt<localizes> : message = "Send the Summit page"
 SummitPage<localizes> : message = "Load the metal of Capricorn's ruler. Brace the path with a hook on each side of its line. Then hoist."
 StageFourLocked<localizes> : message = "Clear Gemini and Sagittarius to open the fourth pair."
 StageFourStudyUnavailable<localizes> : message = "Intermediate requires both Stage 4 Codex studies."
@@ -232,12 +234,12 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         false
 
     SetUpCodex() : void =
-        CisternRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Capricorn.Bridge, Cancer.Bridge, CisternPage, CapricornStudy)
-        SummitRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Cancer.Bridge, Capricorn.Bridge, SummitPage, CancerStudy)
+        CisternRoute := MakeZodiacCodexRoute(Self, Wings, zodiac_wing.Night, Capricorn.Bridge, Cancer.Bridge, CisternPage, CapricornStudy)
+        SummitRoute := MakeZodiacCodexRoute(Self, Wings, zodiac_wing.Day, Cancer.Bridge, Capricorn.Bridge, SummitPage, CancerStudy)
         set ToCancer = option{CisternRoute}
         set ToCapricorn = option{SummitRoute}
-        CisternRoute.SetUp()
-        SummitRoute.SetUp()
+        CisternRoute.SetUp(SendTidePagePrompt)
+        SummitRoute.SetUp(SendSummitPagePrompt)
 
     ShowUnavailable(Text : message) : void =
         WriteZodiacBoard(Cancer.Status, Text)
@@ -275,7 +277,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         if (not Allowed?):
             return false
         if (CisternSealed?):
-            Notify(Actor, CancerSealed)
+            Notify(Actor, BridgeSealGuide(ToCapricorn, CancerSealed))
             return false
         return CanUseEvidence(Actor, CancerStudy, ToCancer)
 
@@ -284,7 +286,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         if (not Allowed?):
             return false
         if (WinchHoisted?):
-            Notify(Actor, CapricornSealed)
+            Notify(Actor, BridgeSealGuide(ToCancer, CapricornSealed))
             return false
         return CanUseEvidence(Actor, CapricornStudy, ToCapricorn)
 
@@ -316,7 +318,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         if (InletIndex = SilverIndex, Level = TargetBand):
             set CisternSealed = true
             WriteZodiacBoard(Cancer.Status, CancerSealed)
-            CheckPair(Actor, CancerSealed)
+            CheckPair(Actor, BridgeSealGuide(ToCapricorn, CancerSealed))
         else:
             Notify(Actor, CisternWrong)
 
@@ -373,7 +375,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         if (WeightIndex = LeadIndex, AnchorIndex = RidgeIndex):
             set WinchHoisted = true
             WriteZodiacBoard(Capricorn.Status, CapricornSealed)
-            CheckPair(Actor, CapricornSealed)
+            CheckPair(Actor, BridgeSealGuide(ToCancer, CapricornSealed))
         else:
             Notify(Actor, SummitWrong)
 

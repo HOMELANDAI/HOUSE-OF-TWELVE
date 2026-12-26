@@ -411,6 +411,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Finish the two-player Stage 1 acceptance in native Fortnite, including both seal orders and a mid-pair reconnect. Then connect Taurus and Scorpio and verify their prompts from the Fortnite player camera.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed in Fortnite. Two-player acceptance is still pending.
 
+## Later Zodiac Codex feedback report
+
+- **Completed** Stages 3 through 6 now name each outgoing page on the bridge Button. The receiving co-op player gets one alert while the page stays available on the board. A sealed room with a pending outgoing page directs the player back to its bridge. Thirty-two local Easy and Intermediate runs passed both play counts and seal orders. The full campaign and Expert relay regressions passed, and Blender rechecked the later control approaches.
+- **Next** Complete the two-player Stage 1 clear and mid-pair reconnect in the native Fortnite session. Then connect Taurus and Scorpio and verify the bridge prompts and shared sigils as each later pair is installed.
+- **Overall completion** 10% of the Zodiac release roadmap. The native Easy solo clear is recorded. Stage 1 co-op acceptance is pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

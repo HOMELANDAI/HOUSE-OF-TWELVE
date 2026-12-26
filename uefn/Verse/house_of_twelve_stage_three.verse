@@ -56,6 +56,8 @@ archer_meridian_devices := class<concrete>():
 
 # The room names, evidence delivery, and final locks are prototype designs.
 TwinWatchPage<localizes> : message = "The mortal twin tends Dawn. The immortal twin tends Dusk. Set both lanterns and join them."
+SendTwinWatchPagePrompt<localizes> : message = "Send the Twin Watch page"
+SendArcherPagePrompt<localizes> : message = "Send the Archer's page"
 ArcherRulePage<localizes> : message = "Use the metal of the Archer's ruling planet. Sight the Archer's element. Then seal the sighting."
 StageThreeLocked<localizes> : message = "Clear Taurus and Scorpio to open the third pair."
 StageThreeStudyUnavailable<localizes> : message = "Intermediate needs the two records and the Codex drawer wired in both wings."
@@ -225,12 +227,12 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         false
 
     SetUpCodex() : void =
-        TwinRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Night, Sagittarius.Bridge, Gemini.Bridge, TwinWatchPage, SagittariusStudy)
-        ArcherRoute := MakeZodiacCodexRoute(Self, zodiac_wing.Day, Gemini.Bridge, Sagittarius.Bridge, ArcherRulePage, GeminiStudy)
+        TwinRoute := MakeZodiacCodexRoute(Self, Wings, zodiac_wing.Night, Sagittarius.Bridge, Gemini.Bridge, TwinWatchPage, SagittariusStudy)
+        ArcherRoute := MakeZodiacCodexRoute(Self, Wings, zodiac_wing.Day, Gemini.Bridge, Sagittarius.Bridge, ArcherRulePage, GeminiStudy)
         set ToGemini = option{TwinRoute}
         set ToSagittarius = option{ArcherRoute}
-        TwinRoute.SetUp()
-        ArcherRoute.SetUp()
+        TwinRoute.SetUp(SendTwinWatchPagePrompt)
+        ArcherRoute.SetUp(SendArcherPagePrompt)
 
     ShowUnavailable(Text : message) : void =
         WriteZodiacBoard(Gemini.Bridge.Incoming, Text)
@@ -268,7 +270,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (not Allowed?):
             return false
         if (LanternsJoined?):
-            Notify(Actor, GeminiSealed)
+            Notify(Actor, BridgeSealGuide(ToSagittarius, GeminiSealed))
             return false
         if (Bridge := ExpertBridge?):
             return Bridge.CanUseApparatus(Actor)
@@ -282,7 +284,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (not Allowed?):
             return false
         if (SightingSealed?):
-            Notify(Actor, SagittariusSealed)
+            Notify(Actor, BridgeSealGuide(ToGemini, SagittariusSealed))
             return false
         if (Bridge := ExpertBridge?):
             return Bridge.CanUseApparatus(Actor)
@@ -310,7 +312,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (DawnTwin = CastorIndex, DuskTwin = PolluxIndex):
             set LanternsJoined = true
             WriteZodiacBoard(Gemini.Status, GeminiSealed)
-            CheckPair(Actor, GeminiSealed)
+            CheckPair(Actor, BridgeSealGuide(ToSagittarius, GeminiSealed))
         else:
             Notify(Actor, LanternsWrong)
 
@@ -339,7 +341,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         if (SelectedMetal = TinIndex, SelectedElement = FireIndex):
             set SightingSealed = true
             WriteZodiacBoard(Sagittarius.Status, SagittariusSealed)
-            CheckPair(Actor, SagittariusSealed)
+            CheckPair(Actor, BridgeSealGuide(ToGemini, SagittariusSealed))
         else:
             Notify(Actor, MeridianWrong)
 

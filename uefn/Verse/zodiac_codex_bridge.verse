@@ -15,9 +15,12 @@ zodiac_codex_console_devices := class<concrete>():
 
 BridgeWaitingForPage<localizes> : message = "Your Codex page is at the opposite wing's bridge console."
 BridgePageSent<localizes> : message = "Your page is on the opposite wing's Codex board."
+BridgePageReady<localizes> : message = "Your Codex page is ready. Read the bridge board in your wing."
+BridgeSealNeedsPage<localizes> : message = "Your lock is set. Send your Codex page from this wing's bridge."
 
 zodiac_codex_route := class:
     Stage : codex_study_host
+    Roster : zodiac_wing_roster
     SenderWing : zodiac_wing
     SendButton : button_device
     ReceiverBoard : billboard_device
@@ -26,7 +29,8 @@ zodiac_codex_route := class:
     var Sent : logic = false
     var Subscription : ?cancelable = false
 
-    SetUp() : void =
+    SetUp(Prompt : message) : void =
+        SendButton.SetInteractionText(Prompt)
         SendButton.Enable()
         Handle := SendButton.InteractedWithEvent.Subscribe(Send)
         set Subscription = option{Handle}
@@ -47,6 +51,11 @@ zodiac_codex_route := class:
                 return
             set Sent = true
             WriteZodiacBoard(ReceiverBoard, Page)
+            if (DayOwner := Roster.Day?, NightOwner := Roster.Night?):
+                if (SenderWing = zodiac_wing.Day):
+                    Stage.Notify(NightOwner, BridgePageReady)
+                else:
+                    Stage.Notify(DayOwner, BridgePageReady)
         Stage.Notify(Actor, BridgePageSent)
 
     CanRead(Actor : agent) : logic =
@@ -55,15 +64,24 @@ zodiac_codex_route := class:
         Stage.Notify(Actor, BridgeWaitingForPage)
         false
 
-MakeZodiacCodexRoute(Stage : codex_study_host, SenderWing : zodiac_wing, Sender : zodiac_codex_console_devices, Receiver : zodiac_codex_console_devices, Page : message, SenderStudy : ?zodiac_codex_study) : zodiac_codex_route =
+MakeZodiacCodexRoute(
+    Stage : codex_study_host, Roster : zodiac_wing_roster, SenderWing : zodiac_wing,
+    Sender : zodiac_codex_console_devices, Receiver : zodiac_codex_console_devices, Page : message, SenderStudy : ?zodiac_codex_study
+) : zodiac_codex_route =
     zodiac_codex_route{
         Stage := Stage,
+        Roster := Roster,
         SenderWing := SenderWing,
         SendButton := Sender.Send,
         ReceiverBoard := Receiver.Incoming,
         Page := Page,
         SenderStudy := SenderStudy
     }
+
+BridgeSealGuide(Outgoing : ?zodiac_codex_route, Waiting : message) : message =
+    if (Route := Outgoing?, not Route.Sent?):
+        return BridgeSealNeedsPage
+    return Waiting
 
 CanUseZodiacFolio(Actor : agent, Study : ?zodiac_codex_study) : logic =
     if (LocalStudy := Study?):
