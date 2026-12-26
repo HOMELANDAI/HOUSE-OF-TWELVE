@@ -454,6 +454,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the updated Verse in UEFN and complete the Easy Stage 1 co-op test with both solve orders and a mid-pair reconnect. Verify the new prompts from the Fortnite player camera when testing the Expert fixtures, including Taurus and Scorpio.
 - **Overall completion** 10% of the Zodiac release roadmap. The linked Stage 2 Easy preview reached four sigils in private Fortnite. Live Stage 1 co-op acceptance is the next milestone.
 
+## Intermediate record prompts report
+
+- **Completed** All 24 Intermediate records show the next option on the selector, the current option on the confirmation Button, and **Record verified** on both after acceptance. Local tests cycled every option across the six pairs and checked wrong choices, drawer access, and round reset. The tagged two-pair preview reached 4/4 on Intermediate and Expert in local solo and co-op tests, including a Stage 2 reconnect. Blender rechecked the player approaches.
+- **Next** Compile the update in UEFN and complete Stage 1 Easy co-op with both seal orders and a mid-pair reconnect. Then install both pairs' difficulty fixtures in the tagged preview and verify the labels, folios, and relays in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo and the linked Stage 2 Easy preview have recorded Fortnite clears. Live Stage 1 co-op acceptance is pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

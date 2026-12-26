@@ -81,6 +81,9 @@ stage_one_study_devices := class<concrete>():
 
 StudyChangeChoicePrompt<localizes> : message = "Change choice"
 StudyConfirmChoicePrompt<localizes> : message = "Confirm choice"
+StudySelectOptionPrompt<localizes>(Choice : string) : message = "Select {Choice}"
+StudyConfirmOptionPrompt<localizes>(Choice : string) : message = "Confirm {Choice}"
+StudyVerifiedPrompt<localizes> : message = "Record verified"
 StudyRecoverFolioPrompt<localizes> : message = "Recover the Codex folio"
 ZodiacStudySetupMissing<localizes> : message = "This pair needs a Codex study in each wing for Intermediate."
 ZodiacExpertSetupMissing<localizes> : message = "This pair needs both registers and a signal relay in each wing for Expert."
@@ -117,10 +120,16 @@ codex_study_question := class:
 
     Refresh() : void =
         if (Choice := Options[Selection]):
+            Selected := Localize(Choice)
             if (Verified?):
-                Station.Board.SetText(StudyAccepted(Localize(Choice)))
+                Station.Board.SetText(StudyAccepted(Selected))
+                SetZodiacControlPrompts(array{Station.ChangeChoice, Station.ConfirmChoice}, StudyVerifiedPrompt)
             else:
-                Station.Board.SetText(StudySelection(Localize(Prompt), Localize(Choice)))
+                Station.Board.SetText(StudySelection(Localize(Prompt), Selected))
+                Station.ConfirmChoice.SetInteractionText(StudyConfirmOptionPrompt(Selected))
+                Next := NextZodiacOption(Selection, Options.Length)
+                if (NextChoice := Options[Next]):
+                    Station.ChangeChoice.SetInteractionText(StudySelectOptionPrompt(Localize(NextChoice)))
             Station.Board.UpdateDisplay()
 
 zodiac_codex_study := class:
@@ -143,10 +152,10 @@ zodiac_codex_study := class:
         Devices.RecoverPage.Disable()
         Devices.RecoverPage.SetInteractionText(StudyRecoverFolioPrompt)
         SetZodiacPropsVisible(Devices.DrawerParts, true)
-        First.Refresh()
-        Second.Refresh()
         Devices.FirstStation.Show()
         Devices.SecondStation.Show()
+        First.Refresh()
+        Second.Refresh()
         set Subscriptions = array{
             First.Station.ChangeChoice.InteractedWithEvent.Subscribe(ChangeFirst),
             First.Station.ConfirmChoice.InteractedWithEvent.Subscribe(ConfirmFirst),
