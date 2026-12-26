@@ -405,6 +405,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Stage 1 Easy solo cleared both orders in native UEFN 44.10 and Fortnite. Run the two-player Stage 1 acceptance with a mid-pair reconnect before connecting Taurus and Scorpio. [Native solo playtest record](https://github.com/HOMELANDAI/HOUSE-OF-TWELVE/commit/682c97e903a18b7d50127361d285eecd4d2062e9)
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed. Two-player Stage 1 acceptance remains the last step for the next milestone.
 
+## Taurus and Scorpio control prompts report
+
+- **Completed** Stage 2 now supplies all ten base Button prompts in Verse. The Vault names the next token action, and the Archive marks its record ready after the two witnesses. On Easy and Intermediate, sealing before sending the outgoing page leaves a clear reminder on the HUD and board. Local tests passed both early-seal orders, reconnects, restart, and Expert relay checks. Blender rechecked the player-height views of the Stage 2 controls and clues.
+- **Next** Finish the two-player Stage 1 acceptance in native Fortnite, including both seal orders and a mid-pair reconnect. Then connect Taurus and Scorpio and verify their prompts from the Fortnite player camera.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed in Fortnite. Two-player acceptance is still pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

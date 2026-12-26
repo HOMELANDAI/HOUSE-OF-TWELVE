@@ -66,17 +66,34 @@ VaultDelivered<localizes> : message = "The ledger is on the Vault of Offerings C
 ArchiveDelivered<localizes> : message = "The witness page is on the Witness Archive Codex board."
 StageTwoLocked<localizes> : message = "Clear the Aries and Libra chambers to open Stage 2."
 StageTwoOtherWing<localizes> : message = "In co-op, your partner handles the other wing's controls."
+SendWitnessPagePrompt<localizes> : message = "Send the witness page"
+SendVaultLedgerPrompt<localizes> : message = "Send the vault ledger"
+VaultCrownName<localizes> : message = "crown"
+VaultKeyName<localizes> : message = "key"
+VaultBellName<localizes> : message = "bell"
+ReturnOfferingPrompt<localizes>(Token : string) : message = "Return the {Token}"
+TakeOfferingPrompt<localizes>(Token : string) : message = "Take the {Token}"
+SealVaultPrompt<localizes> : message = "Seal the vault"
+VaultSealedPrompt<localizes> : message = "Vault sealed"
 OfferingHeld<localizes> : message = "Held"
 OfferingReturned<localizes> : message = "Returned"
 OfferingsStatus<localizes>(Crown : string, Key : string, Bell : string) : message = "Crown {Crown}\nKey {Key}\nBell {Bell}"
 VaultWrongOfferings<localizes> : message = "The vault stays closed. Check the bridge clue for the one token to keep."
 VaultSealed<localizes> : message = "Taurus sigil set. Both exits open when Scorpio's record is sealed."
+VaultPendingWitnessPage<localizes> : message = "Taurus sigil set.\nSend the witness page from the Day bridge."
+RevealMoonPrompt<localizes> : message = "Reveal Moon"
+RevealTidePrompt<localizes> : message = "Reveal Tide"
+RevealRootPrompt<localizes> : message = "Reveal Root"
+SealRecordPrompt<localizes> : message = "Seal the record"
+WitnessesReadyPrompt<localizes> : message = "Record ready"
+RecordSealedPrompt<localizes> : message = "Record sealed"
 WitnessesNone<localizes> : message = "No witnesses revealed"
 WitnessesMoon<localizes> : message = "1. Moon"
 WitnessesReady<localizes> : message = "1. Moon\n2. Tide\nSeal the record"
 WrongWitness<localizes> : message = "The shutters reset. Check the order of the two witnesses."
 WitnessesIncomplete<localizes> : message = "Reveal both witnesses in order before sealing the record."
 ArchiveSealed<localizes> : message = "Scorpio sigil set. Both exits open when Taurus's vault is sealed."
+ArchivePendingVaultLedger<localizes> : message = "Scorpio sigil set.\nSend the vault ledger from the Night bridge."
 StageTwoCleared<localizes> : message = "Stage 2 cleared. Taurus and Scorpio sigils collected. Both exits are open."
 
 house_of_twelve_stage_two := class(creative_device, codex_study_host):
@@ -186,6 +203,13 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         Scorpio.SendVaultPage.Disable()
         WriteBoard(Taurus.Codex, VaultAwaitingPage)
         WriteBoard(Scorpio.Codex, ArchiveAwaitingPage)
+        Taurus.SendArchivePage.SetInteractionText(SendWitnessPagePrompt)
+        Scorpio.SendVaultPage.SetInteractionText(SendVaultLedgerPrompt)
+        Taurus.Seal.SetInteractionText(SealVaultPrompt)
+        Scorpio.Moon.SetInteractionText(RevealMoonPrompt)
+        Scorpio.Tide.SetInteractionText(RevealTidePrompt)
+        Scorpio.Root.SetInteractionText(RevealRootPrompt)
+        Scorpio.Seal.SetInteractionText(SealRecordPrompt)
         RefreshVault()
         RefreshArchive()
 
@@ -277,6 +301,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             if (not ArchivePageReceived?):
                 set ArchivePageReceived = true
                 WriteBoard(Scorpio.Codex, ArchivePage)
+                if (VaultSolved?):
+                    RefreshVault()
                 if (Wings.Day?, Reader := Wings.Night?):
                     Notify(Reader, ArchiveDelivered)
             Notify(Actor, ArchiveDelivered)
@@ -289,6 +315,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             if (not VaultPageReceived?):
                 set VaultPageReceived = true
                 WriteBoard(Taurus.Codex, VaultPage)
+                if (ArchiveSolved?):
+                    RefreshArchive()
                 if (Wings.Night?, Reader := Wings.Day?):
                     Notify(Reader, VaultDelivered)
             Notify(Actor, VaultDelivered)
@@ -298,7 +326,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         if (not Allowed?):
             return false
         if (VaultSolved?):
-            Notify(Actor, VaultSealed)
+            Notify(Actor, VaultSealGuide())
             return false
         if (Bridge := ExpertBridge?):
             return Bridge.CanUseApparatus(Actor)
@@ -332,7 +360,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         if (Crown := HeldOfferings[0], Key := HeldOfferings[1], Bell := HeldOfferings[2], not Crown?, Key?, not Bell?):
             set VaultSolved = true
             RefreshVault()
-            CheckPair(Actor, VaultSealed)
+            CheckPair(Actor, VaultSealGuide())
         else:
             Notify(Actor, VaultWrongOfferings)
 
@@ -343,21 +371,36 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             else:
                 Lamp.TurnOff()
         if (VaultSolved?):
-            WriteBoard(Taurus.Status, VaultSealed)
+            for (Button : array{Taurus.Crown, Taurus.Key, Taurus.Bell, Taurus.Seal}):
+                Button.SetInteractionText(VaultSealedPrompt)
+            WriteBoard(Taurus.Status, VaultSealGuide())
         else if (Crown := HeldOfferings[0], Key := HeldOfferings[1], Bell := HeldOfferings[2]):
+            Taurus.Crown.SetInteractionText(OfferingAction(VaultCrownName, Crown))
+            Taurus.Key.SetInteractionText(OfferingAction(VaultKeyName, Key))
+            Taurus.Bell.SetInteractionText(OfferingAction(VaultBellName, Bell))
             WriteBoard(Taurus.Status, OfferingsStatus(OfferingText(Crown), OfferingText(Key), OfferingText(Bell)))
+
+    OfferingAction(Token : message, Held : logic) : message =
+        if (Held?):
+            return ReturnOfferingPrompt(Localize(Token))
+        return TakeOfferingPrompt(Localize(Token))
 
     OfferingText(Held : logic) : string =
         if (Held?):
             return Localize(OfferingHeld)
         return Localize(OfferingReturned)
 
+    VaultSealGuide() : message =
+        if (not ExpertBridge?, not ArchivePageReceived?):
+            return VaultPendingWitnessPage
+        return VaultSealed
+
     CanWorkArchive(Actor : agent, Teammate : zodiac_teammate) : logic =
         Allowed := CanActAfterStudy(Actor, zodiac_wing.Night, Teammate)
         if (not Allowed?):
             return false
         if (ArchiveSolved?):
-            Notify(Actor, ArchiveSealed)
+            Notify(Actor, ArchiveSealGuide())
             return false
         if (Bridge := ExpertBridge?):
             return Bridge.CanUseApparatus(Actor)
@@ -394,7 +437,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         if (WitnessesRevealed = WitnessOrder.Length):
             set ArchiveSolved = true
             RefreshArchive()
-            CheckPair(Actor, ArchiveSealed)
+            CheckPair(Actor, ArchiveSealGuide())
         else:
             Notify(Actor, WitnessesIncomplete)
 
@@ -405,13 +448,22 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             else:
                 Lamp.TurnOff()
         if (ArchiveSolved?):
-            WriteBoard(Scorpio.Status, ArchiveSealed)
+            for (Button : array{Scorpio.Moon, Scorpio.Tide, Scorpio.Root, Scorpio.Seal}):
+                Button.SetInteractionText(RecordSealedPrompt)
+            WriteBoard(Scorpio.Status, ArchiveSealGuide())
         else if (WitnessesRevealed = WitnessOrder.Length):
+            for (Button : array{Scorpio.Moon, Scorpio.Tide, Scorpio.Root}):
+                Button.SetInteractionText(WitnessesReadyPrompt)
             WriteBoard(Scorpio.Status, WitnessesReady)
         else if (WitnessesRevealed = 1):
             WriteBoard(Scorpio.Status, WitnessesMoon)
         else:
             WriteBoard(Scorpio.Status, WitnessesNone)
+
+    ArchiveSealGuide() : message =
+        if (not ExpertBridge?, not VaultPageReceived?):
+            return ArchivePendingVaultLedger
+        return ArchiveSealed
 
     CheckPair(Actor : agent, WaitingForPartner : message) : void =
         if (not Ready? or PairCleared?):
