@@ -1,19 +1,33 @@
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
+using { /Verse.org/Simulation/Tags }
 using { /Verse.org/Verse }
+
+ophiuchus_day_readrelief := class(tag){}
+ophiuchus_day_turn := class(tag){}
+ophiuchus_day_seal := class(tag){}
+ophiuchus_day_incoming := class(tag){}
+ophiuchus_day_status := class(tag){}
+ophiuchus_night_readrelief := class(tag){}
+ophiuchus_night_turn := class(tag){}
+ophiuchus_night_seal := class(tag){}
+ophiuchus_night_incoming := class(tag){}
+ophiuchus_night_status := class(tag){}
+ophiuchus_sanctuarybarrier := class(tag){}
+ophiuchus_finishrun := class(tag){}
 
 ophiuchus_console := class<concrete>():
     @editable
-    ReadRelief : button_device = button_device{}
+    var ReadRelief : button_device = button_device{}
     @editable
-    Turn : button_device = button_device{}
+    var Turn : button_device = button_device{}
     @editable
-    Seal : button_device = button_device{}
+    var Seal : button_device = button_device{}
     @editable
-    Incoming : billboard_device = billboard_device{}
+    var Incoming : billboard_device = billboard_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     # Optional selection lamps in Sun, Moon, Star order.
     @editable
     MarkLamps : []customizable_light_device = array{}
@@ -58,14 +72,14 @@ house_of_twelve_ophiuchus := class(creative_device):
     @editable
     NightTail : ophiuchus_console = ophiuchus_console{}
     @editable
-    Feedback : hud_message_device = hud_message_device{}
+    var Feedback : hud_message_device = hud_message_device{}
     @editable
-    SanctuaryBarrier : barrier_device = barrier_device{}
+    var SanctuaryBarrier : barrier_device = barrier_device{}
     # Optional leaves in left, right order as seen from the Court.
     @editable
     SanctuaryLeaves : []creative_prop = array{}
     @editable
-    FinishRun : button_device = button_device{}
+    var FinishRun : button_device = button_device{}
     @editable
     EndRun : end_game_device = end_game_device{}
     @editable
@@ -84,7 +98,36 @@ house_of_twelve_ophiuchus := class(creative_device):
     RoundStopped : event(logic) = event(logic){}
     var Subscriptions : []cancelable = array{}
 
+    BindTaggedDevices() : void =
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_day_readrelief), Bound := button_device[ObjectRef]):
+            set DayHead.ReadRelief = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_day_turn), Bound := button_device[ObjectRef]):
+            set DayHead.Turn = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_day_seal), Bound := button_device[ObjectRef]):
+            set DayHead.Seal = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_day_incoming), Bound := billboard_device[ObjectRef]):
+            set DayHead.Incoming = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_day_status), Bound := billboard_device[ObjectRef]):
+            set DayHead.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_night_readrelief), Bound := button_device[ObjectRef]):
+            set NightTail.ReadRelief = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_night_turn), Bound := button_device[ObjectRef]):
+            set NightTail.Turn = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_night_seal), Bound := button_device[ObjectRef]):
+            set NightTail.Seal = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_night_incoming), Bound := billboard_device[ObjectRef]):
+            set NightTail.Incoming = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_night_status), Bound := billboard_device[ObjectRef]):
+            set NightTail.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_feedback), Bound := hud_message_device[ObjectRef]):
+            set Feedback = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_sanctuarybarrier), Bound := barrier_device[ObjectRef]):
+            set SanctuaryBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(ophiuchus_finishrun), Bound := button_device[ObjectRef]):
+            set FinishRun = Bound
+
     OnBegin<override>()<suspends> : void =
+        BindTaggedDevices()
         StopRound()
         set Head = ophiuchus_alignment{}
         set Tail = ophiuchus_alignment{}

@@ -1,21 +1,42 @@
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
+using { /Verse.org/Simulation/Tags }
 using { /Verse.org/Verse }
+
+pair4_cancer_send := class(tag){}
+pair4_cancer_codex := class(tag){}
+pair4_cancer_inlet := class(tag){}
+pair4_cancer_drain := class(tag){}
+pair4_cancer_sealcistern := class(tag){}
+pair4_cancer_status := class(tag){}
+pair4_cancer_exitbarrier := class(tag){}
+pair4_capricorn_send := class(tag){}
+pair4_capricorn_codex := class(tag){}
+pair4_capricorn_iron := class(tag){}
+pair4_capricorn_tin := class(tag){}
+pair4_capricorn_lead := class(tag){}
+pair4_capricorn_ridge := class(tag){}
+pair4_capricorn_scree := class(tag){}
+pair4_capricorn_hoist := class(tag){}
+pair4_capricorn_status := class(tag){}
+pair4_capricorn_exitbarrier := class(tag){}
+pair4_sigils := class(tag){}
+pair4_stagecleared := class(tag){}
 
 tide_cistern_devices := class<concrete>():
     @editable
     Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
     @editable
-    Inlet : button_device = button_device{}
+    var Inlet : button_device = button_device{}
     @editable
-    Drain : button_device = button_device{}
+    var Drain : button_device = button_device{}
     @editable
-    SealCistern : button_device = button_device{}
+    var SealCistern : button_device = button_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
     # Optional lights from level zero to level five, in gauge order.
@@ -30,21 +51,21 @@ summit_winch_devices := class<concrete>():
     @editable
     Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
     @editable
-    Iron : button_device = button_device{}
+    var Iron : button_device = button_device{}
     @editable
-    Tin : button_device = button_device{}
+    var Tin : button_device = button_device{}
     @editable
-    Lead : button_device = button_device{}
+    var Lead : button_device = button_device{}
     @editable
-    Ridge : button_device = button_device{}
+    var Ridge : button_device = button_device{}
     @editable
-    Scree : button_device = button_device{}
+    var Scree : button_device = button_device{}
     @editable
-    Hoist : button_device = button_device{}
+    var Hoist : button_device = button_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
     # Optional lights in Iron, Tin, Lead order at the weight racks.
@@ -101,11 +122,11 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     @editable
     Capricorn : summit_winch_devices = summit_winch_devices{}
     @editable
-    Feedback : hud_message_device = hud_message_device{}
+    var Feedback : hud_message_device = hud_message_device{}
     @editable
-    Sigils : tracker_device = tracker_device{}
+    var Sigils : tracker_device = tracker_device{}
     @editable
-    StageCleared : trigger_device = trigger_device{}
+    var StageCleared : trigger_device = trigger_device{}
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
     @editable
@@ -138,7 +159,50 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     var PairCleared : logic = false
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
+    BindTaggedDevices() : void =
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_cancer_send), Bound := button_device[ObjectRef]):
+            set Cancer.Bridge.Send = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_cancer_codex), Bound := billboard_device[ObjectRef]):
+            set Cancer.Bridge.Incoming = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_cancer_inlet), Bound := button_device[ObjectRef]):
+            set Cancer.Inlet = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_cancer_drain), Bound := button_device[ObjectRef]):
+            set Cancer.Drain = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_cancer_sealcistern), Bound := button_device[ObjectRef]):
+            set Cancer.SealCistern = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_cancer_status), Bound := billboard_device[ObjectRef]):
+            set Cancer.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_cancer_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Cancer.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_send), Bound := button_device[ObjectRef]):
+            set Capricorn.Bridge.Send = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_codex), Bound := billboard_device[ObjectRef]):
+            set Capricorn.Bridge.Incoming = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_iron), Bound := button_device[ObjectRef]):
+            set Capricorn.Iron = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_tin), Bound := button_device[ObjectRef]):
+            set Capricorn.Tin = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_lead), Bound := button_device[ObjectRef]):
+            set Capricorn.Lead = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_ridge), Bound := button_device[ObjectRef]):
+            set Capricorn.Ridge = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_scree), Bound := button_device[ObjectRef]):
+            set Capricorn.Scree = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_hoist), Bound := button_device[ObjectRef]):
+            set Capricorn.Hoist = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_status), Bound := billboard_device[ObjectRef]):
+            set Capricorn.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_capricorn_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Capricorn.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_feedback), Bound := hud_message_device[ObjectRef]):
+            set Feedback = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_sigils), Bound := tracker_device[ObjectRef]):
+            set Sigils = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair4_stagecleared), Bound := trigger_device[ObjectRef]):
+            set StageCleared = Bound
+
     OnBegin<override>()<suspends> : void =
+        BindTaggedDevices()
         StopRound()
         Revision := ExitFlow.RoundRevision
         ResetPuzzle()

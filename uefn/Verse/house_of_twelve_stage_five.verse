@@ -1,21 +1,39 @@
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
+using { /Verse.org/Simulation/Tags }
 using { /Verse.org/Verse }
+
+pair5_leo_send := class(tag){}
+pair5_leo_codex := class(tag){}
+pair5_leo_mirror := class(tag){}
+pair5_leo_lens := class(tag){}
+pair5_leo_focus := class(tag){}
+pair5_leo_status := class(tag){}
+pair5_leo_exitbarrier := class(tag){}
+pair5_aquarius_send := class(tag){}
+pair5_aquarius_codex := class(tag){}
+pair5_aquarius_vent := class(tag){}
+pair5_aquarius_flume := class(tag){}
+pair5_aquarius_prime := class(tag){}
+pair5_aquarius_status := class(tag){}
+pair5_aquarius_exitbarrier := class(tag){}
+pair5_sigils := class(tag){}
+pair5_stagecleared := class(tag){}
 
 sun_gallery_devices := class<concrete>():
     @editable
     Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
     @editable
-    Mirror : button_device = button_device{}
+    var Mirror : button_device = button_device{}
     @editable
-    Lens : button_device = button_device{}
+    var Lens : button_device = button_device{}
     @editable
-    Focus : button_device = button_device{}
+    var Focus : button_device = button_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
     # Optional lights in East, Zenith, West order.
@@ -35,15 +53,15 @@ windwell_devices := class<concrete>():
     @editable
     Bridge : zodiac_codex_console_devices = zodiac_codex_console_devices{}
     @editable
-    Vent : button_device = button_device{}
+    var Vent : button_device = button_device{}
     @editable
-    Flume : button_device = button_device{}
+    var Flume : button_device = button_device{}
     @editable
-    Prime : button_device = button_device{}
+    var Prime : button_device = button_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
     # Optional lights in Low, Middle, High order.
@@ -104,11 +122,11 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     @editable
     Aquarius : windwell_devices = windwell_devices{}
     @editable
-    Feedback : hud_message_device = hud_message_device{}
+    var Feedback : hud_message_device = hud_message_device{}
     @editable
-    Sigils : tracker_device = tracker_device{}
+    var Sigils : tracker_device = tracker_device{}
     @editable
-    StageCleared : trigger_device = trigger_device{}
+    var StageCleared : trigger_device = trigger_device{}
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
     @editable
@@ -140,7 +158,44 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
     var PairCleared : logic = false
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
+    BindTaggedDevices() : void =
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_leo_send), Bound := button_device[ObjectRef]):
+            set Leo.Bridge.Send = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_leo_codex), Bound := billboard_device[ObjectRef]):
+            set Leo.Bridge.Incoming = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_leo_mirror), Bound := button_device[ObjectRef]):
+            set Leo.Mirror = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_leo_lens), Bound := button_device[ObjectRef]):
+            set Leo.Lens = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_leo_focus), Bound := button_device[ObjectRef]):
+            set Leo.Focus = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_leo_status), Bound := billboard_device[ObjectRef]):
+            set Leo.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_leo_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Leo.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_aquarius_send), Bound := button_device[ObjectRef]):
+            set Aquarius.Bridge.Send = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_aquarius_codex), Bound := billboard_device[ObjectRef]):
+            set Aquarius.Bridge.Incoming = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_aquarius_vent), Bound := button_device[ObjectRef]):
+            set Aquarius.Vent = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_aquarius_flume), Bound := button_device[ObjectRef]):
+            set Aquarius.Flume = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_aquarius_prime), Bound := button_device[ObjectRef]):
+            set Aquarius.Prime = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_aquarius_status), Bound := billboard_device[ObjectRef]):
+            set Aquarius.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_aquarius_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Aquarius.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_feedback), Bound := hud_message_device[ObjectRef]):
+            set Feedback = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_sigils), Bound := tracker_device[ObjectRef]):
+            set Sigils = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair5_stagecleared), Bound := trigger_device[ObjectRef]):
+            set StageCleared = Bound
+
     OnBegin<override>()<suspends> : void =
+        BindTaggedDevices()
         StopRound()
         Revision := ExitFlow.RoundRevision
         ResetPuzzle()

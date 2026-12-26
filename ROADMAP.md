@@ -479,6 +479,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current Verse in UEFN and complete both Stage 1 solve orders with two players and a reconnect. Then place the remaining paired rooms and the Court, wire the gate tags and receivers, and verify full-wing play from zero to twelve sigils in Fortnite.
 - **Overall completion** 10% of the Zodiac release roadmap. The full tagged build has local verification. The native record includes Stage 1 Easy solo and a script-assisted Stage 3 Easy clear to six sigils. Live Stage 1 co-op remains the next milestone.
 
+## Puzzle device wiring for the final three pairs
+
+- **Completed** Added 69 tagged puzzle references across Cancer and Capricorn, Leo and Aquarius, Virgo and Pisces, and the Serpent Court. The editor assignment sheet now checks 126 puzzle references against the placed device types. Local solo and co-op runs used the new tags to clear all six pairs and finish Ophiuchus on Easy, Intermediate, and Expert. Blender verified the gate and portal placements.
+- **Next** Compile the updated Verse in the native UEFN project. Record both Stage 1 co-op solve orders and a reconnect, then assemble Cancer and Capricorn and verify the route from six to eight sigils in Fortnite. Use the same assignment sheet to place Leo through the Serpent Court in the following builds.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 co-op acceptance in Fortnite remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
