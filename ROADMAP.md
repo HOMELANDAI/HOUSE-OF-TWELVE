@@ -527,6 +527,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current Verse in UEFN and verify both Stage 1 co-op solve orders and a reconnect in Fortnite. In the linked build, verify the Serpent Court at twelve sigils, including both seals, the spotlight reset, and the cooperative Finish Run.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Stage 1 co-op acceptance capture
+
+- **Completed** Added an optional Stage 1 log for seals, wing assignments, rejected inputs, and the shared sigil count. Local tests exercised both solve orders, the tagged campaign tracker, mid-pair and post-clear reconnects, and an initially empty round. The private import kits include a log checker for those four acceptance checks.
+- **Next** Compile in UEFN and record a private two-player Easy session in Fortnite. Capture both seal orders, the disconnects and rejoins, and both players' HUD and exits. Check the reconnect after a clear and an initially empty round.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

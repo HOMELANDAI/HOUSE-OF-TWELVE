@@ -1,5 +1,6 @@
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
+using { /UnrealEngine.com/Temporary/Diagnostics }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
 
@@ -26,6 +27,9 @@ pair1_libra_exitbarrier := class(tag){}
 pair1_feedback := class(tag){}
 pair1_sigils := class(tag){}
 pair1_stagecleared := class(tag){}
+
+stage_one_playtest_channel := class(log_channel){}
+StageOnePlaytestLog : log = log{Channel := stage_one_playtest_channel}
 
 cold_forge_devices := class<concrete>():
     @editable
@@ -183,6 +187,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     SoloTeam : []house_of_twelve_solo_team = array{}
     @editable
     Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
+    @editable
+    LogPlaytestEvents : logic = false
 
     PairNumber : int = 1
     Weekdays : []message = array{MondayName, TuesdayName, WednesdayName, ThursdayName, FridayName, SaturdayName, SundayName}
@@ -313,6 +319,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             Libra.SealScales.InteractedWithEvent.Subscribe(SealScales)
         }
         set Ready = true
+        RecordPlaytestEvent("ready")
         AnnounceWingAssignments()
 
     OnEnd<override>() : void =
@@ -398,10 +405,36 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             Notify(Member, StageOneExitsOpening)
         else:
             AnnounceWingAssignments()
+        RecordPlaytestEvent("joined")
 
     OnPlayerRemoved(Member : player) : void =
         Wings.Remove(Member)
         AnnounceWingAssignments()
+        RecordPlaytestEvent("left")
+
+    PlaytestFlag(Value : logic) : int =
+        if (Value?):
+            return 1
+        0
+
+    RecordPlaytestEvent(EventName : string) : void =
+        if (LogPlaytestEvents?, Ready?):
+            var Tracker : tracker_device = Sigils
+            if (Progression := Campaign[0]):
+                set Tracker = Progression.ActiveSigils
+            var Mode : string = "easy"
+            if (ExpertBridge?):
+                set Mode = "expert"
+            else if (AriesStudy?, LibraStudy?):
+                set Mode = "intermediate"
+            Revision := RoundRevision
+            DayPresent := PlaytestFlag(logic{Wings.Day?})
+            NightPresent := PlaytestFlag(logic{Wings.Night?})
+            AriesSealed := PlaytestFlag(ForgeSolved)
+            LibraSealed := PlaytestFlag(ScalesSolved)
+            Pages := PlaytestFlag(ForgePageReceived) + PlaytestFlag(ScalesPageReceived)
+            Total := Tracker.GetValue()
+            StageOnePlaytestLog.Print("HOT_STAGE1_V1 round={Revision} event={EventName} mode={Mode} day={DayPresent} night={NightPresent} aries={AriesSealed} libra={LibraSealed} pages={Pages} sigils={Total}")
 
     AnnounceWingAssignments() : void =
         if (not Ready? or StageSolved? or ExitsOpening?):
@@ -671,10 +704,12 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             ResetForge()
             Notify(Actor, WrongDrum)
             FireCues(Aries.ExtinguishedCues, Actor)
+            RecordPlaytestEvent("wrong_drum")
         else:
             set ForgeSolved = true
             UpdateForgeStatus()
             FireCues(Aries.SealCues, Actor)
+            RecordPlaytestEvent("aries_sealed")
             CheckStage(Actor, AriesSealGuide())
 
     ResetForge() : void =
@@ -735,12 +770,14 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             return
         if (LeftWeight <> RightWeight):
             Notify(Actor, ScalesUneven)
+            RecordPlaytestEvent("uneven_scales")
         else if (LeftWeight + RightWeight <> RequiredCopperTotal):
             Notify(Actor, ScalesWrongTotal)
         else:
             set ScalesSolved = true
             UpdateScalesStatus()
             FireCues(Libra.SealCues, Actor)
+            RecordPlaytestEvent("libra_sealed")
             CheckStage(Actor, LibraSealGuide())
 
     UpdateScalesStatus() : void =
@@ -804,6 +841,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         else:
             Sigils.SetValue(2)
 
+        RecordPlaytestEvent("cleared")
         Feedback.Show(StageOneCleared, ?DisplayTime := 8.0)
         if (Present := Recipient?):
             StageCleared.Trigger(Present)
