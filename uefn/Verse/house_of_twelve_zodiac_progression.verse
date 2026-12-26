@@ -8,6 +8,8 @@ pair1_dayentrance := class(tag){}
 pair1_nightentrance := class(tag){}
 pair2_dayentrance := class(tag){}
 pair2_nightentrance := class(tag){}
+pair3_dayentrance := class(tag){}
+pair3_nightentrance := class(tag){}
 
 zodiac_pair_entrances := class<concrete>():
     @editable
@@ -37,7 +39,7 @@ zodiac_resume_controls := class<concrete>():
     ResumeButton : button_device = button_device{}
     @editable
     Status : billboard_device = billboard_device{}
-    # Reuse the five onward receivers for Stages 2 through 6, then the Serpent Court receiver.
+    # Use the next-pair receivers in order. The full wing adds the Serpent Court last.
     @editable
     Arrivals : []teleporter_device = array{}
     # Reuse the Stage 1 puzzle HUD for the personal arrival message.
@@ -68,6 +70,7 @@ CampaignResumeWaiting<localizes> : message = "BEFORE YOU START\nChoose a difficu
 CampaignResumeFirstPair<localizes> : message = "CURRENT CHAMBERS\nAries and Libra"
 CampaignResumeUnavailable<localizes> : message = "RESUME UNAVAILABLE\nUse the chamber passages."
 CampaignResumeDestination<localizes>(Destination : string) : message = "RESUME AT\n{Destination}"
+CampaignResumePreviewComplete<localizes>(Count : int) : message = "PREVIEW COMPLETE\n{Count} sigils collected"
 ResumeTaurusScorpio<localizes> : message = "Taurus and Scorpio"
 ResumeGeminiSagittarius<localizes> : message = "Gemini and Sagittarius"
 ResumeCancerCapricorn<localizes> : message = "Cancer and Capricorn"
@@ -159,6 +162,15 @@ house_of_twelve_zodiac_progression := class(creative_device):
                     zodiac_pair_entrances{DayEntrance := Aries, NightEntrance := Libra},
                     zodiac_pair_entrances{DayEntrance := Taurus, NightEntrance := Scorpio}
                 }
+                DayThree := TaggedEntrance(pair3_dayentrance)
+                NightThree := TaggedEntrance(pair3_nightentrance)
+                if (Gemini := DayThree?, Sagittarius := NightThree?):
+                    set ActivePairs = ActivePairs + array{zodiac_pair_entrances{DayEntrance := Gemini, NightEntrance := Sagittarius}}
+                else:
+                    if (DayGate := DayThree?):
+                        DayGate.Enable()
+                    if (NightGate := NightThree?):
+                        NightGate.Enable()
                 set ActiveSigils = Tracker
                 ActiveSigils.SetTitleText(CampaignSigilTitle)
                 return true
@@ -205,7 +217,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
                 SetUpDifficulty(Controls)
             else:
                 LockDifficulty()
-            if (Controls := ResumeControls[0], Controls.Arrivals.Length = PairCount):
+            ExpectedArrivals := ResumeArrivalCount()
+            if (Controls := ResumeControls[0], Controls.Arrivals.Length = ExpectedArrivals):
                 SetUpArrivals(Controls)
         else:
             Print("House of Twelve progression needs six configured Zodiac pairs.")
@@ -301,6 +314,11 @@ house_of_twelve_zodiac_progression := class(creative_device):
             Controls.Status.SetText(CampaignDifficultyChoice(Localize(Name), Evidence))
         Controls.Status.UpdateDisplay()
 
+    ResumeArrivalCount() : int =
+        if (ActivePairs.Length = PairCount):
+            return PairCount
+        return ActivePairs.Length - 1
+
     SetUpArrivals(Controls : zodiac_resume_controls) : void =
         Controls.ResumeButton.SetInteractionText(CampaignResumePrompt)
         ResumeInput := Controls.ResumeButton.InteractedWithEvent.Subscribe(ResumeRun)
@@ -315,12 +333,15 @@ house_of_twelve_zodiac_progression := class(creative_device):
         if (Controls := ResumeControls[0]):
             Controls.ResumeButton.Disable()
             var Status : message = CampaignResumeWaiting
-            if (not Ready? or Controls.Arrivals.Length <> PairCount):
+            ExpectedArrivals := ResumeArrivalCount()
+            if (not Ready? or Controls.Arrivals.Length <> ExpectedArrivals):
                 set Status = CampaignResumeUnavailable
             else if (DifficultyLocked?):
                 set Status = CampaignResumeFirstPair
                 Index := CompletedPairs - 1
-                if (Destination := Destinations[Index]):
+                if (Index = ExpectedArrivals):
+                    set Status = CampaignResumePreviewComplete(CompletedPairs * SigilsPerPair)
+                else if (Controls.Arrivals[Index], Destination := Destinations[Index]):
                     set Status = CampaignResumeDestination(Localize(Destination.Pair))
                     Controls.ResumeButton.Enable()
             Controls.Status.SetText(Status)
@@ -330,7 +351,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
         # A completed pair opens the next foyer. At twelve sigils the last receiver is in the Court.
         if (Ready?, DifficultyLocked?, Member := player[Actor], Controls := ResumeControls[0]):
             Index := CompletedPairs - 1
-            if (Controls.Arrivals.Length = PairCount, Arrival := Controls.Arrivals[Index]):
+            ExpectedArrivals := ResumeArrivalCount()
+            if (Controls.Arrivals.Length = ExpectedArrivals, Arrival := Controls.Arrivals[Index]):
                 for (Present : GetPlayspace().GetPlayers()):
                     if (Present = Member):
                         Arrival.Teleport(Member)
@@ -338,7 +360,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
 
     AnnounceArrival(Actor : agent, Index : int) : void =
         # The older arrivals remain usable for backtracking.
-        if (not Ready? or not DifficultyLocked? or CompletedPairs <> Index + 1):
+        ExpectedArrivals := ResumeArrivalCount()
+        if (not Ready? or not DifficultyLocked? or CompletedPairs <> Index + 1 or Index >= ExpectedArrivals):
             return
         if (Member := player[Actor], Controls := ResumeControls[0], Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
             Players := GetPlayspace().GetPlayers()

@@ -89,6 +89,8 @@ LanternsWrong<localizes> : message = "The beams remain apart. Check which twin t
 MeridianWrong<localizes> : message = "The sighting is out of alignment. Check the Archer's metal and element."
 GeminiSealed<localizes> : message = "Gemini sigil set. Both exits open when Sagittarius seals the sighting."
 SagittariusSealed<localizes> : message = "Sagittarius sigil set. Both exits open when Gemini joins the lanterns."
+GeminiCompleteStatus<localizes> : message = "Gemini sigil set. Both exits are open."
+SagittariusCompleteStatus<localizes> : message = "Sagittarius sigil set. Both exits are open."
 
 house_of_twelve_stage_three := class(creative_device, codex_study_host):
     @editable
@@ -404,6 +406,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         set PairCleared = true
         Gemini.ExitBarrier.Disable()
         Sagittarius.ExitBarrier.Disable()
+        WriteZodiacBoard(Gemini.Status, GeminiCompleteStatus)
+        WriteZodiacBoard(Sagittarius.Status, SagittariusCompleteStatus)
         Feedback.Show(StageThreeCleared, ?DisplayTime := 8.0)
         TriggerZodiacClear(StageCleared, Recipient)
 

@@ -460,6 +460,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the update in UEFN and complete Stage 1 Easy co-op with both seal orders and a mid-pair reconnect. Then install both pairs' difficulty fixtures in the tagged preview and verify the labels, folios, and relays in Fortnite.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo and the linked Stage 2 Easy preview have recorded Fortnite clears. Live Stage 1 co-op acceptance is pending.
 
+## Gemini and Sagittarius preview integration
+
+- **Completed** Added the third pair to the tagged UEFN preview. Gemini and Sagittarius unlock at 4/6 sigils, and both status boards confirm when the passages open at 6/6. The foyer console resumes at each installed pair and disables after the preview clears. Local solo and co-op runs passed all three difficulties, a Stage 3 reconnect, both preview lengths, and the full twelve-sigil campaign. Blender checked the Stage 2 and Stage 3 portal approaches.
+- **Next** Build the current Verse in UEFN, complete Stage 1 co-op in both solve orders, and connect the Gemini and Sagittarius shell, barriers, and portals. Verify the six-sigil route and the Stage 3 reconnect from the Fortnite player camera.
+- **Overall completion** 10% of the Zodiac release roadmap. The third-pair integration passed local tests. Live Stage 1 co-op remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
