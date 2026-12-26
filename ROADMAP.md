@@ -345,7 +345,8 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 ## Native Stage 1 tracker and solo logic report
 
 - **Completed** Opened the HouseOfTwelve island in UEFN 44.10 and tested the Easy pair on a private Fortnite server. A temporary test invoked the existing button handlers with a live solo player. It checked both Codex transfers, Aries-first and Libra-first clears, wrong-drum and uneven-scale recovery, zero sigils after reset, and exactly two sigils after each clear, including repeat inputs. The first run found a completed tracker that survived the puzzle reset. The rerun passed after explicitly resetting and reassigning the tracker. The standalone award now sets the shared total, and a player joining after the clear receives that total.
-- **Next** Walk the standard build and verify the physical prompts, both exits, and the fresh-round HUD. Clear with a second Fortnite account, including a disconnect and rejoin mid-pair, before connecting Taurus and Scorpio. The standard build includes rule text on both existing status boards for this native blockout.
+- **Regular build** Removed the temporary test and confirmed a fresh Fortnite start at 0/2. Walked into the Cold Forge and verified the locked exit, the weekday prompt, and the missing-Codex-page response from a physical button press. Reoriented all four native billboards into the chambers and lowered them below the room titles. The status boards include the two lock rules.
+- **Next** Complete a player-driven walkthrough of both chambers and exits. Clear with a second Fortnite account, including a disconnect and rejoin mid-pair, before connecting Taurus and Scorpio.
 - **Overall completion** 10%. The solo logic test exercised real Verse devices in Fortnite. Full player-driven solo and co-op acceptance, including the physical room interactions, is pending.
 
 ## Stage 1 zodiac reliefs report
