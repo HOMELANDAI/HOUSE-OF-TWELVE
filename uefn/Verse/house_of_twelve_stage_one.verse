@@ -206,6 +206,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     var ScalesSolved : logic = false
     var ExitsOpening : logic = false
     var StageSolved : logic = false
+    var StandaloneTrackerReset : logic = false
     var AriesStudy : ?zodiac_codex_study = false
     var LibraStudy : ?zodiac_codex_study = false
     var ExpertBridge : ?zodiac_expert_bridge = false
@@ -282,7 +283,9 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
             if (Campaign.Length = 0):
+                Sigils.Reset(Member)
                 Sigils.Assign(Member)
+                set StandaloneTrackerReset = true
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
         if (Revision <> RoundRevision):
             return
@@ -319,6 +322,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     StopRound() : void =
         set Ready = false
         set ExitsOpening = false
+        set StandaloneTrackerReset = false
         set RoundRevision = RoundRevision + 1
         RoundStopped.Signal(true)
         if (Motion := ScaleMotion?):
@@ -337,10 +341,6 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             set ExpertBridge = false
 
     ResetPuzzle() : void =
-        if (Campaign.Length = 0):
-            for (Member : GetPlayspace().GetPlayers()):
-                Sigils.Reset(Member)
-                Sigils.Assign(Member)
         set ForgePageReceived = false
         set ScalesPageReceived = false
         set WeekdayIndex = 0
@@ -384,6 +384,10 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     OnPlayerAdded(Member : player) : void =
         Wings.Assign(Member)
         if (Campaign.Length = 0):
+            # Reset requires a player, so an empty round waits for its first arrival.
+            if (not StandaloneTrackerReset?):
+                Sigils.Reset(Member)
+                set StandaloneTrackerReset = true
             Sigils.Assign(Member)
             if (StageSolved?):
                 Sigils.SetValue(2)

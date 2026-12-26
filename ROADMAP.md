@@ -429,6 +429,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Complete the Stage 1 two-player Fortnite test with both seal orders and a mid-pair reconnect. Then connect Taurus and Scorpio. Verify the pickup prompts, reel sequence, and return to the foyer in the full-wing playtest.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed in Fortnite. The next milestone requires live two-player acceptance.
 
+## Stage 1 empty-round Tracker report
+
+- **Completed** Fixed the standalone Stage 1 Tracker for rounds that start before a player arrives. The first arrival resets the previous clear to 0/2. Later joins keep the current total. Local tests passed with a returning or new first player, both seal orders, and a reconnect before and after the clear. Six full-wing replays passed locally. Blender rechecked the planned spawn, barrier, and portal routes.
+- **Next** Compile the updated Verse in UEFN and run the private Stage 1 Fortnite co-op test. Record the retained Codex pages and first seal through each reconnect and the two-sigil award after the second seal. Connect Taurus and Scorpio once Stage 1 passes.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed in Fortnite. The Tracker fix has local verification. Live two-player acceptance is pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
