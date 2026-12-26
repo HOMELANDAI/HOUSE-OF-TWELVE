@@ -491,6 +491,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current build in UEFN and record both Stage 1 co-op solve orders and a reconnect. Assemble Cancer and Capricorn with the new cistern props, then verify the six-to-eight-sigil route and reset the filled basin in Fortnite.
 - **Overall completion** 10% of the Zodiac release roadmap. Live Stage 1 co-op acceptance remains the next milestone.
 
+## Summit Winch feedback
+
+- **Completed** Built a turning drum and rising load for Capricorn's accepted hoist. Local tests verified simultaneous movement, a refused-move recovery, and resets before and during travel. Blender checked both pivots, the full motion path, the player approach, and all 34 Stage 4 collision hulls.
+- **Next** Compile in the native UEFN project and record both Stage 1 co-op solve orders and a reconnect. Assemble the updated Stage 4 room, then play Cancer and Capricorn from six to eight sigils in Fortnite. Verify the hoist and both lowered poses after a fresh round.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

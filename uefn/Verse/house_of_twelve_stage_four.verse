@@ -80,6 +80,11 @@ summit_winch_devices := class<concrete>():
     # Optional lights in Ridge, Scree order at the anchor map.
     @editable
     AnchorLamps : []customizable_light_device = array{}
+    # Place the two props in their lowered poses with the drum's local Y along the axle.
+    @editable
+    WinchDrum : []creative_prop = array{}
+    @editable
+    WinchLoad : []creative_prop = array{}
     @editable
     Study : []stage_one_study_devices = array{}
     @editable
@@ -150,6 +155,9 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     LeadIndex : int = 3
     Paths : []message = array{StageFourUnset, SummitRidge, SummitScree}
     RidgeIndex : int = 1
+    HoistTurnDegrees : float = -120.0
+    HoistLiftCm : float = 68.0
+    HoistSeconds : float = 0.95
 
     var Wings : zodiac_wing_roster = zodiac_wing_roster{}
     var Ready : logic = false
@@ -167,6 +175,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     var PairCleared : logic = false
     var GaugePointerHome : []zodiac_prop_pose = array{}
     var WaterSurfaceHome : []zodiac_prop_pose = array{}
+    var WinchDrumHome : []zodiac_prop_pose = array{}
+    var WinchLoadHome : []zodiac_prop_pose = array{}
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     BindTaggedDevices() : void =
@@ -219,6 +229,10 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
             set GaugePointerHome = CaptureZodiacPropPoses(Cancer.GaugePointer)
         if (WaterSurfaceHome.Length = 0):
             set WaterSurfaceHome = CaptureZodiacPropPoses(Cancer.WaterSurface)
+        if (WinchDrumHome.Length = 0):
+            set WinchDrumHome = CaptureZodiacPropPoses(Capricorn.WinchDrum)
+        if (WinchLoadHome.Length = 0):
+            set WinchLoadHome = CaptureZodiacPropPoses(Capricorn.WinchLoad)
         ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
@@ -291,6 +305,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         Capricorn.Scree.SetInteractionText(BraceScreePrompt)
         Capricorn.Hoist.SetInteractionText(HoistWinchPrompt)
         RefreshCistern()
+        RestoreZodiacPropPoses(WinchDrumHome)
+        RestoreZodiacPropPoses(WinchLoadHome)
         RefreshSummit()
 
     PrepareEvidence(Mode : stage_one_difficulty) : logic =
@@ -499,9 +515,34 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
             Controls := array{Capricorn.Iron, Capricorn.Tin, Capricorn.Lead, Capricorn.Ridge, Capricorn.Scree, Capricorn.Hoist}
             SetZodiacControlPrompts(Controls, WinchHoistedPrompt)
             WriteZodiacBoard(Capricorn.Status, CapricornSealed)
+            if (WinchDrumHome.Length > 0 or WinchLoadHome.Length > 0):
+                Revision := ExitFlow.RoundRevision
+                spawn{AnimateSummitWinch(Revision)}
             CheckPair(Actor, BridgeSealGuide(ToCancer, CapricornSealed))
         else:
             Notify(Actor, SummitWrong)
+
+    AnimateSummitWinch(Revision : int)<suspends> : void =
+        if (Revision = ExitFlow.RoundRevision):
+            race:
+                ExitFlow.RoundStopped.Await()
+                AnimateWinchParts(Revision)
+
+    AnimateWinchParts(Revision : int)<suspends> : void =
+        sync:
+            MoveWinchParts(WinchDrumHome, 0.0, HoistTurnDegrees, Revision)
+            MoveWinchParts(WinchLoadHome, HoistLiftCm, 0.0, Revision)
+
+    MoveWinchParts(Poses : []zodiac_prop_pose, Lift : float, Angle : float, Revision : int)<suspends> : void =
+        for (Pose : Poses):
+            Part := Pose.Prop
+            if (Revision = ExitFlow.RoundRevision, Part.IsValid[]):
+                Destination := Pose.Rest.Translation + vector3{Z := Lift}
+                Orientation := Pose.Rest.Rotation.ApplyLocalRotationY(DegreesToRadians(Angle))
+                Result := Part.MoveTo(Destination, Orientation, HoistSeconds)
+                if (Result = move_to_result.WillNotReachDestination, Revision = ExitFlow.RoundRevision, Part.IsValid[]):
+                    if (Part.TeleportTo[Destination, Orientation]):
+                        Part.Show()
 
     RefreshSummit() : void =
         SetStageFourLamp(Capricorn.WeightLamps, WeightIndex - 1)
