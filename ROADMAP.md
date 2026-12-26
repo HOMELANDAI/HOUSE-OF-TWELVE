@@ -563,6 +563,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current Verse in UEFN and verify both Stage 1 co-op solve orders and a mid-pair reconnect in Fortnite. Use the campaign trace and Fortnite victory capture for each later full-wing run.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Native Verse installation kit
+
+- **Completed** Added a Verse installer to both UEFN import kits. It previews changes, backs up existing project sources before replacement, and verifies the installed bytes. Local project fixtures covered all 28 files, repeated imports, duplicate source detection, and rollback on a write failure.
+- **Next** Apply the verified Verse kit to the native `HouseOfTwelve` project, build Verse in UEFN, and verify both Stage 1 co-op solve orders and a mid-pair reconnect in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
