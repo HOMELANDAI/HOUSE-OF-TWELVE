@@ -330,6 +330,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, import Stage 1, and compile Verse. Run the solo Fortnite test first. On Intermediate, check that both folios become visible and collectible after the records, including after a same-session restart. Run co-op after solo passes.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
 
+## Stage 1 limestone report
+
+- **Completed** Built original limestone for the foyer and both Stage 1 chambers. The UEFN kit includes three tileable 1024 × 1024 maps for color, surface relief, and roughness. Blender verified the wall finish against the installed lights, the existing placements, and the collision proxies. The private lighting guide records the material settings and the exact mesh slot.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, import the Stage 1 rooms and limestone maps, and compile Verse. In the solo Fortnite test, check the stone courses and the rule plates under both wings' lighting before testing with a second player.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
