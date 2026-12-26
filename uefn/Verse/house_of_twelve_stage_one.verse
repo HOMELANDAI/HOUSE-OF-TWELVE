@@ -113,7 +113,10 @@ ZodiacExpertDirections<localizes> : message = "Solve both registers. Send a brid
 StageOneSolo<localizes> : message = "Solo. Use the foyer to reach both wings."
 StageOneDay<localizes> : message = "Day Wing. Enter the Cold Forge."
 StageOneNight<localizes> : message = "Night Wing. Enter the Hall of Scales."
-StageOneOpeningGuide<localizes>(WingGuide : string, EvidenceGuide : string) : message = "{WingGuide}\n{EvidenceGuide}"
+StageOnePlayerGuide<localizes>(WingGuide : string, EvidenceGuide : string) : message = "{WingGuide}\n{EvidenceGuide}"
+StageOneReadCodex<localizes> : message = "Read the Codex board and use the lock controls."
+StageOneSendSignal<localizes> : message = "Both registers are sealed. Send your bridge signal."
+StageOneSoloCluesReady<localizes> : message = "Both bridge clues are ready. Read them and work both locks."
 StageOneEntranceClosed<localizes> : message = "The Zodiac Wing is waiting to open."
 
 SendLibraCodexPrompt<localizes> : message = "Send the Libra Codex page"
@@ -149,12 +152,14 @@ PrematureStrike<localizes> : message = "You struck too soon. The wheel returns t
 WrongDrum<localizes> : message = "The forge went cold and the wheel returned to Monday. Check the bridge clue for the Emperor's number."
 ForgeLockedIn<localizes> : message = "The weekday is set while the forge is lit. Choose a drum."
 AriesAwaitingLibra<localizes> : message = "Aries sigil set. Both passages open when Libra's scales are sealed."
+AriesSealedSendPage<localizes> : message = "Aries is sealed. Send Libra's page from the Day bridge."
 
 ScalesWeight<localizes>(Left : int, Right : int) : message = "Left {Left}    Right {Right}\nSplit the full offering evenly.\nThen seal the scales."
 ScalesSealed<localizes> : message = "Libra sigil set"
 ScalesUneven<localizes> : message = "The pans are uneven. Balance them before you seal."
 ScalesWrongTotal<localizes> : message = "The pans balance. Check how many weights the bridge clue calls for."
 LibraAwaitingAries<localizes> : message = "Libra sigil set. Both passages open when Aries's forge is sealed."
+LibraSealedSendPage<localizes> : message = "Libra is sealed. Send Aries's page from the Night bridge."
 StageOneExitsOpening<localizes> : message = "Both sigils set. The paired passages are opening."
 StageOneCleared<localizes> : message = "Stage 1 cleared. Aries and Libra sigils collected. Both passages are open."
 
@@ -399,28 +404,85 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             return
         if (Progression := Campaign[0], not Progression.DifficultyLocked?):
             return
-        Evidence := Localize(OpeningEvidenceGuide())
         if (DayOwner := Wings.Day?, NightOwner := Wings.Night?):
-            Feedback.Show(DayOwner, StageOneOpeningGuide(Localize(StageOneDay), Evidence), ?DisplayTime := 8.0)
-            Feedback.Show(NightOwner, StageOneOpeningGuide(Localize(StageOneNight), Evidence), ?DisplayTime := 8.0)
+            DayGuide := Localize(WingEvidenceGuide(zodiac_wing.Day))
+            NightGuide := Localize(WingEvidenceGuide(zodiac_wing.Night))
+            Feedback.Show(DayOwner, StageOnePlayerGuide(Localize(StageOneDay), DayGuide), ?DisplayTime := 8.0)
+            Feedback.Show(NightOwner, StageOnePlayerGuide(Localize(StageOneNight), NightGuide), ?DisplayTime := 8.0)
         else if (SoloDay := Wings.Day?):
-            AnnounceSolo(SoloDay, Evidence)
+            AnnounceSolo(SoloDay)
         else if (SoloNight := Wings.Night?):
-            AnnounceSolo(SoloNight, Evidence)
+            AnnounceSolo(SoloNight)
 
-    OpeningEvidenceGuide() : message =
+    WingEvidenceGuide(Wing : zodiac_wing) : message =
+        if (Wing = zodiac_wing.Day):
+            if (ForgeSolved?):
+                return AriesSealGuide()
+            if (Bridge := ExpertBridge?):
+                return ExpertEvidenceGuide(Bridge, Bridge.Day)
+            return CodexEvidenceGuide(AriesStudy, ScalesPageReceived, ForgePageReceived, ColdForgeWaitingForPage)
+        if (ScalesSolved?):
+            return LibraSealGuide()
+        if (Bridge := ExpertBridge?):
+            return ExpertEvidenceGuide(Bridge, Bridge.Night)
+        return CodexEvidenceGuide(LibraStudy, ForgePageReceived, ScalesPageReceived, HallOfScalesWaitingForPage)
+
+    CodexEvidenceGuide(Study : ?zodiac_codex_study, Sent : logic, Received : logic, Waiting : message) : message =
+        if (Sent?):
+            if (Received?):
+                return StageOneReadCodex
+            return Waiting
+        if (LocalStudy := Study?):
+            if (LocalStudy.PageRecovered?):
+                return StudyPageRecovered
+            if (LocalStudy.DrawerOpened?):
+                return StudyFolioReady
+            return ZodiacIntermediateDirections
+        return ZodiacEasyDirections
+
+    ExpertEvidenceGuide(Bridge : zodiac_expert_bridge, Wing : zodiac_expert_wing) : message =
+        if (Bridge.Day.Committed?, Bridge.Night.Committed?):
+            return ExpertBridgeOpen
+        if (Wing.Committed?):
+            return ExpertSignalSent
+        FirstReady := Wing.First.Complete()
+        SecondReady := Wing.Second.Complete()
+        if (FirstReady?, SecondReady?):
+            return StageOneSendSignal
+        return ZodiacExpertDirections
+
+    AriesSealGuide() : message =
+        if (not ExpertBridge?, not ScalesPageReceived?):
+            return AriesSealedSendPage
+        return AriesAwaitingLibra
+
+    LibraSealGuide() : message =
+        if (not ExpertBridge?, not ForgePageReceived?):
+            return LibraSealedSendPage
+        return LibraAwaitingAries
+
+    SoloEvidenceGuide() : message =
+        if (ForgeSolved?):
+            return AriesSealGuide()
+        if (ScalesSolved?):
+            return LibraSealGuide()
         # A standalone test can fall back to Easy when its optional fixtures are absent.
-        if (ExpertBridge?):
+        if (Bridge := ExpertBridge?):
+            if (Bridge.Day.Committed?, Bridge.Night.Committed?):
+                return StageOneSoloCluesReady
             return ZodiacExpertDirections
+        if (ForgePageReceived?, ScalesPageReceived?):
+            return StageOneSoloCluesReady
         if (AriesStudy?):
             return ZodiacIntermediateDirections
         return ZodiacEasyDirections
 
-    AnnounceSolo(Member : player, Evidence : string) : void =
+    AnnounceSolo(Member : player) : void =
         var WingGuide : message = StageOneSolo
         if (Team := Wings.SoloTeam?, Team.Stations.Length > 0):
             set WingGuide = SoloTeamIntro
-        Feedback.Show(Member, StageOneOpeningGuide(Localize(WingGuide), Evidence), ?DisplayTime := 8.0)
+        Evidence := Localize(SoloEvidenceGuide())
+        Feedback.Show(Member, StageOnePlayerGuide(Localize(WingGuide), Evidence), ?DisplayTime := 8.0)
 
     CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (not Ready?):
@@ -512,10 +574,10 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             return false
 
         if (Wing = zodiac_wing.Day, ForgeSolved?):
-            Notify(Actor, AriesAwaitingLibra)
+            Notify(Actor, AriesSealGuide())
             return false
         if (Wing = zodiac_wing.Night, ScalesSolved?):
-            Notify(Actor, LibraAwaitingAries)
+            Notify(Actor, LibraSealGuide())
             return false
         if (Bridge := ExpertBridge?):
             return Bridge.CanUseApparatus(Actor)
@@ -609,7 +671,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             set ForgeSolved = true
             UpdateForgeStatus()
             FireCues(Aries.SealCues, Actor)
-            CheckStage(Actor, AriesAwaitingLibra)
+            CheckStage(Actor, AriesSealGuide())
 
     ResetForge() : void =
         set WeekdayIndex = 0
@@ -675,7 +737,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             set ScalesSolved = true
             UpdateScalesStatus()
             FireCues(Libra.SealCues, Actor)
-            CheckStage(Actor, LibraAwaitingAries)
+            CheckStage(Actor, LibraSealGuide())
 
     UpdateScalesStatus() : void =
         if (ScalesSolved?):

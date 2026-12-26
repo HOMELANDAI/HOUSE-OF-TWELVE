@@ -367,6 +367,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** In UEFN 44.10, verify the controls from the Fortnite player camera and complete the player-driven solo clear. Then test the paired exits and two-sigil award with two players, including a mid-pair reconnect.
 - **Overall completion** 10% of the Zodiac release roadmap. The private server logic test passed. Player-driven Stage 1 acceptance still needs both play modes.
 
+## Stage 1 reconnect guidance report
+
+- **Completed** Updated Stage 1 so a returning player sees the current task for their wing. The HUD follows the saved folio, page, register, signal, and seal states. Sealing a room before sending its outgoing page calls out the page the partner still needs. Twelve local reconnect runs passed across all three difficulties, both solve orders, and either player's departure. Each run opened the paired exits and awarded two sigils once.
+- **Next** Build the latest Verse in native UEFN and complete the player-driven solo clear. Then play with two Fortnite accounts and check the HUD when either player returns after a page, signal, or seal.
+- **Overall completion** 10% of the Zodiac release roadmap. Live Stage 1 acceptance, full-wing playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
