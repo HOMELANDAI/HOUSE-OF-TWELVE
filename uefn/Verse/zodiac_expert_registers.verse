@@ -48,11 +48,15 @@ zodiac_expert_wing_devices := class<concrete>():
 ExpertEnterSunPrompt<localizes> : message = "Enter Sun"
 ExpertEnterMoonPrompt<localizes> : message = "Enter Moon"
 ExpertEnterStarPrompt<localizes> : message = "Enter Star"
+ExpertRegisterSealedPrompt<localizes> : message = "Register sealed"
+ExpertSealBothPrompt<localizes> : message = "Seal both registers"
+ExpertSealRemainingPrompt<localizes> : message = "Seal the remaining register"
 ExpertSendSignalPrompt<localizes> : message = "Send signal"
 ExpertRegisterCount<localizes>(Count : int, Total : int) : message = "REGISTER {Count}/{Total}"
 ExpertRegisterComplete<localizes> : message = "REGISTER SEALED"
 ExpertWrongMark<localizes> : message = "This register reset. Use the engraved rules to choose the marks."
 ExpertBothRegistersRequired<localizes> : message = "Seal both registers in this wing before sending its signal."
+ExpertSignalReady<localizes> : message = "Both registers are sealed. Send your signal at the bridge."
 ExpertNoSignal<localizes> : message = "RELAY WAITING\nNo signal from the opposite wing"
 ExpertSignalSent<localizes> : message = "Signal sent. The bridge must receive both signals before the apparatus will respond."
 ExpertSignalsRequired<localizes> : message = "Seal both registers in each wing and send both bridge signals first."
@@ -63,6 +67,7 @@ zodiac_expert_register := class:
     Wing : zodiac_wing
     Devices : expert_register_devices
     Order : []expert_mark
+    var Relay : ?zodiac_expert_wing = false
     var Position : int = 0
     var Subscriptions : []cancelable = array{}
 
@@ -78,6 +83,7 @@ zodiac_expert_register := class:
         for (Subscription : Subscriptions):
             Subscription.Cancel()
         set Subscriptions = array{}
+        set Relay = false
 
     Complete() : logic =
         if (Position = Order.Length):
@@ -102,6 +108,11 @@ zodiac_expert_register := class:
                 set Position = 0
                 Stage.Notify(Actor, ExpertWrongMark)
             Refresh()
+            if (Position = Order.Length):
+                for (Button : array{Devices.Sun, Devices.Moon, Devices.Star}):
+                    Button.SetInteractionText(ExpertRegisterSealedPrompt)
+                if (WingRelay := Relay?):
+                    WingRelay.RegisterSealed(Actor)
 
     Refresh() : void =
         if (Position = Order.Length):
@@ -119,9 +130,11 @@ zodiac_expert_wing := class:
     var Committed : logic = false
 
     SetUp() : void =
+        set First.Relay = option{Self}
+        set Second.Relay = option{Self}
         First.SetUp()
         Second.SetUp()
-        Devices.CommitSignal.SetInteractionText(ExpertSendSignalPrompt)
+        Devices.CommitSignal.SetInteractionText(ExpertSealBothPrompt)
         Devices.CommitSignal.Enable()
         Devices.IncomingSignal.SetText(ExpertNoSignal)
         Devices.IncomingSignal.UpdateDisplay()
@@ -131,6 +144,15 @@ zodiac_expert_wing := class:
         First.Stop()
         Second.Stop()
         Devices.Hide()
+
+    RegisterSealed(Actor : agent) : void =
+        FirstReady := First.Complete()
+        SecondReady := Second.Complete()
+        if (FirstReady?, SecondReady?):
+            Devices.CommitSignal.SetInteractionText(ExpertSendSignalPrompt)
+            First.Stage.Notify(Actor, ExpertSignalReady)
+        else:
+            Devices.CommitSignal.SetInteractionText(ExpertSealRemainingPrompt)
 
 zodiac_expert_bridge := class:
     Stage : codex_study_host

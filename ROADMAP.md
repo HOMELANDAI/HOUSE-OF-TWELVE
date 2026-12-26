@@ -448,6 +448,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Private Fortnite test** A temporary test invoked the existing Aries and Libra controls to reach 2/4 sigils. Using regular movement and interactions, crossed the portal, exchanged the Stage 2 clues, sealed Scorpio with Moon then Tide, and sealed Taurus after returning the Crown and Bell. The tracker completed, both Stage 2 passages were traversable, and the return portal reached the Stage 1 landing. Removed the temporary test and compiled the regular build with both status boards updated on the second seal.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 2 has an Easy build in UEFN. The later difficulty fixtures and live co-op, including a reconnect, still need acceptance.
 
+## Expert register and relay prompts report
+
+- **Completed** Expert register Buttons show **Register sealed** after completion. In each wing, the relay prompt identifies how many registers remain and changes to **Send signal** when both seal. The player who seals the second register gets one cue to return to the bridge. Local tests covered all six pairs, both register orders, solo and co-op, a wrong mark, and a fresh round. Blender rechecked the control approaches across the wing.
+- **Next** Compile the updated Verse in UEFN and complete the Easy Stage 1 co-op test with both solve orders and a mid-pair reconnect. Verify the new prompts from the Fortnite player camera when testing the Expert fixtures, including Taurus and Scorpio.
+- **Overall completion** 10% of the Zodiac release roadmap. The linked Stage 2 Easy preview reached four sigils in private Fortnite. Live Stage 1 co-op acceptance is the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
