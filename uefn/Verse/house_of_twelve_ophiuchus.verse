@@ -35,9 +35,17 @@ OphiuchusSun<localizes> : message = "Sun"
 OphiuchusMoon<localizes> : message = "Moon"
 OphiuchusStar<localizes> : message = "Star"
 OphiuchusMark<localizes>(Mark : string) : message = "ALIGNMENT\n{Mark}"
+OphiuchusSendReliefPrompt<localizes> : message = "Send relief"
+OphiuchusTurnPrompt<localizes>(Mark : string) : message = "Turn to {Mark}"
+OphiuchusClearMarkPrompt<localizes> : message = "Clear alignment"
+OphiuchusSealHeadPrompt<localizes> : message = "Seal head"
+OphiuchusSealTailPrompt<localizes> : message = "Seal tail"
+OphiuchusSealedPrompt<localizes> : message = "Alignment sealed"
+OphiuchusFinishRunPrompt<localizes> : message = "Finish run for the team"
 OphiuchusWrongMark<localizes> : message = "The mark does not fit. Read the opposite wing's relief and turn again."
 OphiuchusSealHeld<localizes> : message = "ALIGNMENT SEALED"
 OphiuchusWaitingForOtherSeal<localizes> : message = "Alignment sealed. The passage opens when both wings seal their marks."
+OphiuchusSealNeedsRelief<localizes> : message = "Alignment sealed. Send this wing's relief so the other wing can finish."
 OphiuchusSanctuaryOpening<localizes> : message = "Both serpent seals are set. The sanctuary is opening."
 OphiuchusSanctuaryOpen<localizes> : message = "Ophiuchus is solved. Enter the sanctuary to finish the run when your team is ready."
 
@@ -87,6 +95,11 @@ house_of_twelve_ophiuchus := class(creative_device):
         else:
             RestoreZodiacPropPoses(SanctuaryHome)
         FinishRun.Disable()
+        FinishRun.SetInteractionText(OphiuchusFinishRunPrompt)
+        DayHead.ReadRelief.SetInteractionText(OphiuchusSendReliefPrompt)
+        NightTail.ReadRelief.SetInteractionText(OphiuchusSendReliefPrompt)
+        DayHead.Seal.SetInteractionText(OphiuchusSealHeadPrompt)
+        NightTail.Seal.SetInteractionText(OphiuchusSealTailPrompt)
         RefreshMark(DayHead, Head)
         RefreshMark(NightTail, Tail)
 
@@ -150,7 +163,10 @@ house_of_twelve_ophiuchus := class(creative_device):
         if (not Allowed?):
             return false
         if (Local.Sealed?):
-            Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, ?DisplayTime := 5.0)
+            if (Local.ReliefSent?):
+                Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, ?DisplayTime := 5.0)
+            else:
+                Feedback.Show(Actor, OphiuchusSealNeedsRelief, ?DisplayTime := 5.0)
             return false
         if (not Partner.ReliefSent?):
             Feedback.Show(Actor, OphiuchusReliefWaiting, ?DisplayTime := 5.0)
@@ -172,6 +188,11 @@ house_of_twelve_ophiuchus := class(creative_device):
     RefreshMark(Console : ophiuchus_console, Local : ophiuchus_alignment) : void =
         if (Mark := Marks[Local.MarkIndex]):
             WriteZodiacBoard(Console.Status, OphiuchusMark(Localize(Mark)))
+        Next := NextZodiacOption(Local.MarkIndex, Marks.Length)
+        if (Next = 0):
+            Console.Turn.SetInteractionText(OphiuchusClearMarkPrompt)
+        else if (NextMark := Marks[Next]):
+            Console.Turn.SetInteractionText(OphiuchusTurnPrompt(Localize(NextMark)))
         for (Index -> Lamp : Console.MarkLamps):
             if (Index + 1 = Local.MarkIndex):
                 Lamp.TurnOn()
@@ -194,6 +215,8 @@ house_of_twelve_ophiuchus := class(creative_device):
 
         set Local.Sealed = true
         WriteZodiacBoard(Console.Status, OphiuchusSealHeld)
+        Console.Turn.SetInteractionText(OphiuchusSealedPrompt)
+        Console.Seal.SetInteractionText(OphiuchusSealedPrompt)
         if (Partner.Sealed?):
             set SanctuaryOpening = true
             if (SanctuaryLeaves.Length > 0):
@@ -202,8 +225,10 @@ house_of_twelve_ophiuchus := class(creative_device):
                 spawn{OpenSanctuary(Actor, Revision)}
             else:
                 RevealSanctuary(Actor)
-        else:
+        else if (Local.ReliefSent?):
             Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, ?DisplayTime := 5.0)
+        else:
+            Feedback.Show(Actor, OphiuchusSealNeedsRelief, ?DisplayTime := 5.0)
 
     OpenSanctuary(Actor : agent, Revision : int)<suspends> : void =
         if (Revision <> RoundRevision or not SanctuaryOpening?):

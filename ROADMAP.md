@@ -385,6 +385,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current Verse in native UEFN and complete a player-driven Stage 1 solo clear and two-player reconnect test. When the full wing is linked, verify both HUD counters on a second live run after completing the first.
 - **Overall completion** 10% of the Zodiac release roadmap. The linked tracker changes passed local replay checks. Player-driven Fortnite acceptance and verified publication are pending.
 
+## Serpent Court controls report
+
+- **Completed** Added Verse prompts for the Ophiuchus finale. Turn names the next mark, and sealing before sharing a relief reminds the player to send the remaining clue. Twelve local campaign runs passed the prompts, both solve orders, and cooperative finish. Blender verified nine controls before the sanctuary opens and the Finish Run approach after it opens. The door swing and return route checks passed.
+- **Next** Build the latest Verse in UEFN and complete the player-driven Stage 1 solo clear and two-player reconnect test. When connecting the full wing, verify the Serpent Court prompts and sanctuary from the Fortnite player camera.
+- **Overall completion** 10% of the Zodiac release roadmap. The finale interaction changes passed local checks. Live Fortnite acceptance and verified publication are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
