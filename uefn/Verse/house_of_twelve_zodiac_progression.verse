@@ -10,6 +10,13 @@ pair2_dayentrance := class(tag){}
 pair2_nightentrance := class(tag){}
 pair3_dayentrance := class(tag){}
 pair3_nightentrance := class(tag){}
+pair4_dayentrance := class(tag){}
+pair4_nightentrance := class(tag){}
+pair5_dayentrance := class(tag){}
+pair5_nightentrance := class(tag){}
+pair6_dayentrance := class(tag){}
+pair6_nightentrance := class(tag){}
+zodiac_ophiuchusentrance := class(tag){}
 
 zodiac_pair_entrances := class<concrete>():
     @editable
@@ -138,42 +145,48 @@ house_of_twelve_zodiac_progression := class(creative_device):
     var RoundSubscriptions : []cancelable = array{}
     var ActivePairs : []zodiac_pair_entrances = array{}
     var ActiveSigils : tracker_device = tracker_device{}
+    var ActiveOphiuchusEntrance : barrier_device = barrier_device{}
 
-    TaggedEntrance(Tag : subtype(tag)) : ?barrier_device =
+    CloseTaggedEntrance(Tag : subtype(tag)) : ?barrier_device =
         for (ObjectRef : FindCreativeObjectsWithTag(Tag), Gate := barrier_device[ObjectRef]):
+            Gate.Enable()
             return option{Gate}
         false
 
-    BindNativePreview() : logic =
+    TaggedPair(DayTag : subtype(tag), NightTag : subtype(tag)) : ?zodiac_pair_entrances =
+        Day := CloseTaggedEntrance(DayTag)
+        Night := CloseTaggedEntrance(NightTag)
+        if (DayGate := Day?, NightGate := Night?):
+            Pair := zodiac_pair_entrances{DayEntrance := DayGate, NightEntrance := NightGate}
+            return option{Pair}
+        false
+
+    BindTaggedCampaign() : logic =
         if (Pairs.Length <> 0):
             return false
-        DayOne := TaggedEntrance(pair1_dayentrance)
-        NightOne := TaggedEntrance(pair1_nightentrance)
-        DayTwo := TaggedEntrance(pair2_dayentrance)
-        NightTwo := TaggedEntrance(pair2_nightentrance)
-        if:
-            Aries := DayOne?
-            Libra := NightOne?
-            Taurus := DayTwo?
-            Scorpio := NightTwo?
-        then:
-            for (ObjectRef : FindCreativeObjectsWithTag(pair1_sigils), Tracker := tracker_device[ObjectRef]):
-                set ActivePairs = array{
-                    zodiac_pair_entrances{DayEntrance := Aries, NightEntrance := Libra},
-                    zodiac_pair_entrances{DayEntrance := Taurus, NightEntrance := Scorpio}
-                }
-                DayThree := TaggedEntrance(pair3_dayentrance)
-                NightThree := TaggedEntrance(pair3_nightentrance)
-                if (Gemini := DayThree?, Sagittarius := NightThree?):
-                    set ActivePairs = ActivePairs + array{zodiac_pair_entrances{DayEntrance := Gemini, NightEntrance := Sagittarius}}
-                else:
-                    if (DayGate := DayThree?):
-                        DayGate.Enable()
-                    if (NightGate := NightThree?):
-                        NightGate.Enable()
-                set ActiveSigils = Tracker
-                ActiveSigils.SetTitleText(CampaignSigilTitle)
-                return true
+        Court := CloseTaggedEntrance(zodiac_ophiuchusentrance)
+        Candidates := array{
+            TaggedPair(pair1_dayentrance, pair1_nightentrance),
+            TaggedPair(pair2_dayentrance, pair2_nightentrance),
+            TaggedPair(pair3_dayentrance, pair3_nightentrance),
+            TaggedPair(pair4_dayentrance, pair4_nightentrance),
+            TaggedPair(pair5_dayentrance, pair5_nightentrance),
+            TaggedPair(pair6_dayentrance, pair6_nightentrance)
+        }
+        var TaggedPairs : []zodiac_pair_entrances = array{}
+        for (Index -> Candidate : Candidates):
+            # Add pairs in order. The sixth pair also needs the Court barrier.
+            if (Index = TaggedPairs.Length, Pair := Candidate?, Index < PairCount - 1 or Court?):
+                set TaggedPairs = TaggedPairs + array{Pair}
+        if (TaggedPairs.Length < 2):
+            return false
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_sigils), Tracker := tracker_device[ObjectRef]):
+            set ActivePairs = TaggedPairs
+            set ActiveSigils = Tracker
+            if (Entrance := Court?):
+                set ActiveOphiuchusEntrance = Entrance
+            ActiveSigils.SetTitleText(CampaignSigilTitle)
+            return true
         false
 
     OnBegin<override>()<suspends> : void =
@@ -191,16 +204,17 @@ house_of_twelve_zodiac_progression := class(creative_device):
             set Wings.SoloTeam = option{Team}
         set ActivePairs = Pairs
         set ActiveSigils = Sigils
-        NativePreview := BindNativePreview()
+        set ActiveOphiuchusEntrance = OphiuchusEntrance
+        UsingTags := BindTaggedCampaign()
         if (ActivePairs.Length = PairCount):
-            OphiuchusEntrance.Enable()
+            ActiveOphiuchusEntrance.Enable()
         for (Pair : ActivePairs):
             Pair.DayEntrance.Enable()
             Pair.NightEntrance.Enable()
         SetZodiacPropsVisible(IntermediateProps, false)
         SetZodiacPropsVisible(ExpertProps, false)
 
-        if (ActivePairs.Length = PairCount or NativePreview?):
+        if (ActivePairs.Length = PairCount or UsingTags?):
             ActiveSigils.SetTarget(ActivePairs.Length * SigilsPerPair)
             set Ready = true
             Playspace := GetPlayspace()
@@ -400,7 +414,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         # displays this ledger rather than serving as a source of progression.
         set CompletedPairs = PairNumber
         if (CompletedPairs = PairCount):
-            OphiuchusEntrance.Disable()
+            ActiveOphiuchusEntrance.Disable()
         else if (NextPair := ActivePairs[CompletedPairs]):
             NextPair.Open()
         UpdateTracker()

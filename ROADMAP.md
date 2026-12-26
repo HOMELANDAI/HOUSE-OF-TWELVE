@@ -473,6 +473,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Private Fortnite test** Reached 0, 2, 4, and 6 sigils. A temporary playtest script invoked the existing locks and page exchanges, checked that premature Stage 3 seals kept the total at four, and prepared the Sagittarius sighting. The forward rift reached the Stage 3 foyer. The player activated the final seal in Fortnite, walked through the unlocked Sagittarius exit, and took the return rift to Stage 2. Corrected the shell’s FBX axis alignment, removed the test script, and compiled the regular build.
 - **Overall completion** 10% of the Zodiac release roadmap. Higher difficulties and live co-op acceptance, including a reconnect, are pending.
 
+## Tagged assembly through the Serpent Court
+
+- **Completed** Extended tagged assembly to all six pairs and the Ophiuchus entrance. The controller opens the installed pairs in order, and the sixth pair requires the Court gate. Shorter builds stop at their own sigil target. Integrated the native Gemini and Sagittarius revision and verified its 17 tagged puzzle assignments. Local runs cleared the twelve chambers and finished Ophiuchus in solo and co-op on all three difficulties. Blender verified the later foyers, barriers, and portal approaches.
+- **Next** Compile the current Verse in UEFN and complete both Stage 1 solve orders with two players and a reconnect. Then place the remaining paired rooms and the Court, wire the gate tags and receivers, and verify full-wing play from zero to twelve sigils in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. The full tagged build has local verification. The native record includes Stage 1 Easy solo and a script-assisted Stage 3 Easy clear to six sigils. Live Stage 1 co-op remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
