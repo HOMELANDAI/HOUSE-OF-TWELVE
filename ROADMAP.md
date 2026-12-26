@@ -533,6 +533,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile in UEFN and record a private two-player Easy session in Fortnite. Capture both seal orders, the disconnects and rejoins, and both players' HUD and exits. Check the reconnect after a clear and an initially empty round.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Campaign portal signs
+
+- **Completed** Built twelve destination signs and floor inlays for the onward and return rifts, including the Serpent Court. Blender checked the lettering from two viewpoints per sign, walking access on all three difficulty layouts, and each FBX pivot. The import kit includes all twelve room-relative placements.
+- **Next** Compile the current build in UEFN and record both Stage 1 co-op solve orders and a reconnect. In the linked build, mount the signs and check their visibility beside the Fortnite rift effects. Follow the return route from the Serpent Court to Stage 1 during the relic run.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
