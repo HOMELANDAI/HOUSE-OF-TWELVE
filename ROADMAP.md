@@ -391,6 +391,14 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the latest Verse in UEFN and complete the player-driven Stage 1 solo clear and two-player reconnect test. When connecting the full wing, verify the Serpent Court prompts and sanctuary from the Fortnite player camera.
 - **Overall completion** 10% of the Zodiac release roadmap. The finale interaction changes passed local checks. Live Fortnite acceptance and verified publication are pending.
 
+## Stage 1 solo Fortnite playtest
+
+- **Completed** Cleared Easy in both seal orders with one player in private Fortnite using the placed Codex and puzzle controls. Both pages arrived, the first seal kept the exits locked, and the second completed the two-sigil tracker. Walked through the Aries exit, across the shared landing, and through the Libra exit.
+- **Recovery** Libra rejected a 0–3 weight split and accepted it after correction to 3–3. Striking Drum I after setting Tuesday cooled the forge and returned the wheel to Monday. Re-selecting Tuesday and striking Drum IV completed the Aries seal.
+- **Round reset** Restarted on the same server and confirmed 0/2 sigils at spawn, the cold forge back on Monday, the Aries exit locked, and the weekday control waiting for its Codex page.
+- **Native project** Reoriented both spawn pads toward their chamber approaches and walked in from each spawn. Moved Libra's status billboard below the beam and set the Aries forge light's reflection intensity to 35%. Set the eleven puzzle buttons to a 0.3-second reset delay. A fresh Fortnite run verified one step per weekday and weight input, the ignition cue, and the wrong-drum reset message. Compiled the reconnect guidance in UEFN 44.10.
+- **Overall completion** 10% of the Zodiac release roadmap. Two-player acceptance, including a disconnect and rejoin before the pair is clear, is required before connecting Taurus and Scorpio.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
