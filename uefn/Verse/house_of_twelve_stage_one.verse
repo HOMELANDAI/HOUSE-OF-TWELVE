@@ -140,7 +140,7 @@ ThursdayName<localizes> : message = "Thursday"
 FridayName<localizes> : message = "Friday"
 SaturdayName<localizes> : message = "Saturday"
 SundayName<localizes> : message = "Sunday"
-ColdForgeUnlit<localizes>(Day : string) : message = "{Day}\nForge cold"
+ColdForgeUnlit<localizes>(Day : string) : message = "{Day} | Forge cold\nSet the day of Mars.\nThen strike the Emperor's drum."
 ColdForgeLit<localizes>(Day : string) : message = "{Day}\nForge lit"
 ColdForgeSealed<localizes> : message = "Aries sigil set"
 WrongWeekday<localizes> : message = "The forge stays cold. Check the bridge clue for Mars's weekday."
@@ -150,7 +150,7 @@ WrongDrum<localizes> : message = "The forge went cold and the wheel returned to 
 ForgeLockedIn<localizes> : message = "The weekday is set while the forge is lit. Choose a drum."
 AriesAwaitingLibra<localizes> : message = "Aries sigil set. Both passages open when Libra's scales are sealed."
 
-ScalesWeight<localizes>(Left : int, Right : int) : message = "Copper weights\nLeft {Left}    Right {Right}"
+ScalesWeight<localizes>(Left : int, Right : int) : message = "Left {Left}    Right {Right}\nSplit the Codex offering evenly.\nThen seal the scales."
 ScalesSealed<localizes> : message = "Libra sigil set"
 ScalesUneven<localizes> : message = "The pans are uneven. Balance them before you seal."
 ScalesWrongTotal<localizes> : message = "The pans balance. Check how many weights the bridge clue calls for."
@@ -201,7 +201,6 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     var ScalesSolved : logic = false
     var ExitsOpening : logic = false
     var StageSolved : logic = false
-    var StandaloneSigilsDue : logic = false
     var AriesStudy : ?zodiac_codex_study = false
     var LibraStudy : ?zodiac_codex_study = false
     var ExpertBridge : ?zodiac_expert_bridge = false
@@ -277,6 +276,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         set Subscriptions = array{Added, Removed}
         for (Member : Playspace.GetPlayers()):
             Wings.Assign(Member)
+            if (Campaign.Length = 0):
+                Sigils.Assign(Member)
         Mode := ResolveZodiacDifficulty(Difficulty, Campaign)
         if (Revision <> RoundRevision):
             return
@@ -331,8 +332,10 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             set ExpertBridge = false
 
     ResetPuzzle() : void =
-        if (StageSolved?, Campaign.Length = 0):
-            Sigils.SetValue(0)
+        if (Campaign.Length = 0):
+            for (Member : GetPlayspace().GetPlayers()):
+                Sigils.Reset(Member)
+                Sigils.Assign(Member)
         set ForgePageReceived = false
         set ScalesPageReceived = false
         set WeekdayIndex = 0
@@ -341,7 +344,6 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         set ForgeSolved = false
         set ScalesSolved = false
         set StageSolved = false
-        set StandaloneSigilsDue = false
 
         Aries.ExitBarrier.Enable()
         Libra.ExitBarrier.Enable()
@@ -376,8 +378,11 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
 
     OnPlayerAdded(Member : player) : void =
         Wings.Assign(Member)
+        if (Campaign.Length = 0):
+            Sigils.Assign(Member)
+            if (StageSolved?):
+                Sigils.SetValue(2)
         if (StageSolved?):
-            AwardStandaloneSigils(Member)
             if (Campaign.Length = 0):
                 Feedback.Show(Member, StageOneCleared, ?DisplayTime := 8.0)
         else if (ExitsOpening?):
@@ -731,21 +736,13 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         if (Progression := Campaign[0]):
             Progression.TryCompletePair(PairNumber)
         else:
-            set StandaloneSigilsDue = true
-            if (Present := Recipient?):
-                AwardStandaloneSigils(Present)
+            Sigils.SetValue(2)
 
         Feedback.Show(StageOneCleared, ?DisplayTime := 8.0)
         if (Present := Recipient?):
             StageCleared.Trigger(Present)
         else:
             StageCleared.Trigger()
-
-    AwardStandaloneSigils(Recipient : agent) : void =
-        if (StandaloneSigilsDue?):
-            set StandaloneSigilsDue = false
-            NewSigilTotal := Sigils.GetValue(Recipient) + 2
-            Sigils.SetValue(Recipient, NewSigilTotal)
 
     FireCues(Cues : []trigger_device, Actor : agent) : void =
         for (Cue : Cues):

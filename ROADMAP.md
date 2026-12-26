@@ -342,6 +342,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Open `HouseOfTwelve` in native UEFN, record its version, and compile the merged Verse. Verify the Stage 1 bindings and the prompts from a controller in the solo Fortnite run, including a round restart. Bring in the second player after solo passes.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
 
+## Native Stage 1 tracker and solo logic report
+
+- **Completed** Opened the HouseOfTwelve island in UEFN 44.10 and tested the Easy pair on a private Fortnite server. A temporary test invoked the existing button handlers with a live solo player. It checked both Codex transfers, Aries-first and Libra-first clears, wrong-drum and uneven-scale recovery, zero sigils after reset, and exactly two sigils after each clear, including repeat inputs. The first run found a completed tracker that survived the puzzle reset. The rerun passed after explicitly resetting and reassigning the tracker. The standalone award now sets the shared total, and a player joining after the clear receives that total.
+- **Next** Walk the standard build and verify the physical prompts, both exits, and the fresh-round HUD. Clear with a second Fortnite account, including a disconnect and rejoin mid-pair, before connecting Taurus and Scorpio. The standard build includes rule text on both existing status boards for this native blockout.
+- **Overall completion** 10%. The solo logic test exercised real Verse devices in Fortnite. Full player-driven solo and co-op acceptance, including the physical room interactions, is pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
