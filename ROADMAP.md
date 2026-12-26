@@ -485,6 +485,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the updated Verse in the native UEFN project. Record both Stage 1 co-op solve orders and a reconnect, then assemble Cancer and Capricorn and verify the route from six to eight sigils in Fortnite. Use the same assignment sheet to place Leo through the Serpent Court in the following builds.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 co-op acceptance in Fortnite remains the next milestone.
 
+## Tide Cistern feedback
+
+- **Completed** Built a physical gauge pointer and a rising water surface for Cancer. Both follow the existing six gauge bands. Local tests covered all sixteen inlet and drain settings, wrong-wing input, a failed prop move, and round resets. Blender verified the two FBX imports, the gauge alignment, and the views from the player approaches.
+- **Next** Compile the current build in UEFN and record both Stage 1 co-op solve orders and a reconnect. Assemble Cancer and Capricorn with the new cistern props, then verify the six-to-eight-sigil route and reset the filled basin in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. Live Stage 1 co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

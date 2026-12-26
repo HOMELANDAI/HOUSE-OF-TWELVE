@@ -1,5 +1,6 @@
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
+using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Verse.org/Simulation }
 using { /Verse.org/Simulation/Tags }
 using { /Verse.org/Verse }
@@ -42,6 +43,11 @@ tide_cistern_devices := class<concrete>():
     # Optional lights from level zero to level five, in gauge order.
     @editable
     GaugeLamps : []customizable_light_device = array{}
+    # Place both optional props at their band-zero markers.
+    @editable
+    GaugePointer : []creative_prop = array{}
+    @editable
+    WaterSurface : []creative_prop = array{}
     @editable
     Study : []stage_one_study_devices = array{}
     @editable
@@ -138,6 +144,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     DrainPositions : int = 4
     SilverIndex : int = 3
     TargetBand : int = 2
+    GaugeBandStepCm : float = 23.5
+    WaterBandStepCm : float = 7.5
     WeightMetals : []message = array{StageFourUnset, CisternIron, CisternTin, SummitLead}
     LeadIndex : int = 3
     Paths : []message = array{StageFourUnset, SummitRidge, SummitScree}
@@ -157,6 +165,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
     var CisternSealed : logic = false
     var WinchHoisted : logic = false
     var PairCleared : logic = false
+    var GaugePointerHome : []zodiac_prop_pose = array{}
+    var WaterSurfaceHome : []zodiac_prop_pose = array{}
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     BindTaggedDevices() : void =
@@ -205,6 +215,10 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         BindTaggedDevices()
         StopRound()
         Revision := ExitFlow.RoundRevision
+        if (GaugePointerHome.Length = 0):
+            set GaugePointerHome = CaptureZodiacPropPoses(Cancer.GaugePointer)
+        if (WaterSurfaceHome.Length = 0):
+            set WaterSurfaceHome = CaptureZodiacPropPoses(Cancer.WaterSurface)
         ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
@@ -418,8 +432,30 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         Cancer.Drain.SetInteractionText(CisternDrainPrompt(NextDrain))
         Level := ReadGauge()
         SetStageFourLamp(Cancer.GaugeLamps, Level)
+        RefreshTideProps(Level)
         if (Metal := InletMetals[InletIndex]):
             WriteZodiacBoard(Cancer.Status, CisternStatus(Localize(Metal), DrainIndex, Level))
+
+    RefreshTideProps(Level : int) : void =
+        Band := Level * 1.0
+        for (Pose : GaugePointerHome):
+            SetTidePropHeight(Pose, Band * GaugeBandStepCm, true)
+        for (Pose : WaterSurfaceHome):
+            if (Level = 0):
+                SetTidePropHeight(Pose, 0.0, false)
+            else:
+                SetTidePropHeight(Pose, Band * WaterBandStepCm, true)
+
+    # Snap from the placed zero pose so rapid inputs and resets cannot accumulate height.
+    SetTidePropHeight(Pose : zodiac_prop_pose, Height : float, Visible : logic) : void =
+        Prop := Pose.Prop
+        if (Prop.IsValid[]):
+            Target := Pose.Rest.Translation + vector3{Z := Height}
+            if (Prop.TeleportTo[Target, Pose.Rest.Rotation]):
+                if (Visible?):
+                    Prop.Show()
+                    return
+            Prop.Hide()
 
     LoadIron(Actor : agent) : void =
         LoadWeight(Actor, 1)
