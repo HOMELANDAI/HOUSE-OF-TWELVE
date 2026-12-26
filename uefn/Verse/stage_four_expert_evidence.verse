@@ -5,8 +5,7 @@ using { /Verse.org/Verse }
 ExpertSignalToCancer<localizes> : message = "INLET  LUNAR METAL\nGAUGE  II\nSEAL THE CISTERN"
 ExpertSignalToCapricorn<localizes> : message = "LOAD  SATURN'S METAL\nANCHOR  ONE HOOK PER SIDE\nHOIST THE WINCH"
 
-MakeStageFourExpertBridge(Stage : codex_study_host, Cancer : zodiac_expert_wing_devices,
-    Capricorn : zodiac_expert_wing_devices) : zodiac_expert_bridge =
+MakeStageFourExpertBridge(Stage : codex_study_host, Cancer : zodiac_expert_wing_devices, Capricorn : zodiac_expert_wing_devices) : zodiac_expert_bridge =
     zodiac_expert_bridge{
         Stage := Stage,
         Day := MakeZodiacExpertWing(

@@ -43,7 +43,7 @@ twin_current_devices := class<concrete>():
     @editable
     Bronze : button_device = button_device{}
     @editable
-    Join : button_device = button_device{}
+    JoinButton : button_device = button_device{}
     @editable
     Status : billboard_device = billboard_device{}
     @editable
@@ -162,7 +162,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             Virgo.Seal.InteractedWithEvent.Subscribe(SealHerbarium),
             Pisces.Silver.InteractedWithEvent.Subscribe(TurnSilver),
             Pisces.Bronze.InteractedWithEvent.Subscribe(TurnBronze),
-            Pisces.Join.InteractedWithEvent.Subscribe(JoinCurrents)
+            Pisces.JoinButton.InteractedWithEvent.Subscribe(JoinCurrents)
         }
         set Ready = true
 
@@ -283,8 +283,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             Notify(Actor, StageSixWrongWing)
         false
 
-    CanWork(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Solved : logic, Waiting : message,
-        Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
+    CanWork(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Solved : logic, Waiting : message, Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
         Allowed := CanUseWing(Actor, Wing, Teammate)
         if (not Allowed?):
             return false
@@ -384,7 +383,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             if (not Starting?):
                 return
             if (Virgo.ExitLeaves.Length > 0 or Pisces.ExitLeaves.Length > 0):
-                Feedback.Show(ZodiacGatesOpening, 4.0)
+                Feedback.Show(ZodiacGatesOpening, ?DisplayTime := 4.0)
                 Revision := ExitFlow.RoundRevision
                 spawn{OpenPairedExits(Actor, Revision)}
             else:
@@ -407,8 +406,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         Pisces.ExitBarrier.Disable()
         WriteZodiacBoard(Virgo.Status, StageSixClearBoard)
         WriteZodiacBoard(Pisces.Status, StageSixClearBoard)
-        Feedback.Show(CompletionMessage(), 8.0)
+        Feedback.Show(CompletionMessage(), ?DisplayTime := 8.0)
         TriggerZodiacClear(StageCleared, Recipient)
 
     Notify<override>(Actor : agent, Text : message) : void =
-        Feedback.Show(Actor, Text, 5.0)
+        Feedback.Show(Actor, Text, ?DisplayTime := 5.0)

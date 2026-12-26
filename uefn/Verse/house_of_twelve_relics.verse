@@ -180,8 +180,7 @@ house_of_twelve_relics := class(creative_device):
         set Subscriptions = array{}
 
     TryCollect(Actor : agent, Index : int) : void =
-        if (Ready?, Member := player[Actor], Progression := Campaign[0], Relic := Relics[Index],
-            Record := Catalog[Index], not Collected[Index]?):
+        if (Ready?, Member := player[Actor], Progression := Campaign[0], Relic := Relics[Index], Record := Catalog[Index], not Collected[Index]?):
             Accessible := Progression.CanSearchRelics(Record.ClearsNeeded)
             Present := IsPresent(Member)
             if (Accessible?, Present?, set Collected[Index] = true):
@@ -193,9 +192,9 @@ house_of_twelve_relics := class(creative_device):
                     RefreshReel()
                     if (ReelFrames.Length = ReelTitles.Length):
                         NextReel.Enable()
-                    Feedback.Show(RelicCollectionComplete, 7.0)
+                    Feedback.Show(RelicCollectionComplete, ?DisplayTime := 7.0)
                 else:
-                    Feedback.Show(RelicCollection(Localize(Record.Title), Collected.Length, Catalog.Length), 4.0)
+                    Feedback.Show(RelicCollection(Localize(Record.Title), Collected.Length, Catalog.Length), ?DisplayTime := 4.0)
 
     IsPresent(Member : player) : logic =
         for (Present : GetPlayspace().GetPlayers()):

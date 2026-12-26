@@ -398,7 +398,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
             if (not Starting?):
                 return
             if (Cancer.ExitLeaves.Length > 0 or Capricorn.ExitLeaves.Length > 0):
-                Feedback.Show(ZodiacGatesOpening, 4.0)
+                Feedback.Show(ZodiacGatesOpening, ?DisplayTime := 4.0)
                 Revision := ExitFlow.RoundRevision
                 spawn{OpenPairedExits(Actor, Revision)}
             else:
@@ -421,8 +421,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         Capricorn.ExitBarrier.Disable()
         WriteZodiacBoard(Cancer.Status, StageFourClearBoard)
         WriteZodiacBoard(Capricorn.Status, StageFourClearBoard)
-        Feedback.Show(StageFourCleared, 8.0)
+        Feedback.Show(StageFourCleared, ?DisplayTime := 8.0)
         TriggerZodiacClear(StageCleared, Recipient)
 
     Notify<override>(Actor : agent, Text : message) : void =
-        Feedback.Show(Actor, Text, 5.0)
+        Feedback.Show(Actor, Text, ?DisplayTime := 5.0)

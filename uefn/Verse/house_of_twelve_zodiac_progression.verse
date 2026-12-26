@@ -293,11 +293,11 @@ house_of_twelve_zodiac_progression := class(creative_device):
             for (Present : Players):
                 if (Present = Member):
                     if (Players.Length = 1):
-                        Guide.Show(Member, CampaignArrivalSolo(Localize(Destination.Pair)), 7.0)
+                        Guide.Show(Member, CampaignArrivalSolo(Localize(Destination.Pair)), ?DisplayTime := 7.0)
                     else if (DayOwner := Wings.Day?, DayOwner = Member):
-                        Guide.Show(Member, CampaignArrivalDay(Localize(Destination.Day)), 7.0)
+                        Guide.Show(Member, CampaignArrivalDay(Localize(Destination.Day)), ?DisplayTime := 7.0)
                     else if (NightOwner := Wings.Night?, NightOwner = Member):
-                        Guide.Show(Member, CampaignArrivalNight(Localize(Destination.Night)), 7.0)
+                        Guide.Show(Member, CampaignArrivalNight(Localize(Destination.Night)), ?DisplayTime := 7.0)
                     return
 
     CanPlayPair(PairNumber : int) : logic =

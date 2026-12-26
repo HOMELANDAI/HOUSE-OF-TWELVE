@@ -4,8 +4,7 @@ using { /Verse.org/Verse }
 ExpertSignalToLeo<localizes> : message = "MIRROR  SHORTEST SHADOW\nLENS  FULL DISK\nFOCUS THE BEAM"
 ExpertSignalToAquarius<localizes> : message = "VENT  BIRTH ELEMENT\nFLUME  DOUBLE ARCH\nPRIME THE WELL"
 
-MakeStageFiveExpertBridge(Stage : codex_study_host, Leo : zodiac_expert_wing_devices,
-    Aquarius : zodiac_expert_wing_devices) : zodiac_expert_bridge =
+MakeStageFiveExpertBridge(Stage : codex_study_host, Leo : zodiac_expert_wing_devices, Aquarius : zodiac_expert_wing_devices) : zodiac_expert_bridge =
     zodiac_expert_bridge{
         Stage := Stage,
         Day := MakeZodiacExpertWing(

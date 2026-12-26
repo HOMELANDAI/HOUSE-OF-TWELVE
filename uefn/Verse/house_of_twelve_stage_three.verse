@@ -365,7 +365,7 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
             if (not Starting?):
                 return
             if (Gemini.ExitLeaves.Length > 0 or Sagittarius.ExitLeaves.Length > 0):
-                Feedback.Show(ZodiacGatesOpening, 4.0)
+                Feedback.Show(ZodiacGatesOpening, ?DisplayTime := 4.0)
                 Revision := ExitFlow.RoundRevision
                 spawn{OpenPairedExits(Actor, Revision)}
             else:
@@ -386,8 +386,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         set PairCleared = true
         Gemini.ExitBarrier.Disable()
         Sagittarius.ExitBarrier.Disable()
-        Feedback.Show(StageThreeCleared, 8.0)
+        Feedback.Show(StageThreeCleared, ?DisplayTime := 8.0)
         TriggerZodiacClear(StageCleared, Recipient)
 
     Notify<override>(Actor : agent, Text : message) : void =
-        Feedback.Show(Actor, Text, 5.0)
+        Feedback.Show(Actor, Text, ?DisplayTime := 5.0)

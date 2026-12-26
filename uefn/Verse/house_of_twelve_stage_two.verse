@@ -329,8 +329,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         Allowed := CanWorkVault(Actor, zodiac_teammate.Keeper)
         if (not Allowed?):
             return
-        if (Crown := HeldOfferings[0], Key := HeldOfferings[1], Bell := HeldOfferings[2],
-            not Crown?, Key?, not Bell?):
+        if (Crown := HeldOfferings[0], Key := HeldOfferings[1], Bell := HeldOfferings[2], not Crown?, Key?, not Bell?):
             set VaultSolved = true
             RefreshVault()
             CheckPair(Actor, VaultSealed)
@@ -422,13 +421,13 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             if (not Starting?):
                 return
             if (Taurus.ExitLeaves.Length > 0 or Scorpio.ExitLeaves.Length > 0):
-                Feedback.Show(ZodiacGatesOpening, 4.0)
+                Feedback.Show(ZodiacGatesOpening, ?DisplayTime := 4.0)
                 Revision := ExitFlow.RoundRevision
                 spawn{OpenPairedExits(Actor, Revision)}
             else:
                 FinishPairClear(Actor)
         else:
-            Feedback.Show(WaitingForPartner, 6.0)
+            Feedback.Show(WaitingForPartner, ?DisplayTime := 6.0)
 
     OpenPairedExits(Actor : agent, Revision : int)<suspends> : void =
         Opened := ExitFlow.OpenForRound(Revision, Taurus.ExitLeaves, Taurus.ExitBarrier, Scorpio.ExitLeaves, Scorpio.ExitBarrier)
@@ -443,7 +442,7 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         set PairCleared = true
         Taurus.ExitBarrier.Disable()
         Scorpio.ExitBarrier.Disable()
-        Feedback.Show(StageTwoCleared, 8.0)
+        Feedback.Show(StageTwoCleared, ?DisplayTime := 8.0)
         TriggerZodiacClear(StageCleared, Recipient)
 
     WriteBoard(Board : billboard_device, Text : message) : void =
@@ -451,4 +450,4 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         Board.UpdateDisplay()
 
     Notify<override>(Actor : agent, Text : message) : void =
-        Feedback.Show(Actor, Text, 5.0)
+        Feedback.Show(Actor, Text, ?DisplayTime := 5.0)

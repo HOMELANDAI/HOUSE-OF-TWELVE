@@ -107,7 +107,7 @@ house_of_twelve_solo_team := class(creative_device):
         if (IsSolo?):
             set Active = Teammate
             RefreshStations()
-            Feedback.Show(Actor, ActiveStatus(), 4.0)
+            Feedback.Show(Actor, ActiveStatus(), ?DisplayTime := 4.0)
 
     IsSoloPlayer(Actor : agent) : logic =
         Players := GetPlayspace().GetPlayers()
@@ -121,6 +121,6 @@ house_of_twelve_solo_team := class(creative_device):
             if (IsSolo?):
                 Name := Localize(ZodiacTeammateName(Teammate))
                 Work := Localize(ZodiacTeammateWork(Teammate))
-                Feedback.Show(Actor, SoloTeammateNeeded(Name, Work), 5.0)
+                Feedback.Show(Actor, SoloTeammateNeeded(Name, Work), ?DisplayTime := 5.0)
                 return false
         true

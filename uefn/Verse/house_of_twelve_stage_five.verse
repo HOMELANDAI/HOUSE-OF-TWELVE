@@ -276,8 +276,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             Notify(Actor, StageFiveWrongWing)
         false
 
-    CanWork(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Solved : logic, Waiting : message,
-        Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
+    CanWork(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Solved : logic, Waiting : message, Study : ?zodiac_codex_study, Route : ?zodiac_codex_route) : logic =
         Allowed := CanUseWing(Actor, Wing, Teammate)
         if (not Allowed?):
             return false
@@ -368,7 +367,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             if (not Starting?):
                 return
             if (Leo.ExitLeaves.Length > 0 or Aquarius.ExitLeaves.Length > 0):
-                Feedback.Show(ZodiacGatesOpening, 4.0)
+                Feedback.Show(ZodiacGatesOpening, ?DisplayTime := 4.0)
                 Revision := ExitFlow.RoundRevision
                 spawn{OpenPairedExits(Actor, Revision)}
             else:
@@ -391,8 +390,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         Aquarius.ExitBarrier.Disable()
         WriteZodiacBoard(Leo.Status, StageFiveClearBoard)
         WriteZodiacBoard(Aquarius.Status, StageFiveClearBoard)
-        Feedback.Show(StageFiveCleared, 8.0)
+        Feedback.Show(StageFiveCleared, ?DisplayTime := 8.0)
         TriggerZodiacClear(StageCleared, Recipient)
 
     Notify<override>(Actor : agent, Text : message) : void =
-        Feedback.Show(Actor, Text, 5.0)
+        Feedback.Show(Actor, Text, ?DisplayTime := 5.0)

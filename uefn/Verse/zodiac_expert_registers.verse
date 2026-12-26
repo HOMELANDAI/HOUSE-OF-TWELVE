@@ -175,8 +175,7 @@ zodiac_expert_bridge := class:
         Stage.Notify(Actor, ExpertSignalsRequired)
         false
 
-MakeZodiacExpertWing(Stage : codex_study_host, Wing : zodiac_wing, Devices : zodiac_expert_wing_devices,
-    Signal : message, FirstOrder : []expert_mark, SecondOrder : []expert_mark) : zodiac_expert_wing =
+MakeZodiacExpertWing(Stage : codex_study_host, Wing : zodiac_wing, Devices : zodiac_expert_wing_devices, Signal : message, FirstOrder : []expert_mark, SecondOrder : []expert_mark) : zodiac_expert_wing =
     zodiac_expert_wing{
         Wing := Wing,
         Devices := Devices,

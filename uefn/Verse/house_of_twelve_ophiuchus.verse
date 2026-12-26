@@ -123,12 +123,12 @@ house_of_twelve_ophiuchus := class(creative_device):
         if (Progression := Campaign[0], Member := player[Actor]):
             Unlocked := Progression.CanPlayOphiuchus()
             if (not Unlocked?):
-                Feedback.Show(Actor, OphiuchusNeedsSigils, 5.0)
+                Feedback.Show(Actor, OphiuchusNeedsSigils, ?DisplayTime := 5.0)
                 return false
             Allowed := Progression.Wings.CanUse(Member, Wing)
             if (Allowed?):
                 return Progression.Wings.CanUseTeammate(Actor, Teammate)
-            Feedback.Show(Actor, OphiuchusOtherWing, 5.0)
+            Feedback.Show(Actor, OphiuchusOtherWing, ?DisplayTime := 5.0)
         false
 
     ReadDayRelief(Actor : agent) : void =
@@ -137,25 +137,23 @@ house_of_twelve_ophiuchus := class(creative_device):
     ReadNightRelief(Actor : agent) : void =
         SendRelief(Actor, zodiac_wing.Night, Tail, DayHead.Incoming, OphiuchusHeadClue)
 
-    SendRelief(Actor : agent, Wing : zodiac_wing, Local : ophiuchus_alignment, PartnerBoard : billboard_device,
-        Text : message) : void =
+    SendRelief(Actor : agent, Wing : zodiac_wing, Local : ophiuchus_alignment, PartnerBoard : billboard_device, Text : message) : void =
         Allowed := CanWork(Actor, Wing, zodiac_teammate.Reader)
         if (Allowed?):
             if (not Local.ReliefSent?):
                 set Local.ReliefSent = true
                 WriteZodiacBoard(PartnerBoard, Text)
-            Feedback.Show(Actor, OphiuchusClueSent, 4.0)
+            Feedback.Show(Actor, OphiuchusClueSent, ?DisplayTime := 4.0)
 
-    CanAdjust(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Local : ophiuchus_alignment,
-        Partner : ophiuchus_alignment) : logic =
+    CanAdjust(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate, Local : ophiuchus_alignment, Partner : ophiuchus_alignment) : logic =
         Allowed := CanWork(Actor, Wing, Teammate)
         if (not Allowed?):
             return false
         if (Local.Sealed?):
-            Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, 5.0)
+            Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, ?DisplayTime := 5.0)
             return false
         if (not Partner.ReliefSent?):
-            Feedback.Show(Actor, OphiuchusReliefWaiting, 5.0)
+            Feedback.Show(Actor, OphiuchusReliefWaiting, ?DisplayTime := 5.0)
             return false
         true
 
@@ -165,8 +163,7 @@ house_of_twelve_ophiuchus := class(creative_device):
     TurnTail(Actor : agent) : void =
         TurnAlignment(Actor, zodiac_wing.Night, NightTail, Tail, Head)
 
-    TurnAlignment(Actor : agent, Wing : zodiac_wing, Console : ophiuchus_console, Local : ophiuchus_alignment,
-        Partner : ophiuchus_alignment) : void =
+    TurnAlignment(Actor : agent, Wing : zodiac_wing, Console : ophiuchus_console, Local : ophiuchus_alignment, Partner : ophiuchus_alignment) : void =
         Allowed := CanAdjust(Actor, Wing, zodiac_teammate.Mechanist, Local, Partner)
         if (Allowed?):
             set Local.MarkIndex = NextZodiacOption(Local.MarkIndex, Marks.Length)
@@ -187,13 +184,12 @@ house_of_twelve_ophiuchus := class(creative_device):
     SealTail(Actor : agent) : void =
         SealAlignment(Actor, zodiac_wing.Night, NightTail, Tail, Head, TailMark)
 
-    SealAlignment(Actor : agent, Wing : zodiac_wing, Console : ophiuchus_console, Local : ophiuchus_alignment,
-        Partner : ophiuchus_alignment, Target : int) : void =
+    SealAlignment(Actor : agent, Wing : zodiac_wing, Console : ophiuchus_console, Local : ophiuchus_alignment, Partner : ophiuchus_alignment, Target : int) : void =
         Allowed := CanAdjust(Actor, Wing, zodiac_teammate.Keeper, Local, Partner)
         if (not Allowed?):
             return
         if (Local.MarkIndex <> Target):
-            Feedback.Show(Actor, OphiuchusWrongMark, 5.0)
+            Feedback.Show(Actor, OphiuchusWrongMark, ?DisplayTime := 5.0)
             return
 
         set Local.Sealed = true
@@ -201,13 +197,13 @@ house_of_twelve_ophiuchus := class(creative_device):
         if (Partner.Sealed?):
             set SanctuaryOpening = true
             if (SanctuaryLeaves.Length > 0):
-                Feedback.Show(OphiuchusSanctuaryOpening, 4.0)
+                Feedback.Show(OphiuchusSanctuaryOpening, ?DisplayTime := 4.0)
                 Revision := RoundRevision
                 spawn{OpenSanctuary(Actor, Revision)}
             else:
                 RevealSanctuary(Actor)
         else:
-            Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, 5.0)
+            Feedback.Show(Actor, OphiuchusWaitingForOtherSeal, ?DisplayTime := 5.0)
 
     OpenSanctuary(Actor : agent, Revision : int)<suspends> : void =
         if (Revision <> RoundRevision or not SanctuaryOpening?):
@@ -230,7 +226,7 @@ house_of_twelve_ophiuchus := class(creative_device):
         Recipient := FindZodiacClearRecipient(GetPlayspace().GetPlayers(), Actor)
         for (Cue : VictoryCues):
             TriggerZodiacClear(Cue, Recipient)
-        Feedback.Show(OphiuchusSanctuaryOpen, 8.0)
+        Feedback.Show(OphiuchusSanctuaryOpen, ?DisplayTime := 8.0)
 
     FinishZodiacWing(Actor : agent) : void =
         if (not SanctuaryOpen? or RunEnded?):

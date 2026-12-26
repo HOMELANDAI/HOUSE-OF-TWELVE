@@ -3,31 +3,55 @@ using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
 
+using { /Verse.org/Simulation/Tags }
+
+pair1_aries_sendscalespage := class(tag){}
+pair1_aries_codex := class(tag){}
+pair1_aries_status := class(tag){}
+pair1_aries_weekdaywheel := class(tag){}
+pair1_aries_setweekday := class(tag){}
+pair1_aries_drumi := class(tag){}
+pair1_aries_drumii := class(tag){}
+pair1_aries_drumiii := class(tag){}
+pair1_aries_drumiv := class(tag){}
+pair1_aries_forgelight := class(tag){}
+pair1_aries_exitbarrier := class(tag){}
+pair1_libra_sendforgepage := class(tag){}
+pair1_libra_codex := class(tag){}
+pair1_libra_status := class(tag){}
+pair1_libra_leftpan := class(tag){}
+pair1_libra_rightpan := class(tag){}
+pair1_libra_sealscales := class(tag){}
+pair1_libra_exitbarrier := class(tag){}
+pair1_feedback := class(tag){}
+pair1_sigils := class(tag){}
+pair1_stagecleared := class(tag){}
+
 cold_forge_devices := class<concrete>():
     @editable
-    SendScalesPage : button_device = button_device{}
+    var SendScalesPage : button_device = button_device{}
     @editable
-    Codex : billboard_device = billboard_device{}
+    var Codex : billboard_device = billboard_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    WeekdayWheel : button_device = button_device{}
+    var WeekdayWheel : button_device = button_device{}
     @editable
-    SetWeekday : button_device = button_device{}
+    var SetWeekday : button_device = button_device{}
     @editable
-    DrumI : button_device = button_device{}
+    var DrumI : button_device = button_device{}
     @editable
-    DrumII : button_device = button_device{}
+    var DrumII : button_device = button_device{}
     @editable
-    DrumIII : button_device = button_device{}
+    var DrumIII : button_device = button_device{}
     @editable
-    DrumIV : button_device = button_device{}
+    var DrumIV : button_device = button_device{}
     @editable
-    ForgeLight : customizable_light_device = customizable_light_device{}
+    var ForgeLight : customizable_light_device = customizable_light_device{}
     @editable
     ForgeEmbers : []vfx_spawner_device = array{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
 
@@ -53,19 +77,19 @@ cold_forge_devices := class<concrete>():
 
 hall_of_scales_devices := class<concrete>():
     @editable
-    SendForgePage : button_device = button_device{}
+    var SendForgePage : button_device = button_device{}
     @editable
-    Codex : billboard_device = billboard_device{}
+    var Codex : billboard_device = billboard_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    LeftPan : button_device = button_device{}
+    var LeftPan : button_device = button_device{}
     @editable
-    RightPan : button_device = button_device{}
+    var RightPan : button_device = button_device{}
     @editable
-    SealScales : button_device = button_device{}
+    var SealScales : button_device = button_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
 
@@ -131,11 +155,11 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     @editable
     Libra : hall_of_scales_devices = hall_of_scales_devices{}
     @editable
-    Feedback : hud_message_device = hud_message_device{}
+    var Feedback : hud_message_device = hud_message_device{}
     @editable
-    Sigils : tracker_device = tracker_device{}
+    var Sigils : tracker_device = tracker_device{}
     @editable
-    StageCleared : trigger_device = trigger_device{}
+    var StageCleared : trigger_device = trigger_device{}
     # Leave empty for the standalone prototype. Use one controller in campaign play.
     @editable
     Campaign : []house_of_twelve_zodiac_progression = array{}
@@ -176,7 +200,67 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     var RoundRevision : int = 0
     RoundStopped : event(logic) = event(logic){}
 
+    # Tagged devices override only the corresponding placed references.
+    BindFirstPair() : void =
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_sendscalespage), Bound := button_device[ObjectRef]):
+            set Aries.SendScalesPage = Bound
+            Bound.SetInteractionText(PairOnePrompt0)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_codex), Bound := billboard_device[ObjectRef]):
+            set Aries.Codex = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_status), Bound := billboard_device[ObjectRef]):
+            set Aries.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_weekdaywheel), Bound := button_device[ObjectRef]):
+            set Aries.WeekdayWheel = Bound
+            Bound.SetInteractionText(PairOnePrompt3)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_setweekday), Bound := button_device[ObjectRef]):
+            set Aries.SetWeekday = Bound
+            Bound.SetInteractionText(PairOnePrompt4)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_drumi), Bound := button_device[ObjectRef]):
+            set Aries.DrumI = Bound
+            Bound.SetInteractionText(PairOnePrompt5)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_drumii), Bound := button_device[ObjectRef]):
+            set Aries.DrumII = Bound
+            Bound.SetInteractionText(PairOnePrompt6)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_drumiii), Bound := button_device[ObjectRef]):
+            set Aries.DrumIII = Bound
+            Bound.SetInteractionText(PairOnePrompt7)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_drumiv), Bound := button_device[ObjectRef]):
+            set Aries.DrumIV = Bound
+            Bound.SetInteractionText(PairOnePrompt8)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_forgelight), Bound := customizable_light_device[ObjectRef]):
+            set Aries.ForgeLight = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Aries.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_sendforgepage), Bound := button_device[ObjectRef]):
+            set Libra.SendForgePage = Bound
+            Bound.SetInteractionText(PairOnePrompt11)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_codex), Bound := billboard_device[ObjectRef]):
+            set Libra.Codex = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_status), Bound := billboard_device[ObjectRef]):
+            set Libra.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_leftpan), Bound := button_device[ObjectRef]):
+            set Libra.LeftPan = Bound
+            Bound.SetInteractionText(PairOnePrompt14)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_rightpan), Bound := button_device[ObjectRef]):
+            set Libra.RightPan = Bound
+            Bound.SetInteractionText(PairOnePrompt15)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_sealscales), Bound := button_device[ObjectRef]):
+            set Libra.SealScales = Bound
+            Bound.SetInteractionText(PairOnePrompt16)
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Libra.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_feedback), Bound := hud_message_device[ObjectRef]):
+            set Feedback = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_sigils), Bound := tracker_device[ObjectRef]):
+            set Sigils = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_stagecleared), Bound := trigger_device[ObjectRef]):
+            set StageCleared = Bound
+
     OnBegin<override>()<suspends> : void =
+        BindFirstPair()
+        if (not Campaign[0]):
+            Sigils.SetTarget(2)
+            Sigils.SetTitleText(StageOneSigilTitle)
         StopRound()
         Revision := RoundRevision
         ResetPuzzle()
@@ -286,7 +370,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         if (StageSolved?):
             AwardStandaloneSigils(Member)
             if (Campaign.Length = 0):
-                Feedback.Show(Member, StageOneCleared, 8.0)
+                Feedback.Show(Member, StageOneCleared, ?DisplayTime := 8.0)
         else if (ExitsOpening?):
             Notify(Member, StageOneExitsOpening)
         else:
@@ -303,8 +387,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             return
         Evidence := Localize(OpeningEvidenceGuide())
         if (DayOwner := Wings.Day?, NightOwner := Wings.Night?):
-            Feedback.Show(DayOwner, StageOneOpeningGuide(Localize(StageOneDay), Evidence), 8.0)
-            Feedback.Show(NightOwner, StageOneOpeningGuide(Localize(StageOneNight), Evidence), 8.0)
+            Feedback.Show(DayOwner, StageOneOpeningGuide(Localize(StageOneDay), Evidence), ?DisplayTime := 8.0)
+            Feedback.Show(NightOwner, StageOneOpeningGuide(Localize(StageOneNight), Evidence), ?DisplayTime := 8.0)
         else if (SoloDay := Wings.Day?):
             AnnounceSolo(SoloDay, Evidence)
         else if (SoloNight := Wings.Night?):
@@ -322,7 +406,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         var WingGuide : message = StageOneSolo
         if (Team := Wings.SoloTeam?, Team.Stations.Length > 0):
             set WingGuide = SoloTeamIntro
-        Feedback.Show(Member, StageOneOpeningGuide(Localize(WingGuide), Evidence), 8.0)
+        Feedback.Show(Member, StageOneOpeningGuide(Localize(WingGuide), Evidence), ?DisplayTime := 8.0)
 
     CanUseWing<override>(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic =
         if (not Ready?):
@@ -438,7 +522,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         if (not Allowed?):
             return
         Page := HallOfScalesPage(RequiredCopperTotal)
-        Feedback.Show(Actor, Page, 10.0)
+        Feedback.Show(Actor, Page, ?DisplayTime := 10.0)
         if (not ScalesPageReceived?):
             set ScalesPageReceived = true
             WriteBoard(Libra.Codex, Page)
@@ -452,7 +536,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         Allowed := CanActAfterStudy(Actor, zodiac_wing.Night, zodiac_teammate.Reader)
         if (not Allowed?):
             return
-        Feedback.Show(Actor, ColdForgePage, 10.0)
+        Feedback.Show(Actor, ColdForgePage, ?DisplayTime := 10.0)
         if (not ForgePageReceived?):
             set ForgePageReceived = true
             WriteBoard(Aries.Codex, ColdForgePage)
@@ -587,13 +671,13 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
                 return
             set ExitsOpening = true
             if (Aries.ExitLeaves.Length > 0 or Libra.ExitLeaves.Length > 0):
-                Feedback.Show(StageOneExitsOpening, 4.0)
+                Feedback.Show(StageOneExitsOpening, ?DisplayTime := 4.0)
                 Revision := RoundRevision
                 spawn{OpenPairedExits(Actor, Revision)}
             else:
                 FinishClear(Actor)
         else:
-            Feedback.Show(WaitingForPartner, 6.0)
+            Feedback.Show(WaitingForPartner, ?DisplayTime := 6.0)
 
     OpenPairedExits(Actor : agent, Revision : int)<suspends> : void =
         if (Revision <> RoundRevision or not ExitsOpening?):
@@ -625,7 +709,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             if (Present := Recipient?):
                 AwardStandaloneSigils(Present)
 
-        Feedback.Show(StageOneCleared, 8.0)
+        Feedback.Show(StageOneCleared, ?DisplayTime := 8.0)
         if (Present := Recipient?):
             StageCleared.Trigger(Present)
         else:
@@ -650,4 +734,18 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         Board.UpdateDisplay()
 
     Notify<override>(Actor : agent, Text : message) : void =
-        Feedback.Show(Actor, Text, 5.0)
+        Feedback.Show(Actor, Text, ?DisplayTime := 5.0)
+
+PairOnePrompt0<localizes> : message = "Send Libra page"
+PairOnePrompt3<localizes> : message = "Next weekday"
+PairOnePrompt4<localizes> : message = "Set weekday"
+PairOnePrompt5<localizes> : message = "Strike drum I"
+PairOnePrompt6<localizes> : message = "Strike drum II"
+PairOnePrompt7<localizes> : message = "Strike drum III"
+PairOnePrompt8<localizes> : message = "Strike drum IV"
+PairOnePrompt11<localizes> : message = "Send Aries page"
+PairOnePrompt14<localizes> : message = "Add left weight"
+PairOnePrompt15<localizes> : message = "Add right weight"
+PairOnePrompt16<localizes> : message = "Seal scales"
+
+StageOneSigilTitle<localizes> : message = "Aries and Libra sigils"

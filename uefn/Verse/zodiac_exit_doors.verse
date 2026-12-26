@@ -41,8 +41,7 @@ zodiac_pair_exit_flow := class:
             Subscription.Cancel()
         set Subscriptions = array{}
 
-    RestoreExits(DayLeaves : []creative_prop, DayBarrier : barrier_device,
-        NightLeaves : []creative_prop, NightBarrier : barrier_device) : void =
+    RestoreExits(DayLeaves : []creative_prop, DayBarrier : barrier_device, NightLeaves : []creative_prop, NightBarrier : barrier_device) : void =
         DayBarrier.Enable()
         NightBarrier.Enable()
         if (Home.Length = 0):
@@ -60,8 +59,7 @@ zodiac_pair_exit_flow := class:
         set Opening = true
         true
 
-    OpenForRound(StartingRevision : int, DayLeaves : []creative_prop, DayBarrier : barrier_device,
-        NightLeaves : []creative_prop, NightBarrier : barrier_device)<suspends> : logic =
+    OpenForRound(StartingRevision : int, DayLeaves : []creative_prop, DayBarrier : barrier_device, NightLeaves : []creative_prop, NightBarrier : barrier_device)<suspends> : logic =
         if (StartingRevision <> RoundRevision or not Opening?):
             return false
         Opened := race:
@@ -105,8 +103,7 @@ TriggerZodiacClear(Cue : trigger_device, Recipient : ?agent) : void =
     else:
         Cue.Trigger()
 
-OpenZodiacPairExits(DayLeaves : []creative_prop, DayBarrier : barrier_device,
-    NightLeaves : []creative_prop, NightBarrier : barrier_device)<suspends> : void =
+OpenZodiacPairExits(DayLeaves : []creative_prop, DayBarrier : barrier_device, NightLeaves : []creative_prop, NightBarrier : barrier_device)<suspends> : void =
     sync:
         OpenZodiacExit(DayLeaves, DayBarrier)
         OpenZodiacExit(NightLeaves, NightBarrier)

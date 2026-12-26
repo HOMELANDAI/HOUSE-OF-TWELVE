@@ -55,9 +55,7 @@ zodiac_codex_route := class:
         Stage.Notify(Actor, BridgeWaitingForPage)
         false
 
-MakeZodiacCodexRoute(Stage : codex_study_host, SenderWing : zodiac_wing,
-    Sender : zodiac_codex_console_devices, Receiver : zodiac_codex_console_devices, Page : message,
-    SenderStudy : ?zodiac_codex_study) : zodiac_codex_route =
+MakeZodiacCodexRoute(Stage : codex_study_host, SenderWing : zodiac_wing, Sender : zodiac_codex_console_devices, Receiver : zodiac_codex_console_devices, Page : message, SenderStudy : ?zodiac_codex_study) : zodiac_codex_route =
     zodiac_codex_route{
         Stage := Stage,
         SenderWing := SenderWing,
