@@ -2,24 +2,44 @@ using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
+using { /Verse.org/Simulation/Tags }
+
+pair2_sigils := class(tag){}
+pair2_stagecleared := class(tag){}
+pair2_taurus_sendarchivepage := class(tag){}
+pair2_taurus_codex := class(tag){}
+pair2_taurus_status := class(tag){}
+pair2_taurus_crown := class(tag){}
+pair2_taurus_key := class(tag){}
+pair2_taurus_bell := class(tag){}
+pair2_taurus_seal := class(tag){}
+pair2_taurus_exitbarrier := class(tag){}
+pair2_scorpio_sendvaultpage := class(tag){}
+pair2_scorpio_codex := class(tag){}
+pair2_scorpio_status := class(tag){}
+pair2_scorpio_moon := class(tag){}
+pair2_scorpio_tide := class(tag){}
+pair2_scorpio_root := class(tag){}
+pair2_scorpio_seal := class(tag){}
+pair2_scorpio_exitbarrier := class(tag){}
 
 vault_of_offerings_devices := class<concrete>():
     @editable
-    SendArchivePage : button_device = button_device{}
+    var SendArchivePage : button_device = button_device{}
     @editable
-    Codex : billboard_device = billboard_device{}
+    var Codex : billboard_device = billboard_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    Crown : button_device = button_device{}
+    var Crown : button_device = button_device{}
     @editable
-    Key : button_device = button_device{}
+    var Key : button_device = button_device{}
     @editable
-    Bell : button_device = button_device{}
+    var Bell : button_device = button_device{}
     @editable
-    Seal : button_device = button_device{}
+    var Seal : button_device = button_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
     # Optional lamps in Crown, Key, Bell order.
@@ -32,21 +52,21 @@ vault_of_offerings_devices := class<concrete>():
 
 witness_archive_devices := class<concrete>():
     @editable
-    SendVaultPage : button_device = button_device{}
+    var SendVaultPage : button_device = button_device{}
     @editable
-    Codex : billboard_device = billboard_device{}
+    var Codex : billboard_device = billboard_device{}
     @editable
-    Status : billboard_device = billboard_device{}
+    var Status : billboard_device = billboard_device{}
     @editable
-    Moon : button_device = button_device{}
+    var Moon : button_device = button_device{}
     @editable
-    Tide : button_device = button_device{}
+    var Tide : button_device = button_device{}
     @editable
-    Root : button_device = button_device{}
+    var Root : button_device = button_device{}
     @editable
-    Seal : button_device = button_device{}
+    var Seal : button_device = button_device{}
     @editable
-    ExitBarrier : barrier_device = barrier_device{}
+    var ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
     # Optional lamps in Moon, Tide, Root order.
@@ -95,6 +115,8 @@ WitnessesIncomplete<localizes> : message = "Reveal both witnesses in order befor
 ArchiveSealed<localizes> : message = "Scorpio sigil set. Both exits open when Taurus's vault is sealed."
 ArchivePendingVaultLedger<localizes> : message = "Scorpio sigil set.\nSend the vault ledger from the Night bridge."
 StageTwoCleared<localizes> : message = "Stage 2 cleared. Taurus and Scorpio sigils collected. Both exits are open."
+VaultCompleteStatus<localizes> : message = "Taurus sigil set. Both exits are open."
+ArchiveCompleteStatus<localizes> : message = "Scorpio sigil set. Both exits are open."
 
 house_of_twelve_stage_two := class(creative_device, codex_study_host):
     @editable
@@ -102,11 +124,11 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
     @editable
     Scorpio : witness_archive_devices = witness_archive_devices{}
     @editable
-    Feedback : hud_message_device = hud_message_device{}
+    var Feedback : hud_message_device = hud_message_device{}
     @editable
-    Sigils : tracker_device = tracker_device{}
+    var Sigils : tracker_device = tracker_device{}
     @editable
-    StageCleared : trigger_device = trigger_device{}
+    var StageCleared : trigger_device = trigger_device{}
     # Use one campaign controller for the full island. An empty array allows
     # the pair to be tested on its own.
     @editable
@@ -130,7 +152,49 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
     var ScorpioStudy : ?zodiac_codex_study = false
     var ExpertBridge : ?zodiac_expert_bridge = false
 
+    # The placed native devices can override the corresponding editor references.
+    BindTaggedDevices() : void =
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_taurus_sendarchivepage), Bound := button_device[ObjectRef]):
+            set Taurus.SendArchivePage = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_taurus_codex), Bound := billboard_device[ObjectRef]):
+            set Taurus.Codex = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_taurus_status), Bound := billboard_device[ObjectRef]):
+            set Taurus.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_taurus_crown), Bound := button_device[ObjectRef]):
+            set Taurus.Crown = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_taurus_key), Bound := button_device[ObjectRef]):
+            set Taurus.Key = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_taurus_bell), Bound := button_device[ObjectRef]):
+            set Taurus.Bell = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_taurus_seal), Bound := button_device[ObjectRef]):
+            set Taurus.Seal = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_taurus_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Taurus.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_scorpio_sendvaultpage), Bound := button_device[ObjectRef]):
+            set Scorpio.SendVaultPage = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_scorpio_codex), Bound := billboard_device[ObjectRef]):
+            set Scorpio.Codex = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_scorpio_status), Bound := billboard_device[ObjectRef]):
+            set Scorpio.Status = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_scorpio_moon), Bound := button_device[ObjectRef]):
+            set Scorpio.Moon = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_scorpio_tide), Bound := button_device[ObjectRef]):
+            set Scorpio.Tide = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_scorpio_root), Bound := button_device[ObjectRef]):
+            set Scorpio.Root = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_scorpio_seal), Bound := button_device[ObjectRef]):
+            set Scorpio.Seal = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_scorpio_exitbarrier), Bound := barrier_device[ObjectRef]):
+            set Scorpio.ExitBarrier = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_feedback), Bound := hud_message_device[ObjectRef]):
+            set Feedback = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_sigils), Bound := tracker_device[ObjectRef]):
+            set Sigils = Bound
+        for (ObjectRef : FindCreativeObjectsWithTag(pair2_stagecleared), Bound := trigger_device[ObjectRef]):
+            set StageCleared = Bound
+
     OnBegin<override>()<suspends> : void =
+        BindTaggedDevices()
         StopRound()
         Revision := ExitFlow.RoundRevision
         ResetPuzzle()
@@ -391,6 +455,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         return Localize(OfferingReturned)
 
     VaultSealGuide() : message =
+        if (PairCleared?):
+            return VaultCompleteStatus
         if (not ExpertBridge?, not ArchivePageReceived?):
             return VaultPendingWitnessPage
         return VaultSealed
@@ -461,6 +527,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
             WriteBoard(Scorpio.Status, WitnessesNone)
 
     ArchiveSealGuide() : message =
+        if (PairCleared?):
+            return ArchiveCompleteStatus
         if (not ExpertBridge?, not VaultPageReceived?):
             return ArchivePendingVaultLedger
         return ArchiveSealed
@@ -494,6 +562,8 @@ house_of_twelve_stage_two := class(creative_device, codex_study_host):
         set PairCleared = true
         Taurus.ExitBarrier.Disable()
         Scorpio.ExitBarrier.Disable()
+        RefreshVault()
+        RefreshArchive()
         Feedback.Show(StageTwoCleared, ?DisplayTime := 8.0)
         TriggerZodiacClear(StageCleared, Recipient)
 

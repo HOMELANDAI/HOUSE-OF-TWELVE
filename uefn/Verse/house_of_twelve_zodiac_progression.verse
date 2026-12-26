@@ -2,6 +2,12 @@ using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
+using { /Verse.org/Simulation/Tags }
+
+pair1_dayentrance := class(tag){}
+pair1_nightentrance := class(tag){}
+pair2_dayentrance := class(tag){}
+pair2_nightentrance := class(tag){}
 
 zodiac_pair_entrances := class<concrete>():
     @editable
@@ -83,6 +89,7 @@ ArrivalSerpentTail<localizes> : message = "Serpent's Tail"
 CampaignArrivalSolo<localizes>(Chambers : string) : message = "{Chambers}\nSolo. Work both wings."
 CampaignArrivalDay<localizes>(Chamber : string) : message = "DAY WING\n{Chamber}"
 CampaignArrivalNight<localizes>(Chamber : string) : message = "NIGHT WING\n{Chamber}"
+CampaignSigilTitle<localizes> : message = "Zodiac sigils"
 
 house_of_twelve_zodiac_progression := class(creative_device):
     # Order the pairs from Aries and Libra through Virgo and Pisces.
@@ -126,6 +133,36 @@ house_of_twelve_zodiac_progression := class(creative_device):
     var SelectedDifficulty : stage_one_difficulty = stage_one_difficulty.Easy
     var PlayerSubscriptions : []cancelable = array{}
     var RoundSubscriptions : []cancelable = array{}
+    var ActivePairs : []zodiac_pair_entrances = array{}
+    var ActiveSigils : tracker_device = tracker_device{}
+
+    TaggedEntrance(Tag : subtype(tag)) : ?barrier_device =
+        for (ObjectRef : FindCreativeObjectsWithTag(Tag), Gate := barrier_device[ObjectRef]):
+            return option{Gate}
+        false
+
+    BindNativePreview() : logic =
+        if (Pairs.Length <> 0):
+            return false
+        DayOne := TaggedEntrance(pair1_dayentrance)
+        NightOne := TaggedEntrance(pair1_nightentrance)
+        DayTwo := TaggedEntrance(pair2_dayentrance)
+        NightTwo := TaggedEntrance(pair2_nightentrance)
+        if:
+            Aries := DayOne?
+            Libra := NightOne?
+            Taurus := DayTwo?
+            Scorpio := NightTwo?
+        then:
+            for (ObjectRef : FindCreativeObjectsWithTag(pair1_sigils), Tracker := tracker_device[ObjectRef]):
+                set ActivePairs = array{
+                    zodiac_pair_entrances{DayEntrance := Aries, NightEntrance := Libra},
+                    zodiac_pair_entrances{DayEntrance := Taurus, NightEntrance := Scorpio}
+                }
+                set ActiveSigils = Tracker
+                ActiveSigils.SetTitleText(CampaignSigilTitle)
+                return true
+        false
 
     OnBegin<override>()<suspends> : void =
         StopWatchingPlayers()
@@ -140,15 +177,19 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set Wings.SoloTeam = false
         if (Team := SoloTeam[0]):
             set Wings.SoloTeam = option{Team}
-        OphiuchusEntrance.Enable()
-        for (Pair : Pairs):
+        set ActivePairs = Pairs
+        set ActiveSigils = Sigils
+        NativePreview := BindNativePreview()
+        if (ActivePairs.Length = PairCount):
+            OphiuchusEntrance.Enable()
+        for (Pair : ActivePairs):
             Pair.DayEntrance.Enable()
             Pair.NightEntrance.Enable()
         SetZodiacPropsVisible(IntermediateProps, false)
         SetZodiacPropsVisible(ExpertProps, false)
 
-        if (Pairs.Length = PairCount):
-            Sigils.SetTarget(PairCount * SigilsPerPair)
+        if (ActivePairs.Length = PairCount or NativePreview?):
+            ActiveSigils.SetTarget(ActivePairs.Length * SigilsPerPair)
             set Ready = true
             Playspace := GetPlayspace()
             Joined := Playspace.PlayerAddedEvent().Subscribe(AssignJoiningPlayer)
@@ -156,8 +197,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
             set PlayerSubscriptions = array{Joined, Left}
             for (Member : Playspace.GetPlayers()):
                 Wings.Assign(Member)
-                Sigils.Reset(Member)
-                Sigils.Assign(Member)
+                ActiveSigils.Reset(Member)
+                ActiveSigils.Assign(Member)
                 set TrackerResetForRound = true
             UpdateTracker()
             if (Controls := DifficultyControls[0]):
@@ -226,7 +267,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
             LockDifficulty()
 
     LockDifficulty() : void =
-        if (Ready?, not DifficultyLocked?, FirstPair := Pairs[0]):
+        if (Ready?, not DifficultyLocked?, FirstPair := ActivePairs[0]):
             set DifficultyLocked = true
             if (Controls := DifficultyControls[0]):
                 DisableDifficultyButtons(Controls)
@@ -312,7 +353,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
                     return
 
     CanPlayPair(PairNumber : int) : logic =
-        if (Ready?, DifficultyLocked?, PairNumber = CompletedPairs + 1, PairNumber <= PairCount):
+        if (Ready?, DifficultyLocked?, PairNumber = CompletedPairs + 1, PairNumber <= ActivePairs.Length):
             return true
         false
 
@@ -337,7 +378,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set CompletedPairs = PairNumber
         if (CompletedPairs = PairCount):
             OphiuchusEntrance.Disable()
-        else if (NextPair := Pairs[CompletedPairs]):
+        else if (NextPair := ActivePairs[CompletedPairs]):
             NextPair.Open()
         UpdateTracker()
         RefreshResumeStatus()
@@ -348,9 +389,9 @@ house_of_twelve_zodiac_progression := class(creative_device):
             Wings.Assign(Member)
             # A round that starts empty needs an agent for the first reset.
             if (not TrackerResetForRound?):
-                Sigils.Reset(Member)
+                ActiveSigils.Reset(Member)
                 set TrackerResetForRound = true
-            Sigils.Assign(Member)
+            ActiveSigils.Assign(Member)
             UpdateTracker()
 
     RemoveLeavingPlayer(Member : player) : void =
@@ -358,7 +399,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
             Wings.Remove(Member)
 
     UpdateTracker() : void =
-        Sigils.SetValue(CompletedPairs * SigilsPerPair)
+        ActiveSigils.SetValue(CompletedPairs * SigilsPerPair)
 
     StopWatchingPlayers() : void =
         for (Subscription : PlayerSubscriptions):

@@ -441,6 +441,13 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current Verse and finish the private Stage 1 two-player test. Install the astrolabe when connecting Taurus and Scorpio, then read both wing directions from the Fortnite player camera.
 - **Overall completion** 10% of the Zodiac release roadmap. The foyer art is ready to import. Stage 1 Easy solo passed in Fortnite, and the next milestone requires live two-player acceptance.
 
+## Native Taurus and Scorpio Easy build
+
+- **Native project** Built the Vault of Offerings and Witness Archive from the Stage 2 room and puzzle designs. Imported the two-room shell with 36 authored collision hulls. Placed the two bridge senders, four Codex and status boards, eight lock controls, entrance and exit barriers, and a two-way portal between the Stage 1 landing and Stage 2 foyer.
+- **Verse** Wired the placed devices by tag and linked both pairs to the Zodiac progression controller. The native two-pair build uses a four-sigil tracker and unlocks the Taurus and Scorpio entrances on the Aries–Libra clear. A fully configured six-pair campaign still uses its twelve-sigil tracker.
+- **Private Fortnite test** A temporary test invoked the existing Aries and Libra controls to reach 2/4 sigils. Using regular movement and interactions, crossed the portal, exchanged the Stage 2 clues, sealed Scorpio with Moon then Tide, and sealed Taurus after returning the Crown and Bell. The tracker completed, both Stage 2 passages were traversable, and the return portal reached the Stage 1 landing. Removed the temporary test and compiled the regular build with both status boards updated on the second seal.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 2 has an Easy build in UEFN. The later difficulty fixtures and live co-op, including a reconnect, still need acceptance.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
