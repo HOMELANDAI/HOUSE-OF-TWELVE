@@ -1,5 +1,6 @@
 using { /Fortnite.com/Devices }
 using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /Verse.org/Simulation }
 
 # A positive difference lowers the left pan. The beam turns around its
 # center pivot, while the two hanging assemblies follow their hooks and stay level.
@@ -18,19 +19,45 @@ libra_scale_motion := class:
     var RequestedDifference : int = 0
     var LastHandledDifference : int = 0
     var Moving : logic = false
+    var MotionRevision : int = 0
+    MotionStopped : event(logic) = event(logic){}
+
+    ResetBalance() : void =
+        set MotionRevision = MotionRevision + 1
+        MotionStopped.Signal(true)
+        set Moving = false
+        set RequestedDifference = 0
+        set LastHandledDifference = 0
+        RestoreNeutral(Beam, BeamNeutral)
+        RestoreNeutral(LeftPan, LeftNeutral)
+        RestoreNeutral(RightPan, RightNeutral)
+
+    RestoreNeutral(Part : creative_prop, Neutral : transform) : void =
+        if (Part.IsValid[], Part.TeleportTo[Neutral.Translation, Neutral.Rotation]):
+            return
 
     RequestBalance(LeftMinusRight : int) : void =
         set RequestedDifference = LeftMinusRight
         if (not Moving?, RequestedDifference <> LastHandledDifference):
             set Moving = true
-            spawn{MoveToRequestedBalance()}
+            Revision := MotionRevision
+            spawn{MoveToRequestedBalance(Revision)}
+
+    MoveToRequestedBalance(Revision : int)<suspends> : void =
+        if (Revision <> MotionRevision):
+            return
+        race:
+            MotionStopped.Await()
+            MoveToLatestBalance(Revision)
+        if (Revision = MotionRevision):
+            set Moving = false
 
     # Finish one synchronized move before starting the most recent request.
     # A burst of presses cannot start competing moves on the same prop.
-    MoveToRequestedBalance()<suspends> : void =
+    MoveToLatestBalance(Revision : int)<suspends> : void =
         loop:
             Difference := RequestedDifference
-            if (Difference = LastHandledDifference):
+            if (Revision <> MotionRevision or Difference = LastHandledDifference):
                 break
             if (Beam.IsValid[], LeftPan.IsValid[], RightPan.IsValid[]):
                 Pivot := BeamNeutral.Translation
@@ -43,10 +70,10 @@ libra_scale_motion := class:
                     Beam.MoveTo(Pivot, BeamAngle, TransitionTime)
                     LeftPan.MoveTo(LeftHook, LeftNeutral.Rotation, TransitionTime)
                     RightPan.MoveTo(RightHook, RightNeutral.Rotation, TransitionTime)
-                set LastHandledDifference = Difference
+                if (Revision = MotionRevision):
+                    set LastHandledDifference = Difference
             else:
                 break
-        set Moving = false
 
 MakeLibraScaleMotion(Parts : []creative_prop) : ?libra_scale_motion =
     if:

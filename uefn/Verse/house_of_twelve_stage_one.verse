@@ -232,6 +232,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         set ExitsOpening = false
         set RoundRevision = RoundRevision + 1
         RoundStopped.Signal(true)
+        if (Motion := ScaleMotion?):
+            Motion.ResetBalance()
         for (Subscription : Subscriptions):
             Subscription.Cancel()
         set Subscriptions = array{}

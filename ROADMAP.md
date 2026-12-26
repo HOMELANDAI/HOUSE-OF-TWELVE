@@ -318,6 +318,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in a connected native UEFN session, record the editor version, import Stage 1, and compile Verse. Playtest solo before co-op, then verify both wing departure and rejoin cases after connecting the full campaign.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
 
+## Hall of Scales reset report
+
+- **Completed** Fixed the Hall of Scales restart. The round reset cancels a queued or active tilt and restores the beam and both pans to their saved neutral poses. Local tests covered 36 tilt and room orientations, rapid input, restarts before and during motion, and the first input in the new round. The full campaign and relic regression passed.
+- **Next** Create `HouseOfTwelve` in a connected native UEFN session, record the editor version, import Stage 1, and compile Verse. Run the solo Fortnite playtest first. Restart while the scales are tilting and check all three props at spawn and on the first new weight, then run the co-op test.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
