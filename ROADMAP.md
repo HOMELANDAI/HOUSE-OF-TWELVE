@@ -515,6 +515,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile in native UEFN and record both Stage 1 co-op solve orders and a reconnect. Assemble and play the later pairs in Fortnite. Verify the Stage 6 reset and the Ophiuchus threshold opening at twelve sigils.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Herbarium apparatus feedback
+
+- **Completed** Built three sliding archive drawers from one shared mesh and a brass marker for the chosen specimen. In the prototype Herbarium, only the selected drawer opens. Sealing the archive closes the drawers and retains the specimen marker. Local checks covered sixteen settings, wrong-wing inputs, co-op reconnect, and restart. Blender checked the moving parts and clue sightlines and verified all 38 existing Stage 6 device transforms and 37 collision hulls. Local solo and co-op runs reached the finale on all three difficulties.
+- **Next** Compile the current Verse in native UEFN and record both Stage 1 co-op solve orders and a reconnect. Assemble Stages 4 through 6, verify the Herbarium and Twin Current feedback in Fortnite, and reach the Ophiuchus threshold at twelve sigils.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

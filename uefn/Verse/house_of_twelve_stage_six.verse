@@ -49,6 +49,12 @@ herbarium_devices := class<concrete>():
     # Optional lights in Earth, Air, Water order.
     @editable
     DrawerLamps : []customizable_light_device = array{}
+    # Drawer pivots are closed, with local +X pointing toward the player.
+    @editable
+    ArchiveDrawers : []creative_prop = array{}
+    # Start over Mint, with local +X pointing toward Clover.
+    @editable
+    SpecimenMarker : []creative_prop = array{}
     @editable
     SealedLamps : []customizable_light_device = array{}
     @editable
@@ -148,6 +154,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
     PairNumber : int = 6
     SpecimenNames : []message = array{StageSixUnset, HerbariumAster, HerbariumMint, HerbariumClover}
     DrawerNames : []message = array{StageSixUnset, HerbariumEarth, HerbariumAir, HerbariumWater}
+    SpecimenMarkerOffsetsCm : []float = array{0.0, -160.0, 0.0, 160.0}
+    ArchiveDrawerTravelCm : float = 28.0
     FlowNames : []message = array{StageSixUnset, CurrentUpstream, CurrentCrossflow, CurrentDownstream}
     # Down, left, up, right on the dial as seen from the approach.
     FishPitchDegrees : []float = array{-90.0, 180.0, 90.0, 0.0}
@@ -170,6 +178,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
     var HerbariumSealed : logic = false
     var CurrentsJoined : logic = false
     var PairCleared : logic = false
+    var ArchiveDrawerHomes : [][]zodiac_prop_pose = array{}
+    var SpecimenMarkerHome : []zodiac_prop_pose = array{}
     var SilverFishHome : []zodiac_prop_pose = array{}
     var BronzeFishHome : []zodiac_prop_pose = array{}
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
@@ -218,6 +228,13 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         BindTaggedDevices()
         StopRound()
         Revision := ExitFlow.RoundRevision
+        if (ArchiveDrawerHomes.Length = 0):
+            # Preserve each slot even if its prop cannot supply a pose.
+            for (Prop : Virgo.ArchiveDrawers):
+                Rest := CaptureZodiacPropPoses(array{Prop})
+                set ArchiveDrawerHomes = ArchiveDrawerHomes + array{Rest}
+        if (SpecimenMarkerHome.Length = 0):
+            set SpecimenMarkerHome = CaptureZodiacPropPoses(Virgo.SpecimenMarker)
         if (SilverFishHome.Length = 0):
             set SilverFishHome = CaptureZodiacPropPoses(Pisces.SilverFish)
         if (BronzeFishHome.Length = 0):
@@ -422,6 +439,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             return
         if (SpecimenIndex = MintIndex, DrawerIndex = EarthIndex):
             set HerbariumSealed = true
+            RefreshArchiveDrawers()
             SetZodiacControlPrompts(array{Virgo.Aster, Virgo.Mint, Virgo.Clover, Virgo.Drawer, Virgo.Seal}, HerbariumSealedPrompt)
             WriteZodiacBoard(Virgo.Status, VirgoSealed)
             for (Lamp : Virgo.SealedLamps):
@@ -461,8 +479,23 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         SetZodiacNextOptionPrompt(Virgo.Drawer, HerbariumDrawerControl, DrawerIndex, DrawerNames)
         SetSelection(Virgo.SpecimenLamps, SpecimenIndex)
         SetSelection(Virgo.DrawerLamps, DrawerIndex)
+        RefreshArchiveDrawers()
+        if (Offset := SpecimenMarkerOffsetsCm[SpecimenIndex]):
+            for (Pose : SpecimenMarkerHome):
+                Shift := Pose.Rest.Rotation.RotateVector(vector3{X := Offset})
+                SetZodiacPropDisplayPose(Pose.Prop, Pose.Rest.Translation + Shift, Pose.Rest.Rotation, logic{SpecimenIndex > 0})
         if (Specimen := SpecimenNames[SpecimenIndex], Drawer := DrawerNames[DrawerIndex]):
             WriteZodiacBoard(Virgo.Status, HerbariumStatus(Localize(Specimen), Localize(Drawer)))
+
+    RefreshArchiveDrawers() : void =
+        Travel := ArchiveDrawerTravelCm
+        for (Index -> Slot : ArchiveDrawerHomes):
+            for (Pose : Slot):
+                if (Index + 1 = DrawerIndex, not HerbariumSealed?):
+                    Shift := Pose.Rest.Rotation.RotateVector(vector3{X := Travel})
+                    SetZodiacPropDisplayPose(Pose.Prop, Pose.Rest.Translation + Shift, Pose.Rest.Rotation, true)
+                else:
+                    SetZodiacPropDisplayPose(Pose.Prop, Pose.Rest.Translation, Pose.Rest.Rotation, true)
 
     RefreshCurrent() : void =
         SetZodiacNextOptionPrompt(Pisces.Silver, SilverFishControl, SilverIndex, FlowNames)
