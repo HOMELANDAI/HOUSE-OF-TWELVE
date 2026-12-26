@@ -361,6 +361,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Use UEFN 44.10 for the player-driven Stage 1 run. Clear Easy solo with the standard room controls, then verify two-player progress through a reconnect. Include an Expert replay to check the shared unlock cue from both wings.
 - **Overall completion** 10% of the Zodiac release roadmap. Player-driven Stage 1 acceptance, full-wing playtests, release checks, and published-island verification are pending.
 
+## Cold Forge control placement report
+
+- **Completed** In the Stage 1 import layout, moved the weekday confirmation in front of the dial and the four drum controls to the player-facing rims. Updated the three Blender scenes and device sheets. With the exits closed, Blender verified clear approaches to all 20 active controls on Easy, 30 on Intermediate, and 32 on Expert. The companion lighting check passed for the room signs and clues.
+- **Next** In UEFN 44.10, verify the controls from the Fortnite player camera and complete the player-driven solo clear. Then test the paired exits and two-sigil award with two players, including a mid-pair reconnect.
+- **Overall completion** 10% of the Zodiac release roadmap. The private server logic test passed. Player-driven Stage 1 acceptance still needs both play modes.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
