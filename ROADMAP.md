@@ -373,6 +373,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the latest Verse in native UEFN and complete the player-driven solo clear. Then play with two Fortnite accounts and check the HUD when either player returns after a page, signal, or seal.
 - **Overall completion** 10% of the Zodiac release roadmap. Live Stage 1 acceptance, full-wing playtests, release checks, and published-island verification are pending.
 
+## Later Zodiac control placements report
+
+- **Completed** Extended the Blender approach check across Taurus through Pisces. The Crown and Bell reliefs hid their Button mounts in the Vault of Offerings. Aligned all three token controls in front of the reliefs and updated the Stage 2 placement scenes and device sheets. All 341 control checks passed across the three difficulty layouts with the exits closed. The separate Aries and Libra check passed again.
+- **Next** Compile the current Verse in UEFN 44.10 and finish the player-driven Stage 1 solo clear, then test two-player play with a mid-pair reconnect. Use the revised Taurus placements when installing Stage 2 and confirm the prompts in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. The placement checks are complete in Blender. The player-driven Fortnite clears and release checks are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
