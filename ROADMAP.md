@@ -336,6 +336,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, import the Stage 1 rooms and limestone maps, and compile Verse. In the solo Fortnite test, check the stone courses and the rule plates under both wings' lighting before testing with a second player.
 - **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
 
+## Stage 1 interaction prompts report
+
+- **Completed** Added Verse prompts for the Stage 1 controls, the shared Intermediate and Expert evidence, the teammate stations, and the campaign foyer. Integrated the incoming UEFN wiring revision and checked the 21 tagged bindings. The weekday wheel and both pans show the action their next press will take. Local tests covered both cycles, a wrong strike, the sealed state, round restart, and the solo and co-op campaign routes. [Native wiring revision](https://github.com/HOMELANDAI/HOUSE-OF-TWELVE/commit/5470c915485f3bc12fab20c72685894097bd2ec6)
+- **Next** Open `HouseOfTwelve` in native UEFN, record its version, and compile the merged Verse. Verify the Stage 1 bindings and the prompts from a controller in the solo Fortnite run, including a round restart. Bring in the second player after solo passes.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

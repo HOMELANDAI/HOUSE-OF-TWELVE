@@ -33,6 +33,8 @@ codex_study_station := class<concrete>():
 
     Show() : void =
         Board.ShowText()
+        ChangeChoice.SetInteractionText(StudyChangeChoicePrompt)
+        ConfirmChoice.SetInteractionText(StudyConfirmChoicePrompt)
         ChangeChoice.Enable()
         ConfirmChoice.Enable()
 
@@ -60,6 +62,9 @@ stage_one_study_devices := class<concrete>():
         RecoverPage.Disable()
         SetZodiacPropsVisible(DrawerParts, false)
 
+StudyChangeChoicePrompt<localizes> : message = "Change choice"
+StudyConfirmChoicePrompt<localizes> : message = "Confirm choice"
+StudyRecoverFolioPrompt<localizes> : message = "Recover the Codex folio"
 ZodiacStudySetupMissing<localizes> : message = "This pair needs a Codex study in each wing for Intermediate."
 ZodiacExpertSetupMissing<localizes> : message = "This pair needs both registers and a signal relay in each wing for Expert."
 StudySelection<localizes>(Prompt : string, Choice : string) : message = "{Prompt}\nSelected {Choice}"
@@ -119,6 +124,7 @@ zodiac_codex_study := class:
     SetUp() : void =
         set DrawerHome = CaptureZodiacPropPoses(Devices.DrawerParts)
         Devices.RecoverPage.Disable()
+        Devices.RecoverPage.SetInteractionText(StudyRecoverFolioPrompt)
         SetZodiacPropsVisible(Devices.DrawerParts, true)
         First.Refresh()
         Second.Refresh()

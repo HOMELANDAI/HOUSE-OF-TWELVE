@@ -53,6 +53,8 @@ zodiac_arrival_listener := class:
 CampaignEasy<localizes> : message = "Easy"
 CampaignIntermediate<localizes> : message = "Intermediate"
 CampaignExpert<localizes> : message = "Expert"
+CampaignBeginPrompt<localizes> : message = "Begin"
+CampaignResumePrompt<localizes> : message = "Resume the run"
 CampaignDifficultyChoice<localizes>(Mode : string, Evidence : string) : message = "Difficulty {Mode}\n{Evidence}\nPress Begin when ready."
 CampaignDifficultyLocked<localizes>(Mode : string, Evidence : string) : message = "Difficulty {Mode}\n{Evidence}\nThe Zodiac Wing is open."
 CampaignDifficultyUnavailable<localizes> : message = "The Zodiac Wing needs six configured pairs."
@@ -177,6 +179,9 @@ house_of_twelve_zodiac_progression := class(creative_device):
             Controls.ResumeButton.Disable()
 
     SetUpDifficulty(Controls : zodiac_difficulty_controls) : void =
+        Controls.Easy.SetInteractionText(CampaignEasy)
+        Controls.Intermediate.SetInteractionText(CampaignIntermediate)
+        Controls.Begin.SetInteractionText(CampaignBeginPrompt)
         EasyChoice := Controls.Easy.InteractedWithEvent.Subscribe(ChooseEasy)
         IntermediateChoice := Controls.Intermediate.InteractedWithEvent.Subscribe(ChooseIntermediate)
         BeginChoice := Controls.Begin.InteractedWithEvent.Subscribe(BeginWithDifficulty)
@@ -185,6 +190,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         Controls.Intermediate.Enable()
         Controls.Begin.Enable()
         if (ExpertButton := Controls.Expert[0]):
+            ExpertButton.SetInteractionText(CampaignExpert)
             ExpertChoice := ExpertButton.InteractedWithEvent.Subscribe(ChooseExpert)
             set RoundSubscriptions = RoundSubscriptions + array{ExpertChoice}
             ExpertButton.Enable()
@@ -251,6 +257,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         Controls.Status.UpdateDisplay()
 
     SetUpArrivals(Controls : zodiac_resume_controls) : void =
+        Controls.ResumeButton.SetInteractionText(CampaignResumePrompt)
         ResumeInput := Controls.ResumeButton.InteractedWithEvent.Subscribe(ResumeRun)
         set RoundSubscriptions = RoundSubscriptions + array{ResumeInput}
         if (Controls.ArrivalGuide[0]):

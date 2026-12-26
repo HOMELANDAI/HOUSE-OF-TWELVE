@@ -15,6 +15,9 @@ expert_register_devices := class<concrete>():
     Status : billboard_device = billboard_device{}
 
     Show() : void =
+        Sun.SetInteractionText(ExpertEnterSunPrompt)
+        Moon.SetInteractionText(ExpertEnterMoonPrompt)
+        Star.SetInteractionText(ExpertEnterStarPrompt)
         Sun.Enable()
         Moon.Enable()
         Star.Enable()
@@ -42,6 +45,10 @@ zodiac_expert_wing_devices := class<concrete>():
         CommitSignal.Disable()
         IncomingSignal.HideText()
 
+ExpertEnterSunPrompt<localizes> : message = "Enter Sun"
+ExpertEnterMoonPrompt<localizes> : message = "Enter Moon"
+ExpertEnterStarPrompt<localizes> : message = "Enter Star"
+ExpertSendSignalPrompt<localizes> : message = "Send signal"
 ExpertRegisterCount<localizes>(Count : int, Total : int) : message = "REGISTER {Count}/{Total}"
 ExpertRegisterComplete<localizes> : message = "REGISTER SEALED"
 ExpertWrongMark<localizes> : message = "This register reset. Use the engraved rules to choose the marks."
@@ -114,6 +121,7 @@ zodiac_expert_wing := class:
     SetUp() : void =
         First.SetUp()
         Second.SetUp()
+        Devices.CommitSignal.SetInteractionText(ExpertSendSignalPrompt)
         Devices.CommitSignal.Enable()
         Devices.IncomingSignal.SetText(ExpertNoSignal)
         Devices.IncomingSignal.UpdateDisplay()

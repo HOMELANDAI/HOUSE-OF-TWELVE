@@ -9,6 +9,9 @@ zodiac_teammate := enum{Reader, Mechanist, Keeper}
 SoloReader<localizes> : message = "Reader"
 SoloMechanist<localizes> : message = "Mechanist"
 SoloKeeper<localizes> : message = "Keeper"
+SoloSwitchReaderPrompt<localizes> : message = "Switch to Reader"
+SoloSwitchMechanistPrompt<localizes> : message = "Switch to Mechanist"
+SoloSwitchKeeperPrompt<localizes> : message = "Switch to Keeper"
 SoloReadClues<localizes> : message = "Verify evidence and send clues."
 SoloSetControls<localizes> : message = "Set the room's lock controls."
 SoloSealLocks<localizes> : message = "Seal the room's lock."
@@ -58,6 +61,9 @@ house_of_twelve_solo_team := class(creative_device):
         Left := Playspace.PlayerRemovedEvent().Subscribe(RefreshAfterPlayerChange)
         set Subscriptions = array{Joined, Left}
         for (Station : Stations):
+            Station.Reader.SetInteractionText(SoloSwitchReaderPrompt)
+            Station.Mechanist.SetInteractionText(SoloSwitchMechanistPrompt)
+            Station.Keeper.SetInteractionText(SoloSwitchKeeperPrompt)
             ReaderInput := Station.Reader.InteractedWithEvent.Subscribe(ChooseReader)
             MechanistInput := Station.Mechanist.InteractedWithEvent.Subscribe(ChooseMechanist)
             KeeperInput := Station.Keeper.InteractedWithEvent.Subscribe(ChooseKeeper)

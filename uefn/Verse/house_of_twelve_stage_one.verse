@@ -116,6 +116,16 @@ StageOneNight<localizes> : message = "Night Wing. Enter the Hall of Scales."
 StageOneOpeningGuide<localizes>(WingGuide : string, EvidenceGuide : string) : message = "{WingGuide}\n{EvidenceGuide}"
 StageOneEntranceClosed<localizes> : message = "The Zodiac Wing is waiting to open."
 
+SendLibraCodexPrompt<localizes> : message = "Send the Libra Codex page"
+SendAriesCodexPrompt<localizes> : message = "Send the Aries Codex page"
+TurnToWeekdayPrompt<localizes>(Day : string) : message = "Turn to {Day}"
+SetWeekdayPrompt<localizes>(Day : string) : message = "Set weekday to {Day}"
+WeekdaySetPrompt<localizes>(Day : string) : message = "{Day} is set"
+StrikeDrumPrompt<localizes>(Numeral : string) : message = "Strike Drum {Numeral}"
+SetLeftPanPrompt<localizes>(Weight : int) : message = "Set left pan to {Weight}"
+SetRightPanPrompt<localizes>(Weight : int) : message = "Set right pan to {Weight}"
+SealScalesPrompt<localizes> : message = "Seal the scales"
+
 ColdForgeWaitingForPage<localizes> : message = "The Cold Forge needs the Codex page from the Night Wing."
 HallOfScalesWaitingForPage<localizes> : message = "The Hall of Scales needs the Codex page from the Day Wing."
 ColdForgePage<localizes> : message = "Aries is ruled by Mars.\nMars's day is Tuesday.\nThe Emperor is card IV."
@@ -204,49 +214,38 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     BindFirstPair() : void =
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_sendscalespage), Bound := button_device[ObjectRef]):
             set Aries.SendScalesPage = Bound
-            Bound.SetInteractionText(PairOnePrompt0)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_codex), Bound := billboard_device[ObjectRef]):
             set Aries.Codex = Bound
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_status), Bound := billboard_device[ObjectRef]):
             set Aries.Status = Bound
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_weekdaywheel), Bound := button_device[ObjectRef]):
             set Aries.WeekdayWheel = Bound
-            Bound.SetInteractionText(PairOnePrompt3)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_setweekday), Bound := button_device[ObjectRef]):
             set Aries.SetWeekday = Bound
-            Bound.SetInteractionText(PairOnePrompt4)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_drumi), Bound := button_device[ObjectRef]):
             set Aries.DrumI = Bound
-            Bound.SetInteractionText(PairOnePrompt5)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_drumii), Bound := button_device[ObjectRef]):
             set Aries.DrumII = Bound
-            Bound.SetInteractionText(PairOnePrompt6)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_drumiii), Bound := button_device[ObjectRef]):
             set Aries.DrumIII = Bound
-            Bound.SetInteractionText(PairOnePrompt7)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_drumiv), Bound := button_device[ObjectRef]):
             set Aries.DrumIV = Bound
-            Bound.SetInteractionText(PairOnePrompt8)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_forgelight), Bound := customizable_light_device[ObjectRef]):
             set Aries.ForgeLight = Bound
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_aries_exitbarrier), Bound := barrier_device[ObjectRef]):
             set Aries.ExitBarrier = Bound
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_sendforgepage), Bound := button_device[ObjectRef]):
             set Libra.SendForgePage = Bound
-            Bound.SetInteractionText(PairOnePrompt11)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_codex), Bound := billboard_device[ObjectRef]):
             set Libra.Codex = Bound
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_status), Bound := billboard_device[ObjectRef]):
             set Libra.Status = Bound
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_leftpan), Bound := button_device[ObjectRef]):
             set Libra.LeftPan = Bound
-            Bound.SetInteractionText(PairOnePrompt14)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_rightpan), Bound := button_device[ObjectRef]):
             set Libra.RightPan = Bound
-            Bound.SetInteractionText(PairOnePrompt15)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_sealscales), Bound := button_device[ObjectRef]):
             set Libra.SealScales = Bound
-            Bound.SetInteractionText(PairOnePrompt16)
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_libra_exitbarrier), Bound := barrier_device[ObjectRef]):
             set Libra.ExitBarrier = Bound
         for (ObjectRef : FindCreativeObjectsWithTag(pair1_feedback), Bound := hud_message_device[ObjectRef]):
@@ -362,8 +361,18 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             set CalendarMotion = MakeForgeCalendarMotion(Aries.CalendarPointer, Weekdays.Length)
         if (not ScaleMotion?):
             set ScaleMotion = MakeLibraScaleMotion(Libra.ScaleParts)
+        SetUpInputPrompts()
         UpdateForgeStatus()
         UpdateScalesStatus()
+
+    SetUpInputPrompts() : void =
+        Aries.SendScalesPage.SetInteractionText(SendLibraCodexPrompt)
+        Aries.DrumI.SetInteractionText(StrikeDrumPrompt("I"))
+        Aries.DrumII.SetInteractionText(StrikeDrumPrompt("II"))
+        Aries.DrumIII.SetInteractionText(StrikeDrumPrompt("III"))
+        Aries.DrumIV.SetInteractionText(StrikeDrumPrompt("IV"))
+        Libra.SendForgePage.SetInteractionText(SendAriesCodexPrompt)
+        Libra.SealScales.SetInteractionText(SealScalesPrompt)
 
     OnPlayerAdded(Member : player) : void =
         Wings.Assign(Member)
@@ -617,12 +626,23 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         if (Motion := CalendarMotion?):
             Motion.ShowWeekday(WeekdayIndex)
         if (ForgeSolved?):
+            SetWeekdayPrompts(ColdForgeSealed, ColdForgeSealed)
             WriteBoard(Aries.Status, ColdForgeSealed)
         else if (Day := Weekdays[WeekdayIndex]):
+            DayName := Localize(Day)
             if (ForgeLit?):
-                WriteBoard(Aries.Status, ColdForgeLit(Localize(Day)))
+                Locked := WeekdaySetPrompt(DayName)
+                SetWeekdayPrompts(Locked, Locked)
+                WriteBoard(Aries.Status, ColdForgeLit(DayName))
             else:
-                WriteBoard(Aries.Status, ColdForgeUnlit(Localize(Day)))
+                Next := NextZodiacOption(WeekdayIndex, Weekdays.Length)
+                if (NextDay := Weekdays[Next]):
+                    SetWeekdayPrompts(TurnToWeekdayPrompt(Localize(NextDay)), SetWeekdayPrompt(DayName))
+                WriteBoard(Aries.Status, ColdForgeUnlit(DayName))
+
+    SetWeekdayPrompts(Wheel : message, Confirm : message) : void =
+        Aries.WeekdayWheel.SetInteractionText(Wheel)
+        Aries.SetWeekday.SetInteractionText(Confirm)
 
     CycleLeftPan(Actor : agent) : void =
         Allowed := CanWorkOnPuzzle(Actor, zodiac_wing.Night, zodiac_teammate.Mechanist)
@@ -654,8 +674,14 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
 
     UpdateScalesStatus() : void =
         if (ScalesSolved?):
+            Libra.LeftPan.SetInteractionText(ScalesSealed)
+            Libra.RightPan.SetInteractionText(ScalesSealed)
             WriteBoard(Libra.Status, ScalesSealed)
         else:
+            NextLeft := NextZodiacOption(LeftWeight, MaximumPanWeight + 1)
+            NextRight := NextZodiacOption(RightWeight, MaximumPanWeight + 1)
+            Libra.LeftPan.SetInteractionText(SetLeftPanPrompt(NextLeft))
+            Libra.RightPan.SetInteractionText(SetRightPanPrompt(NextRight))
             WriteBoard(Libra.Status, ScalesWeight(LeftWeight, RightWeight))
         if (Motion := ScaleMotion?):
             Motion.RequestBalance(LeftWeight - RightWeight)
@@ -735,17 +761,5 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
 
     Notify<override>(Actor : agent, Text : message) : void =
         Feedback.Show(Actor, Text, ?DisplayTime := 5.0)
-
-PairOnePrompt0<localizes> : message = "Send Libra page"
-PairOnePrompt3<localizes> : message = "Next weekday"
-PairOnePrompt4<localizes> : message = "Set weekday"
-PairOnePrompt5<localizes> : message = "Strike drum I"
-PairOnePrompt6<localizes> : message = "Strike drum II"
-PairOnePrompt7<localizes> : message = "Strike drum III"
-PairOnePrompt8<localizes> : message = "Strike drum IV"
-PairOnePrompt11<localizes> : message = "Send Aries page"
-PairOnePrompt14<localizes> : message = "Add left weight"
-PairOnePrompt15<localizes> : message = "Add right weight"
-PairOnePrompt16<localizes> : message = "Seal scales"
 
 StageOneSigilTitle<localizes> : message = "Aries and Libra sigils"
