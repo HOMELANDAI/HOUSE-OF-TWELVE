@@ -72,7 +72,7 @@ CampaignBeginPrompt<localizes> : message = "Begin"
 CampaignResumePrompt<localizes> : message = "Resume the run"
 CampaignDifficultyChoice<localizes>(Mode : string, Evidence : string) : message = "Difficulty {Mode}\n{Evidence}\nPress Begin when ready."
 CampaignDifficultyLocked<localizes>(Mode : string, Evidence : string) : message = "Difficulty {Mode}\n{Evidence}\nThe Zodiac Wing is open."
-CampaignDifficultyUnavailable<localizes> : message = "The Zodiac Wing needs six configured pairs."
+CampaignDifficultyUnavailable<localizes> : message = "The Zodiac Wing setup is incomplete."
 CampaignResumeWaiting<localizes> : message = "BEFORE YOU START\nChoose a difficulty."
 CampaignResumeFirstPair<localizes> : message = "CURRENT CHAMBERS\nAries and Libra"
 CampaignResumeUnavailable<localizes> : message = "RESUME UNAVAILABLE\nUse the chamber passages."
@@ -150,31 +150,46 @@ house_of_twelve_zodiac_progression := class(creative_device):
     var ActiveSigils : tracker_device = tracker_device{}
     var ActiveOphiuchusEntrance : barrier_device = barrier_device{}
 
-    CloseTaggedEntrance(Tag : subtype(tag)) : ?barrier_device =
+    CloseTaggedEntrance(Tag : subtype(tag), Label : string) : ?barrier_device =
+        var Entrance : ?barrier_device = false
+        var Matches : int = 0
         for (ObjectRef : FindCreativeObjectsWithTag(Tag), Gate := barrier_device[ObjectRef]):
             Gate.Enable()
-            return option{Gate}
-        false
+            set Entrance = option{Gate}
+            set Matches = Matches + 1
+        if (Matches > 1):
+            Print("House of Twelve duplicate entrance tag {Label}. Use one Barrier for this entrance.")
+            return false
+        return Entrance
 
-    TaggedPair(DayTag : subtype(tag), NightTag : subtype(tag)) : ?zodiac_pair_entrances =
-        Day := CloseTaggedEntrance(DayTag)
-        Night := CloseTaggedEntrance(NightTag)
+    TaggedPair(Number : int, DayTag : subtype(tag), NightTag : subtype(tag)) : ?zodiac_pair_entrances =
+        Day := CloseTaggedEntrance(DayTag, "pair{Number}_dayentrance")
+        Night := CloseTaggedEntrance(NightTag, "pair{Number}_nightentrance")
         if (DayGate := Day?, NightGate := Night?):
             Pair := zodiac_pair_entrances{DayEntrance := DayGate, NightEntrance := NightGate}
             return option{Pair}
         false
 
+    FindTaggedSigils() : ?tracker_device =
+        var SigilTracker : ?tracker_device = false
+        for (ObjectRef : FindCreativeObjectsWithTag(pair1_sigils), Tracker := tracker_device[ObjectRef]):
+            if (SigilTracker?):
+                Print("House of Twelve duplicate Tracker tag pair1_sigils. Use one shared Tracker for the campaign.")
+                return false
+            set SigilTracker = option{Tracker}
+        return SigilTracker
+
     BindTaggedCampaign() : logic =
         if (Pairs.Length <> 0):
             return false
-        Court := CloseTaggedEntrance(zodiac_ophiuchusentrance)
+        Court := CloseTaggedEntrance(zodiac_ophiuchusentrance, "zodiac_ophiuchusentrance")
         Candidates := array{
-            TaggedPair(pair1_dayentrance, pair1_nightentrance),
-            TaggedPair(pair2_dayentrance, pair2_nightentrance),
-            TaggedPair(pair3_dayentrance, pair3_nightentrance),
-            TaggedPair(pair4_dayentrance, pair4_nightentrance),
-            TaggedPair(pair5_dayentrance, pair5_nightentrance),
-            TaggedPair(pair6_dayentrance, pair6_nightentrance)
+            TaggedPair(1, pair1_dayentrance, pair1_nightentrance),
+            TaggedPair(2, pair2_dayentrance, pair2_nightentrance),
+            TaggedPair(3, pair3_dayentrance, pair3_nightentrance),
+            TaggedPair(4, pair4_dayentrance, pair4_nightentrance),
+            TaggedPair(5, pair5_dayentrance, pair5_nightentrance),
+            TaggedPair(6, pair6_dayentrance, pair6_nightentrance)
         }
         var TaggedPairs : []zodiac_pair_entrances = array{}
         for (Index -> Candidate : Candidates):
@@ -183,7 +198,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
                 set TaggedPairs = TaggedPairs + array{Pair}
         if (TaggedPairs.Length < 2):
             return false
-        for (ObjectRef : FindCreativeObjectsWithTag(pair1_sigils), Tracker := tracker_device[ObjectRef]):
+        CandidateTracker := FindTaggedSigils()
+        if (Tracker := CandidateTracker?):
             set ActivePairs = TaggedPairs
             set ActiveSigils = Tracker
             if (Entrance := Court?):
@@ -239,7 +255,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
             if (Controls := ResumeControls[0], Controls.Arrivals.Length = ExpectedArrivals):
                 SetUpArrivals(Controls)
         else:
-            Print("House of Twelve progression needs six configured Zodiac pairs.")
+            Print("House of Twelve progression needs six assigned pairs or at least two consecutive tagged pairs with one shared Tracker.")
             if (Controls := DifficultyControls[0]):
                 DisableDifficultyButtons(Controls)
                 Controls.Status.SetText(CampaignDifficultyUnavailable)

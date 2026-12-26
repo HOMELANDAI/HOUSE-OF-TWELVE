@@ -551,6 +551,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current build in UEFN and verify both Stage 1 co-op seal orders and a mid-pair reconnect in Fortnite. Use the placement sheets to fit the later rooms after verifying the axes and pivots in the editor.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Tagged campaign setup checks
+
+- **Completed** Fixed duplicate entrance and shared Tracker tags in the linked Verse controller. Every Barrier with a duplicate entrance tag stays closed, and the editor log identifies the tag to correct. Local tests covered the first pair, a later pair, the Court entrance, and the shared Tracker. Each corrected setup returned to a twelve-sigil run.
+- **Next** Build the current Verse in UEFN and play both Stage 1 co-op solve orders with a mid-pair reconnect in Fortnite. In the full linked build, verify the twelve-sigil target and use the Output Log to diagnose a setup error.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
