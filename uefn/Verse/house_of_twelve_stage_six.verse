@@ -1,5 +1,6 @@
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
+using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Verse.org/Simulation }
 using { /Verse.org/Simulation/Tags }
 using { /Verse.org/Verse }
@@ -75,6 +76,13 @@ twin_current_devices := class<concrete>():
     SilverLamps : []customizable_light_device = array{}
     @editable
     BronzeLamps : []customizable_light_device = array{}
+    # Both fish are placed with the head along local +X.
+    @editable
+    SilverFish : []creative_prop = array{}
+    @editable
+    BronzeFish : []creative_prop = array{}
+    @editable
+    JoinedFlow : []creative_prop = array{}
     @editable
     JoinedLamps : []customizable_light_device = array{}
     @editable
@@ -141,6 +149,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
     SpecimenNames : []message = array{StageSixUnset, HerbariumAster, HerbariumMint, HerbariumClover}
     DrawerNames : []message = array{StageSixUnset, HerbariumEarth, HerbariumAir, HerbariumWater}
     FlowNames : []message = array{StageSixUnset, CurrentUpstream, CurrentCrossflow, CurrentDownstream}
+    # Down, left, up, right on the dial as seen from the approach.
+    FishPitchDegrees : []float = array{-90.0, 180.0, 90.0, 0.0}
     MintIndex : int = 2
     EarthIndex : int = 1
     UpstreamIndex : int = 1
@@ -160,6 +170,8 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
     var HerbariumSealed : logic = false
     var CurrentsJoined : logic = false
     var PairCleared : logic = false
+    var SilverFishHome : []zodiac_prop_pose = array{}
+    var BronzeFishHome : []zodiac_prop_pose = array{}
     ExitFlow : zodiac_pair_exit_flow = zodiac_pair_exit_flow{}
 
     BindTaggedDevices() : void =
@@ -206,6 +218,10 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         BindTaggedDevices()
         StopRound()
         Revision := ExitFlow.RoundRevision
+        if (SilverFishHome.Length = 0):
+            set SilverFishHome = CaptureZodiacPropPoses(Pisces.SilverFish)
+        if (BronzeFishHome.Length = 0):
+            set BronzeFishHome = CaptureZodiacPropPoses(Pisces.BronzeFish)
         ResetPuzzle()
         if (Progression := Campaign[0]):
             set Wings = Progression.Wings
@@ -276,6 +292,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         Pisces.JoinButton.SetInteractionText(JoinCurrentsPrompt)
         RefreshHerbarium()
         RefreshCurrent()
+        SetZodiacPropsVisible(Pisces.JoinedFlow, false)
         for (Lamp : Virgo.SealedLamps):
             Lamp.TurnOff()
         for (Lamp : Pisces.JoinedLamps):
@@ -433,6 +450,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             set CurrentsJoined = true
             SetZodiacControlPrompts(array{Pisces.Silver, Pisces.Bronze, Pisces.JoinButton}, CurrentsJoinedPrompt)
             WriteZodiacBoard(Pisces.Status, PiscesJoined)
+            SetZodiacPropsVisible(Pisces.JoinedFlow, true)
             for (Lamp : Pisces.JoinedLamps):
                 Lamp.TurnOn()
             CheckPair(Actor, BridgeSealGuide(ToVirgo, PiscesJoined))
@@ -451,8 +469,16 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         SetZodiacNextOptionPrompt(Pisces.Bronze, BronzeFishControl, BronzeIndex, FlowNames)
         SetSelection(Pisces.SilverLamps, SilverIndex)
         SetSelection(Pisces.BronzeLamps, BronzeIndex)
+        SetFishHeading(SilverFishHome, SilverIndex)
+        SetFishHeading(BronzeFishHome, BronzeIndex)
         if (Silver := FlowNames[SilverIndex], Bronze := FlowNames[BronzeIndex]):
             WriteZodiacBoard(Pisces.Status, TwinCurrentStatus(Localize(Silver), Localize(Bronze)))
+
+    SetFishHeading(Poses : []zodiac_prop_pose, Selection : int) : void =
+        if (Pitch := FishPitchDegrees[Selection]):
+            for (Pose : Poses):
+                Orientation := Pose.Rest.Rotation.ApplyLocalRotationY(DegreesToRadians(Pitch))
+                SetZodiacPropDisplayPose(Pose.Prop, Pose.Rest.Translation, Orientation, true)
 
     SetSelection(Lamps : []customizable_light_device, Selection : int) : void =
         for (Index -> Lamp : Lamps):

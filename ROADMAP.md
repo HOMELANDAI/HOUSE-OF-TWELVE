@@ -509,6 +509,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile in UEFN and run both Stage 1 co-op solve orders and a reconnect. Assemble Stages 4 and 5, verify the route from six to ten sigils, then confirm the Windwell resets from its primed state in Fortnite.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Twin Current feedback
+
+- **Completed** Mounted independent turning silver and bronze fish and added the joined-pool ribbons. Local tests covered all sixteen heading combinations, role checks, rejected movement, a co-op reconnect, and restarts. Blender confirmed the sixteen poses, the center medallion's clearance, the ribbons' visibility, and all 37 Stage 6 collision hulls. The linked wing still passed local solo and co-op runs on all three difficulties.
+- **Next** Compile in native UEFN and record both Stage 1 co-op solve orders and a reconnect. Assemble and play the later pairs in Fortnite. Verify the Stage 6 reset and the Ophiuchus threshold opening at twelve sigils.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
