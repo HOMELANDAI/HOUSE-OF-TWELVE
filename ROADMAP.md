@@ -379,6 +379,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current Verse in UEFN 44.10 and finish the player-driven Stage 1 solo clear, then test two-player play with a mid-pair reconnect. Use the revised Taurus placements when installing Stage 2 and confirm the prompts in Fortnite.
 - **Overall completion** 10% of the Zodiac release roadmap. The placement checks are complete in Blender. The player-driven Fortnite clears and release checks are pending.
 
+## Campaign and relic tracker restart report
+
+- **Completed** Applied the native Stage 1 reset and assignment sequence to the linked sigil and relic trackers. The first player resets the displays if a round starts empty. Later joins receive the team's current totals. The local device model reproduced stale completion on the previous code. Replay checks with the fix passed at 0/12 sigils and 0/26 relics, through both targets again, and for players returning mid-run. The campaign, finale, and projection checks passed. [Native Stage 1 tracker fix](https://github.com/HOMELANDAI/HOUSE-OF-TWELVE/commit/5c4b6cda3f5df5bcf08bcbb0bc43ba986dc1ea6a)
+- **Next** Compile the current Verse in native UEFN and complete a player-driven Stage 1 solo clear and two-player reconnect test. When the full wing is linked, verify both HUD counters on a second live run after completing the first.
+- **Overall completion** 10% of the Zodiac release roadmap. The linked tracker changes passed local replay checks. Player-driven Fortnite acceptance and verified publication are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

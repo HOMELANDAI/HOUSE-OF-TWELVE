@@ -121,6 +121,7 @@ house_of_twelve_relics := class(creative_device):
     var Collected : [int]logic = map{}
     var ReelIndex : int = 0
     var Ready : logic = false
+    var TrackerResetForRound : logic = false
     var Subscriptions : []cancelable = array{}
 
     OnBegin<override>()<suspends> : void =
@@ -128,6 +129,7 @@ house_of_twelve_relics := class(creative_device):
         set Ready = false
         set Collected = map{}
         set ReelIndex = 0
+        set TrackerResetForRound = false
         ProjectionEntry.Disable()
         NextReel.Disable()
         SetZodiacPropsVisible(ReelFrames, false)
@@ -139,7 +141,9 @@ house_of_twelve_relics := class(creative_device):
         if (Campaign[0], Valid?):
             Collection.SetTarget(Catalog.Length)
             for (Member : GetPlayspace().GetPlayers()):
+                Collection.Reset(Member)
                 Collection.Assign(Member)
+                set TrackerResetForRound = true
             Joined := GetPlayspace().PlayerAddedEvent().Subscribe(AssignJoiningPlayer)
             Enter := ProjectionEntry.InteractedWithEvent.Subscribe(EnterProjectionRoom)
             Leave := ReturnToFoyer.InteractedWithEvent.Subscribe(LeaveProjectionRoom)
@@ -211,6 +215,9 @@ house_of_twelve_relics := class(creative_device):
 
     AssignJoiningPlayer(Member : player) : void =
         if (Ready?):
+            if (not TrackerResetForRound?):
+                Collection.Reset(Member)
+                set TrackerResetForRound = true
             Collection.Assign(Member)
             Collection.SetValue(Collected.Length)
 

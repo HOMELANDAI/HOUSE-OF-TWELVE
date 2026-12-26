@@ -121,6 +121,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
     DifficultyConfirmed : event(stage_one_difficulty) = event(stage_one_difficulty){}
     var CompletedPairs : int = 0
     var Ready : logic = false
+    var TrackerResetForRound : logic = false
     var DifficultyLocked : logic = false
     var SelectedDifficulty : stage_one_difficulty = stage_one_difficulty.Easy
     var PlayerSubscriptions : []cancelable = array{}
@@ -131,6 +132,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         StopWatchingRoundInputs()
         set Ready = false
         set CompletedPairs = 0
+        set TrackerResetForRound = false
         set DifficultyLocked = false
         set SelectedDifficulty = DefaultDifficulty
         set Wings.Day = false
@@ -154,7 +156,9 @@ house_of_twelve_zodiac_progression := class(creative_device):
             set PlayerSubscriptions = array{Joined, Left}
             for (Member : Playspace.GetPlayers()):
                 Wings.Assign(Member)
+                Sigils.Reset(Member)
                 Sigils.Assign(Member)
+                set TrackerResetForRound = true
             UpdateTracker()
             if (Controls := DifficultyControls[0]):
                 SetUpDifficulty(Controls)
@@ -342,6 +346,10 @@ house_of_twelve_zodiac_progression := class(creative_device):
     AssignJoiningPlayer(Member : player) : void =
         if (Ready?):
             Wings.Assign(Member)
+            # A round that starts empty needs an agent for the first reset.
+            if (not TrackerResetForRound?):
+                Sigils.Reset(Member)
+                set TrackerResetForRound = true
             Sigils.Assign(Member)
             UpdateTracker()
 
