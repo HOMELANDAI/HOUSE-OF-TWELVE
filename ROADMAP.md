@@ -545,6 +545,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Build the current Verse in UEFN and verify both Stage 1 co-op solve orders and a mid-pair reconnect in Fortnite. In the linked campaign, compare the wheel with the Tracker on a fresh round, after a clear, and after a return to the foyer.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## UEFN world placement sheets
+
+- **Completed** Converted 666 landmarks, 680 Verse assignments, and 372 lighting rows across all eight zones into UEFN world coordinates using the provisional island layout. Added an exporter for measured shell origins and import axes. Blender verified the transforms, including rotated and reflected imports, and the 607 positioned assignments matched their landmarks or lights.
+- **Next** Compile the current build in UEFN and verify both Stage 1 co-op seal orders and a mid-pair reconnect in Fortnite. Use the placement sheets to fit the later rooms after verifying the axes and pivots in the editor.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
