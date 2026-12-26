@@ -423,6 +423,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Finish Stage 1 co-op acceptance in the native Fortnite session, including a mid-pair reconnect. Then connect Taurus and Scorpio and verify the new prompts from the player camera as the later pairs are installed.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed live. The two-player acceptance is still pending.
 
+## Relic hunt and Projection Room report
+
+- **Completed** Verse names all 26 pickups and labels the Projection Room entry and return controls. The projector Button previews the next still, and the board clears the previous title on a fresh round. Six local hunts passed across all three difficulties and both play modes, including the 26th-relic unlock, all six stills, late joins, and reset. Blender verified 81 player-height approaches to the pickups and projector controls.
+- **Next** Complete the Stage 1 two-player Fortnite test with both seal orders and a mid-pair reconnect. Then connect Taurus and Scorpio. Verify the pickup prompts, reel sequence, and return to the foyer in the full-wing playtest.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed in Fortnite. The next milestone requires live two-player acceptance.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

@@ -50,6 +50,9 @@ RelicSerpentFrame<localizes> : message = "Serpent Frame"
 
 RelicProjectionLocked<localizes>(Count : int, Total : int) : message = "PROJECTION ROOM\nRELICS {Count}/{Total}"
 RelicProjectionOpen<localizes>(Total : int) : message = "PROJECTION ROOM OPEN\nRELICS {Total}/{Total}"
+RelicPickupPrompt<localizes>(Title : string) : message = "Collect {Title}"
+RelicProjectionEntryPrompt<localizes> : message = "Enter projection room"
+RelicProjectionReturnPrompt<localizes> : message = "Return to foyer"
 RelicCollection<localizes>(Found : string, Count : int, Total : int) : message = "{Found} collected  {Count}/{Total}"
 RelicCollectionComplete<localizes> : message = "All 26 relics collected. The projection room is open in the first foyer."
 RelicSetupMissing<localizes> : message = "Connect the campaign and assign all 26 relics."
@@ -60,6 +63,9 @@ RelicReelCancer<localizes> : message = "Cancer and Capricorn"
 RelicReelLeo<localizes> : message = "Leo and Aquarius"
 RelicReelVirgo<localizes> : message = "Virgo and Pisces"
 RelicReelTitle<localizes>(Current : int, Total : int, Name : string) : message = "REEL {Current}/{Total}\n{Name}"
+RelicNextReelPrompt<localizes> : message = "Next reel"
+RelicViewReelPrompt<localizes>(Title : string) : message = "View {Title}"
+RelicReelWaiting<localizes> : message = "Collect all relics to start the projector."
 
 house_of_twelve_relics := class(creative_device):
     @editable
@@ -130,8 +136,12 @@ house_of_twelve_relics := class(creative_device):
         set Collected = map{}
         set ReelIndex = 0
         set TrackerResetForRound = false
+        ProjectionEntry.SetInteractionText(RelicProjectionEntryPrompt)
         ProjectionEntry.Disable()
+        ReturnToFoyer.SetInteractionText(RelicProjectionReturnPrompt)
+        NextReel.SetInteractionText(RelicNextReelPrompt)
         NextReel.Disable()
+        WriteZodiacBoard(ReelStatus, RelicReelWaiting)
         SetZodiacPropsVisible(ReelFrames, false)
         for (Relic : Relics):
             Relic.Pickup.Disable()
@@ -151,6 +161,8 @@ house_of_twelve_relics := class(creative_device):
             set Subscriptions = array{Joined, Enter, Leave, Advance}
             set Ready = true
             for (Index -> Relic : Relics):
+                if (Record := Catalog[Index]):
+                    Relic.Pickup.SetInteractionText(RelicPickupPrompt(Localize(Record.Title)))
                 Listener := zodiac_relic_listener{Hunt := Self, Index := Index}
                 Pickup := Relic.Pickup.InteractedWithEvent.Subscribe(Listener.Collect)
                 set Subscriptions = Subscriptions + array{Pickup}
@@ -249,3 +261,6 @@ house_of_twelve_relics := class(creative_device):
                     Frame.Hide()
         if (Title := ReelTitles[ReelIndex]):
             WriteZodiacBoard(ReelStatus, RelicReelTitle(ReelIndex + 1, ReelTitles.Length, Localize(Title)))
+        Next := NextZodiacOption(ReelIndex, ReelTitles.Length)
+        if (NextTitle := ReelTitles[Next]):
+            NextReel.SetInteractionText(RelicViewReelPrompt(Localize(NextTitle)))
