@@ -25,6 +25,8 @@ cold_forge_devices := class<concrete>():
     @editable
     ForgeLight : customizable_light_device = customizable_light_device{}
     @editable
+    ForgeEmbers : []vfx_spawner_device = array{}
+    @editable
     ExitBarrier : barrier_device = barrier_device{}
     @editable
     ExitLeaves : []creative_prop = array{}
@@ -223,6 +225,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
 
     OnEnd<override>() : void =
         StopRound()
+        SetForgeLit(false)
 
     StopRound() : void =
         set Ready = false
@@ -248,7 +251,6 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         set ForgePageReceived = false
         set ScalesPageReceived = false
         set WeekdayIndex = 0
-        set ForgeLit = false
         set LeftWeight = 0
         set RightWeight = 0
         set ForgeSolved = false
@@ -262,7 +264,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
             set ExitHome = CaptureZodiacPropPoses(Aries.ExitLeaves + Libra.ExitLeaves)
         else:
             RestoreZodiacPropPoses(ExitHome)
-        Aries.ForgeLight.TurnOff()
+        SetForgeLit(false)
         Aries.Codex.ShowText()
         Libra.Codex.ShowText()
         Aries.SendScalesPage.Enable()
@@ -472,8 +474,7 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
         if (ForgeLit?):
             Notify(Actor, ForgeLockedIn)
         else if (WeekdayIndex = TuesdayIndex):
-            set ForgeLit = true
-            Aries.ForgeLight.TurnOn()
+            SetForgeLit(true)
             UpdateForgeStatus()
             Notify(Actor, ForgeReady)
             FireCues(Aries.IgnitionCues, Actor)
@@ -512,9 +513,19 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
 
     ResetForge() : void =
         set WeekdayIndex = 0
-        set ForgeLit = false
-        Aries.ForgeLight.TurnOff()
+        SetForgeLit(false)
         UpdateForgeStatus()
+
+    SetForgeLit(Lit : logic) : void =
+        set ForgeLit = Lit
+        if (Lit?):
+            Aries.ForgeLight.TurnOn()
+            for (Embers : Aries.ForgeEmbers):
+                Embers.Enable()
+        else:
+            Aries.ForgeLight.TurnOff()
+            for (Embers : Aries.ForgeEmbers):
+                Embers.Disable()
 
     UpdateForgeStatus() : void =
         if (Motion := CalendarMotion?):

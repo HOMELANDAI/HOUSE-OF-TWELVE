@@ -306,6 +306,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** The release is waiting on a connected Windows desktop with native UEFN and Fortnite. Create `HouseOfTwelve` there, record the UEFN version, import the Stage 1 kit, compile Verse, and run the solo Fortnite playtest before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. The import kits and development checkpoint are ready for the native build. Live playtests, release checks, and published-island verification remain pending.
 
+## Stage 1 forge effects report
+
+- **Completed** Made one Verse state control the Cold Forge light and its optional looping Embers spawner. A wrong strike cools both effects. Round end and the next start clear them. Local device checks passed for ignition, wrong strikes, relight, success, and restart, and the full campaign and relic regression passed. The binding sheet places the spawner at the existing hearth landmark.
+- **Next** Create `HouseOfTwelve` in a connected native UEFN session, record the editor version, and assemble Stage 1 from the refreshed kit. Compile Verse and run the solo Fortnite test first. Check the light and embers together, including a restart while the forge is lit. Begin co-op after solo passes.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, solo and co-op Fortnite playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
