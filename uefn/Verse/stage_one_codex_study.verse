@@ -16,6 +16,7 @@ SetZodiacPropsVisible(Props : []creative_prop, Visible : logic) : void =
 codex_study_host := interface:
     CanUseWing(Actor : agent, Wing : zodiac_wing, Teammate : zodiac_teammate) : logic
     Notify(Actor : agent, Text : message) : void
+    NotifyPair(Text : message) : void
 
 NextZodiacOption(Current : int, OptionCount : int) : int =
     Next := Current + 1

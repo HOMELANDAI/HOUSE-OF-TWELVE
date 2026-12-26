@@ -173,7 +173,7 @@ zodiac_expert_bridge := class:
         Receiver.Devices.IncomingSignal.SetText(Sender.Signal)
         Receiver.Devices.IncomingSignal.UpdateDisplay()
         if (Receiver.Committed?):
-            Stage.Notify(Actor, ExpertBridgeOpen)
+            Stage.NotifyPair(ExpertBridgeOpen)
         else:
             Stage.Notify(Actor, ExpertSignalSent)
 

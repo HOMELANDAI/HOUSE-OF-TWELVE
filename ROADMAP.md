@@ -355,6 +355,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Place the reliefs in the native UEFN 44.10 project and verify them from the Fortnite player camera. Walk the Easy pair solo with the standard controls and confirm the sigils reset in a fresh round. Run co-op after the solo clear.
 - **Overall completion** 10% of the Zodiac release roadmap. Player-driven Stage 1 acceptance, full-wing playtests, release checks, and published-island verification are pending.
 
+## Expert relay feedback report
+
+- **Completed** The Expert bridge now announces its unlock to both players across all six pairs. Libra's balance board names the full offering so the rule applies to every difficulty. Local simulations checked both signal orders, one cue per relay unlock, the waiting state after the first signal, and either player departing and returning. The full campaign and relic checks passed.
+- **Next** Use UEFN 44.10 for the player-driven Stage 1 run. Clear Easy solo with the standard room controls, then verify two-player progress through a reconnect. Include an Expert replay to check the shared unlock cue from both wings.
+- **Overall completion** 10% of the Zodiac release roadmap. Player-driven Stage 1 acceptance, full-wing playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

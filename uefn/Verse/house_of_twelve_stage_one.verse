@@ -150,7 +150,7 @@ WrongDrum<localizes> : message = "The forge went cold and the wheel returned to 
 ForgeLockedIn<localizes> : message = "The weekday is set while the forge is lit. Choose a drum."
 AriesAwaitingLibra<localizes> : message = "Aries sigil set. Both passages open when Libra's scales are sealed."
 
-ScalesWeight<localizes>(Left : int, Right : int) : message = "Left {Left}    Right {Right}\nSplit the Codex offering evenly.\nThen seal the scales."
+ScalesWeight<localizes>(Left : int, Right : int) : message = "Left {Left}    Right {Right}\nSplit the full offering evenly.\nThen seal the scales."
 ScalesSealed<localizes> : message = "Libra sigil set"
 ScalesUneven<localizes> : message = "The pans are uneven. Balance them before you seal."
 ScalesWrongTotal<localizes> : message = "The pans balance. Check how many weights the bridge clue calls for."
@@ -758,5 +758,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
 
     Notify<override>(Actor : agent, Text : message) : void =
         Feedback.Show(Actor, Text, ?DisplayTime := 5.0)
+
+    NotifyPair<override>(Text : message) : void =
+        Feedback.Show(Text, ?DisplayTime := 5.0)
 
 StageOneSigilTitle<localizes> : message = "Aries and Libra sigils"

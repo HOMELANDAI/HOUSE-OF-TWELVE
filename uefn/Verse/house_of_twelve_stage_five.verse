@@ -395,3 +395,6 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
 
     Notify<override>(Actor : agent, Text : message) : void =
         Feedback.Show(Actor, Text, ?DisplayTime := 5.0)
+
+    NotifyPair<override>(Text : message) : void =
+        Feedback.Show(Text, ?DisplayTime := 5.0)
