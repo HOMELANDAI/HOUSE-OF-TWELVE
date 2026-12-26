@@ -539,6 +539,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the current build in UEFN and record both Stage 1 co-op solve orders and a reconnect. In the linked build, mount the signs and check their visibility beside the Fortnite rift effects. Follow the return route from the Serpent Court to Stage 1 during the relic run.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Foyer sigil display
+
+- **Completed** Built six prototype inlays for the first foyer's zodiac wheel. Each paired clear lights its Day and Night signs. Local solo and co-op tests matched the shared Tracker through all six pairs, including the first seal, reconnects, and a fresh round. Blender checked the six FBX pivots and the sightlines from both spawn positions.
+- **Next** Build the current Verse in UEFN and verify both Stage 1 co-op solve orders and a mid-pair reconnect in Fortnite. In the linked campaign, compare the wheel with the Tracker on a fresh round, after a clear, and after a return to the foyer.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

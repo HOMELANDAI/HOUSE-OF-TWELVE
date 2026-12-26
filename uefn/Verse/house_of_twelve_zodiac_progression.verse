@@ -116,6 +116,9 @@ house_of_twelve_zodiac_progression := class(creative_device):
     DifficultyControls : []zodiac_difficulty_controls = array{}
     @editable
     ResumeControls : []zodiac_resume_controls = array{}
+    # Optional foyer inlay props in the same order as the campaign pairs.
+    @editable
+    FoyerSigilInlays : []creative_prop = array{}
     # Place each mode's separate FBX overlay as a creative prop.
     @editable
     IntermediateProps : []creative_prop = array{}
@@ -211,6 +214,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         for (Pair : ActivePairs):
             Pair.DayEntrance.Enable()
             Pair.NightEntrance.Enable()
+        SetZodiacPropsVisible(FoyerSigilInlays, false)
         SetZodiacPropsVisible(IntermediateProps, false)
         SetZodiacPropsVisible(ExpertProps, false)
 
@@ -418,6 +422,9 @@ house_of_twelve_zodiac_progression := class(creative_device):
         else if (NextPair := ActivePairs[CompletedPairs]):
             NextPair.Open()
         UpdateTracker()
+        InlayIndex := CompletedPairs - 1
+        if (Inlay := FoyerSigilInlays[InlayIndex]):
+            SetZodiacPropsVisible(array{Inlay}, true)
         RefreshResumeStatus()
         true
 
