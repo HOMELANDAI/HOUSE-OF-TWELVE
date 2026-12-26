@@ -348,6 +348,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Walk the standard build and verify the physical prompts, both exits, and the fresh-round HUD. Clear with a second Fortnite account, including a disconnect and rejoin mid-pair, before connecting Taurus and Scorpio. The standard build includes rule text on both existing status boards for this native blockout.
 - **Overall completion** 10%. The solo logic test exercised real Verse devices in Fortnite. Full player-driven solo and co-op acceptance, including the physical room interactions, is pending.
 
+## Stage 1 zodiac reliefs report
+
+- **Completed** Built original Aries and Libra lintel reliefs for the Cold Forge and Hall of Scales. The gilt ram and silver scales are two separate UEFN mesh exports with matching accent lights and placement rows. Blender verified visibility from the foyer and both thresholds, sign clearance, UVs, pivots, and collision-free imports. The eight-zone lighting audit passed with 369 placements.
+- **Next** Place the reliefs in the native UEFN 44.10 project and verify them from the Fortnite player camera. Walk the Easy pair solo with the standard controls and confirm the sigils reset in a fresh round. Run co-op after the solo clear.
+- **Overall completion** 10% of the Zodiac release roadmap. Player-driven Stage 1 acceptance, full-wing playtests, release checks, and published-island verification are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
