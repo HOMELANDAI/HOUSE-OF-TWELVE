@@ -417,6 +417,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Complete the two-player Stage 1 clear and mid-pair reconnect in the native Fortnite session. Then connect Taurus and Scorpio and verify the bridge prompts and shared sigils as each later pair is installed.
 - **Overall completion** 10% of the Zodiac release roadmap. The native Easy solo clear is recorded. Stage 1 co-op acceptance is pending.
 
+## Later Zodiac apparatus prompts report
+
+- **Completed** Added Verse prompts to the 29 apparatus controls in Stages 3 through 6. Selectors preview their next setting, and each room's controls show its completed state after sealing. Forty-eight local runs passed the complete cycles, both play modes, both seal orders, and round resets across all three difficulties. The campaign regression and Blender approach checks passed again.
+- **Next** Finish Stage 1 co-op acceptance in the native Fortnite session, including a mid-pair reconnect. Then connect Taurus and Scorpio and verify the new prompts from the player camera as the later pairs are installed.
+- **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed live. The two-player acceptance is still pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

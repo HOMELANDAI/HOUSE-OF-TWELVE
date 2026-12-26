@@ -66,6 +66,14 @@ StageThreeOtherWing<localizes> : message = "Your co-op partner operates the othe
 StageThreeCleared<localizes> : message = "Stage 3 cleared. Gemini and Sagittarius sigils collected. Both exits are open."
 
 UnsetStageThree<localizes> : message = "Unset"
+DawnLanternControl<localizes> : message = "Dawn lantern"
+DuskLanternControl<localizes> : message = "Dusk lantern"
+MeridianMetalControl<localizes> : message = "metal"
+MeridianElementControl<localizes> : message = "element"
+JoinLanternsPrompt<localizes> : message = "Join the lanterns"
+SealSightingPrompt<localizes> : message = "Seal the sighting"
+LanternsJoinedPrompt<localizes> : message = "Lanterns joined"
+SightingSealedPrompt<localizes> : message = "Sighting sealed"
 TwinCastor<localizes> : message = "Castor"
 TwinPollux<localizes> : message = "Pollux"
 ArcherIron<localizes> : message = "Iron"
@@ -187,6 +195,8 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
         ExitFlow.RestoreExits(Gemini.ExitLeaves, Gemini.ExitBarrier, Sagittarius.ExitLeaves, Sagittarius.ExitBarrier)
         Gemini.Bridge.Reset()
         Sagittarius.Bridge.Reset()
+        Gemini.JoinLanterns.SetInteractionText(JoinLanternsPrompt)
+        Sagittarius.SealSighting.SetInteractionText(SealSightingPrompt)
         RefreshLanterns()
         RefreshMeridian()
 
@@ -311,12 +321,15 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
             return
         if (DawnTwin = CastorIndex, DuskTwin = PolluxIndex):
             set LanternsJoined = true
+            SetZodiacControlPrompts(array{Gemini.Dawn, Gemini.Dusk, Gemini.JoinLanterns}, LanternsJoinedPrompt)
             WriteZodiacBoard(Gemini.Status, GeminiSealed)
             CheckPair(Actor, BridgeSealGuide(ToSagittarius, GeminiSealed))
         else:
             Notify(Actor, LanternsWrong)
 
     RefreshLanterns() : void =
+        SetZodiacNextOptionPrompt(Gemini.Dawn, DawnLanternControl, DawnTwin, TwinOptions)
+        SetZodiacNextOptionPrompt(Gemini.Dusk, DuskLanternControl, DuskTwin, TwinOptions)
         SetSelectionLamps(Gemini.DawnLamps, DawnTwin)
         SetSelectionLamps(Gemini.DuskLamps, DuskTwin)
         if (Dawn := TwinOptions[DawnTwin], Dusk := TwinOptions[DuskTwin]):
@@ -340,12 +353,15 @@ house_of_twelve_stage_three := class(creative_device, codex_study_host):
             return
         if (SelectedMetal = TinIndex, SelectedElement = FireIndex):
             set SightingSealed = true
+            SetZodiacControlPrompts(array{Sagittarius.Metal, Sagittarius.Element, Sagittarius.SealSighting}, SightingSealedPrompt)
             WriteZodiacBoard(Sagittarius.Status, SagittariusSealed)
             CheckPair(Actor, BridgeSealGuide(ToGemini, SagittariusSealed))
         else:
             Notify(Actor, MeridianWrong)
 
     RefreshMeridian() : void =
+        SetZodiacNextOptionPrompt(Sagittarius.Metal, MeridianMetalControl, SelectedMetal, MetalOptions)
+        SetZodiacNextOptionPrompt(Sagittarius.Element, MeridianElementControl, SelectedElement, ElementOptions)
         SetSelectionLamps(Sagittarius.MetalLamps, SelectedMetal)
         SetSelectionLamps(Sagittarius.ElementLamps, SelectedElement)
         if (Metal := MetalOptions[SelectedMetal], Element := ElementOptions[SelectedElement]):

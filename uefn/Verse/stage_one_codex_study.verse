@@ -24,6 +24,22 @@ NextZodiacOption(Current : int, OptionCount : int) : int =
         return Next
     0
 
+ZodiacNextOptionPrompt<localizes>(Control : string, Choice : string) : message = "Set {Control} to {Choice}"
+ZodiacClearOptionPrompt<localizes>(Control : string) : message = "Clear {Control}"
+
+SetZodiacNextOptionPrompt(Button : button_device, Control : message, Current : int, Options : []message) : void =
+    Next := NextZodiacOption(Current, Options.Length)
+    if (Choice := Options[Next]):
+        # Named apparatus options reserve index zero for Unset.
+        if (Next = 0):
+            Button.SetInteractionText(ZodiacClearOptionPrompt(Localize(Control)))
+        else:
+            Button.SetInteractionText(ZodiacNextOptionPrompt(Localize(Control), Localize(Choice)))
+
+SetZodiacControlPrompts(Buttons : []button_device, Prompt : message) : void =
+    for (Button : Buttons):
+        Button.SetInteractionText(Prompt)
+
 codex_study_station := class<concrete>():
     @editable
     Board : billboard_device = billboard_device{}

@@ -71,6 +71,14 @@ StageFiveWrongWing<localizes> : message = "Your co-op partner operates the other
 StageFiveCleared<localizes> : message = "Stage 5 cleared. Leo and Aquarius sigils collected. Both exits are open."
 StageFiveClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
 StageFiveUnset<localizes> : message = "Unset"
+GalleryMirrorControl<localizes> : message = "mirror"
+GalleryLensControl<localizes> : message = "lens"
+WindwellVentControl<localizes> : message = "vent"
+WindwellFlumeControl<localizes> : message = "flume"
+FocusBeamPrompt<localizes> : message = "Focus the beam"
+PrimeWellPrompt<localizes> : message = "Prime the well"
+BeamFocusedPrompt<localizes> : message = "Beam focused"
+WellPrimedPrompt<localizes> : message = "Well primed"
 GalleryEast<localizes> : message = "East"
 GalleryZenith<localizes> : message = "Zenith"
 GalleryWest<localizes> : message = "West"
@@ -196,6 +204,8 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
         ExitFlow.RestoreExits(Leo.ExitLeaves, Leo.ExitBarrier, Aquarius.ExitLeaves, Aquarius.ExitBarrier)
         Leo.Bridge.Reset()
         Aquarius.Bridge.Reset()
+        Leo.Focus.SetInteractionText(FocusBeamPrompt)
+        Aquarius.Prime.SetInteractionText(PrimeWellPrompt)
         RefreshGallery()
         RefreshWindwell()
         for (Lamp : Leo.FocusedLamps):
@@ -313,6 +323,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             return
         if (MirrorIndex = ZenithIndex, LensIndex = ClearIndex):
             set BeamFocused = true
+            SetZodiacControlPrompts(array{Leo.Mirror, Leo.Lens, Leo.Focus}, BeamFocusedPrompt)
             WriteZodiacBoard(Leo.Status, LeoFocused)
             for (Lamp : Leo.FocusedLamps):
                 Lamp.TurnOn()
@@ -338,6 +349,7 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             return
         if (VentIndex = HighIndex, FlumeIndex = CenterIndex):
             set WellPrimed = true
+            SetZodiacControlPrompts(array{Aquarius.Vent, Aquarius.Flume, Aquarius.Prime}, WellPrimedPrompt)
             WriteZodiacBoard(Aquarius.Status, AquariusPrimed)
             for (Lamp : Aquarius.PrimedLamps):
                 Lamp.TurnOn()
@@ -346,12 +358,16 @@ house_of_twelve_stage_five := class(creative_device, codex_study_host):
             Notify(Actor, WindwellWrong)
 
     RefreshGallery() : void =
+        SetZodiacNextOptionPrompt(Leo.Mirror, GalleryMirrorControl, MirrorIndex, MirrorOptions)
+        SetZodiacNextOptionPrompt(Leo.Lens, GalleryLensControl, LensIndex, LensOptions)
         SetSelection(Leo.MirrorLamps, MirrorIndex)
         SetSelection(Leo.LensLamps, LensIndex)
         if (Station := MirrorOptions[MirrorIndex], Filter := LensOptions[LensIndex]):
             WriteZodiacBoard(Leo.Status, GalleryStatus(Localize(Station), Localize(Filter)))
 
     RefreshWindwell() : void =
+        SetZodiacNextOptionPrompt(Aquarius.Vent, WindwellVentControl, VentIndex, VentOptions)
+        SetZodiacNextOptionPrompt(Aquarius.Flume, WindwellFlumeControl, FlumeIndex, FlumeOptions)
         SetSelection(Aquarius.VentLamps, VentIndex)
         SetSelection(Aquarius.FlumeLamps, FlumeIndex)
         if (Height := VentOptions[VentIndex], Channel := FlumeOptions[FlumeIndex]):

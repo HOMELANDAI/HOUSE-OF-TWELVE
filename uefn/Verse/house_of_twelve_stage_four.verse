@@ -70,6 +70,17 @@ StageFourOtherWing<localizes> : message = "Your co-op partner operates the other
 StageFourCleared<localizes> : message = "Stage 4 cleared. Cancer and Capricorn sigils collected. Both exits are open."
 StageFourClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
 StageFourUnset<localizes> : message = "Unset"
+CisternInletControl<localizes> : message = "inlet"
+CisternDrainPrompt<localizes>(Position : int) : message = "Set drain to {Position}"
+SealCisternPrompt<localizes> : message = "Seal the cistern"
+CisternSealedPrompt<localizes> : message = "Cistern sealed"
+LoadIronPrompt<localizes> : message = "Load Iron"
+LoadTinPrompt<localizes> : message = "Load Tin"
+LoadLeadPrompt<localizes> : message = "Load Lead"
+BraceRidgePrompt<localizes> : message = "Brace Ridge"
+BraceScreePrompt<localizes> : message = "Brace Scree"
+HoistWinchPrompt<localizes> : message = "Hoist the winch"
+WinchHoistedPrompt<localizes> : message = "Winch hoisted"
 CisternIron<localizes> : message = "Iron"
 CisternTin<localizes> : message = "Tin"
 CisternSilver<localizes> : message = "Silver"
@@ -194,6 +205,13 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         ExitFlow.RestoreExits(Cancer.ExitLeaves, Cancer.ExitBarrier, Capricorn.ExitLeaves, Capricorn.ExitBarrier)
         Cancer.Bridge.Reset()
         Capricorn.Bridge.Reset()
+        Cancer.SealCistern.SetInteractionText(SealCisternPrompt)
+        Capricorn.Iron.SetInteractionText(LoadIronPrompt)
+        Capricorn.Tin.SetInteractionText(LoadTinPrompt)
+        Capricorn.Lead.SetInteractionText(LoadLeadPrompt)
+        Capricorn.Ridge.SetInteractionText(BraceRidgePrompt)
+        Capricorn.Scree.SetInteractionText(BraceScreePrompt)
+        Capricorn.Hoist.SetInteractionText(HoistWinchPrompt)
         RefreshCistern()
         RefreshSummit()
 
@@ -317,6 +335,7 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         Level := ReadGauge()
         if (InletIndex = SilverIndex, Level = TargetBand):
             set CisternSealed = true
+            SetZodiacControlPrompts(array{Cancer.Inlet, Cancer.Drain, Cancer.SealCistern}, CisternSealedPrompt)
             WriteZodiacBoard(Cancer.Status, CancerSealed)
             CheckPair(Actor, BridgeSealGuide(ToCapricorn, CancerSealed))
         else:
@@ -330,6 +349,9 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
         0
 
     RefreshCistern() : void =
+        SetZodiacNextOptionPrompt(Cancer.Inlet, CisternInletControl, InletIndex, InletMetals)
+        NextDrain := NextZodiacOption(DrainIndex, DrainPositions)
+        Cancer.Drain.SetInteractionText(CisternDrainPrompt(NextDrain))
         Level := ReadGauge()
         SetStageFourLamp(Cancer.GaugeLamps, Level)
         if (Metal := InletMetals[InletIndex]):
@@ -374,6 +396,8 @@ house_of_twelve_stage_four := class(creative_device, codex_study_host):
             return
         if (WeightIndex = LeadIndex, AnchorIndex = RidgeIndex):
             set WinchHoisted = true
+            Controls := array{Capricorn.Iron, Capricorn.Tin, Capricorn.Lead, Capricorn.Ridge, Capricorn.Scree, Capricorn.Hoist}
+            SetZodiacControlPrompts(Controls, WinchHoistedPrompt)
             WriteZodiacBoard(Capricorn.Status, CapricornSealed)
             CheckPair(Actor, BridgeSealGuide(ToCancer, CapricornSealed))
         else:

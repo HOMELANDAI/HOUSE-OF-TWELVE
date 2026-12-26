@@ -75,6 +75,16 @@ StageSixCleared<localizes> : message = "Stage 6 cleared. Virgo and Pisces sigils
 ZodiacSigilsComplete<localizes> : message = "Twelve sigils collected. The Ophiuchus door is open on the shared landing."
 StageSixClearBoard<localizes> : message = "PAIR CLEARED\nBOTH EXITS OPEN"
 StageSixUnset<localizes> : message = "Unset"
+HerbariumDrawerControl<localizes> : message = "drawer"
+SilverFishControl<localizes> : message = "silver fish"
+BronzeFishControl<localizes> : message = "bronze fish"
+ChooseAsterPrompt<localizes> : message = "Choose Aster"
+ChooseMintPrompt<localizes> : message = "Choose Mint"
+ChooseCloverPrompt<localizes> : message = "Choose Clover"
+SealHerbariumPrompt<localizes> : message = "Seal the herbarium"
+JoinCurrentsPrompt<localizes> : message = "Join currents"
+HerbariumSealedPrompt<localizes> : message = "Herbarium sealed"
+CurrentsJoinedPrompt<localizes> : message = "Currents joined"
 HerbariumAster<localizes> : message = "Aster"
 HerbariumMint<localizes> : message = "Mint"
 HerbariumClover<localizes> : message = "Clover"
@@ -198,6 +208,11 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
         ExitFlow.RestoreExits(Virgo.ExitLeaves, Virgo.ExitBarrier, Pisces.ExitLeaves, Pisces.ExitBarrier)
         Virgo.Bridge.Reset()
         Pisces.Bridge.Reset()
+        Virgo.Aster.SetInteractionText(ChooseAsterPrompt)
+        Virgo.Mint.SetInteractionText(ChooseMintPrompt)
+        Virgo.Clover.SetInteractionText(ChooseCloverPrompt)
+        Virgo.Seal.SetInteractionText(SealHerbariumPrompt)
+        Pisces.JoinButton.SetInteractionText(JoinCurrentsPrompt)
         RefreshHerbarium()
         RefreshCurrent()
         for (Lamp : Virgo.SealedLamps):
@@ -329,6 +344,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             return
         if (SpecimenIndex = MintIndex, DrawerIndex = EarthIndex):
             set HerbariumSealed = true
+            SetZodiacControlPrompts(array{Virgo.Aster, Virgo.Mint, Virgo.Clover, Virgo.Drawer, Virgo.Seal}, HerbariumSealedPrompt)
             WriteZodiacBoard(Virgo.Status, VirgoSealed)
             for (Lamp : Virgo.SealedLamps):
                 Lamp.TurnOn()
@@ -354,6 +370,7 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             return
         if (SilverIndex = UpstreamIndex, BronzeIndex = DownstreamIndex):
             set CurrentsJoined = true
+            SetZodiacControlPrompts(array{Pisces.Silver, Pisces.Bronze, Pisces.JoinButton}, CurrentsJoinedPrompt)
             WriteZodiacBoard(Pisces.Status, PiscesJoined)
             for (Lamp : Pisces.JoinedLamps):
                 Lamp.TurnOn()
@@ -362,12 +379,15 @@ house_of_twelve_stage_six := class(creative_device, codex_study_host):
             Notify(Actor, TwinCurrentWrong)
 
     RefreshHerbarium() : void =
+        SetZodiacNextOptionPrompt(Virgo.Drawer, HerbariumDrawerControl, DrawerIndex, DrawerNames)
         SetSelection(Virgo.SpecimenLamps, SpecimenIndex)
         SetSelection(Virgo.DrawerLamps, DrawerIndex)
         if (Specimen := SpecimenNames[SpecimenIndex], Drawer := DrawerNames[DrawerIndex]):
             WriteZodiacBoard(Virgo.Status, HerbariumStatus(Localize(Specimen), Localize(Drawer)))
 
     RefreshCurrent() : void =
+        SetZodiacNextOptionPrompt(Pisces.Silver, SilverFishControl, SilverIndex, FlowNames)
+        SetZodiacNextOptionPrompt(Pisces.Bronze, BronzeFishControl, BronzeIndex, FlowNames)
         SetSelection(Pisces.SilverLamps, SilverIndex)
         SetSelection(Pisces.BronzeLamps, BronzeIndex)
         if (Silver := FlowNames[SilverIndex], Bronze := FlowNames[BronzeIndex]):
