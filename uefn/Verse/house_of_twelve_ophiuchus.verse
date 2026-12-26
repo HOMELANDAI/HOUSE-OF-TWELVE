@@ -330,5 +330,6 @@ house_of_twelve_ophiuchus := class(creative_device):
                     if (Member = Actor):
                         set RunEnded = true
                         FinishRun.Disable()
+                        Progression.RecordCampaignPlaytestEvent("finish_requested")
                         EndRun.Activate(Member)
                         return

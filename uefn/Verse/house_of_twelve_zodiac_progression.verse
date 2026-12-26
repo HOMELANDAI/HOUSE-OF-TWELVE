@@ -3,6 +3,7 @@ using { /Fortnite.com/Playspaces }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
 using { /Verse.org/Simulation/Tags }
+using { /UnrealEngine.com/Temporary/Diagnostics }
 
 pair1_dayentrance := class(tag){}
 pair1_nightentrance := class(tag){}
@@ -17,6 +18,9 @@ pair5_nightentrance := class(tag){}
 pair6_dayentrance := class(tag){}
 pair6_nightentrance := class(tag){}
 zodiac_ophiuchusentrance := class(tag){}
+
+zodiac_campaign_playtest_channel := class(log_channel){}
+ZodiacCampaignPlaytestLog : log = log{Channel := zodiac_campaign_playtest_channel}
 
 zodiac_pair_entrances := class<concrete>():
     @editable
@@ -126,6 +130,8 @@ house_of_twelve_zodiac_progression := class(creative_device):
     ExpertProps : []creative_prop = array{}
     @editable
     SoloTeam : []house_of_twelve_solo_team = array{}
+    @editable
+    LogCampaignPlaytestEvents : logic = false
 
     PairCount : int = 6
     SigilsPerPair : int = 2
@@ -140,6 +146,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
     Wings : zodiac_wing_roster = zodiac_wing_roster{}
     DifficultyConfirmed : event(stage_one_difficulty) = event(stage_one_difficulty){}
     var CompletedPairs : int = 0
+    var PlaytestRound : int = 0
     var Ready : logic = false
     var TrackerResetForRound : logic = false
     var DifficultyLocked : logic = false
@@ -213,6 +220,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         StopWatchingRoundInputs()
         set Ready = false
         set CompletedPairs = 0
+        set PlaytestRound = PlaytestRound + 1
         set TrackerResetForRound = false
         set DifficultyLocked = false
         set SelectedDifficulty = DefaultDifficulty
@@ -323,6 +331,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
                 SetZodiacPropsVisible(IntermediateProps, true)
             else if (SelectedDifficulty = stage_one_difficulty.Expert):
                 SetZodiacPropsVisible(ExpertProps, true)
+            RecordCampaignPlaytestEvent("begin")
             DifficultyConfirmed.Signal(SelectedDifficulty)
             FirstPair.Open()
             RefreshResumeStatus()
@@ -442,6 +451,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         if (Inlay := FoyerSigilInlays[InlayIndex]):
             SetZodiacPropsVisible(array{Inlay}, true)
         RefreshResumeStatus()
+        RecordCampaignPlaytestEvent("clear")
         true
 
     AssignJoiningPlayer(Member : player) : void =
@@ -453,10 +463,27 @@ house_of_twelve_zodiac_progression := class(creative_device):
                 set TrackerResetForRound = true
             ActiveSigils.Assign(Member)
             UpdateTracker()
+            RecordCampaignPlaytestEvent("joined")
 
     RemoveLeavingPlayer(Member : player) : void =
         if (Ready?):
             Wings.Remove(Member)
+            RecordCampaignPlaytestEvent("left")
+
+    RecordCampaignPlaytestEvent(EventName : string) : void =
+        if (LogCampaignPlaytestEvents?, Ready?, DifficultyLocked?):
+            var Mode : string = "easy"
+            if (SelectedDifficulty = stage_one_difficulty.Intermediate):
+                set Mode = "intermediate"
+            else if (SelectedDifficulty = stage_one_difficulty.Expert):
+                set Mode = "expert"
+            Revision := PlaytestRound
+            Installed := ActivePairs.Length
+            Cleared := CompletedPairs
+            Total := ActiveSigils.GetValue()
+            Present := GetPlayspace().GetPlayers()
+            Population := Present.Length
+            ZodiacCampaignPlaytestLog.Print("HOT_ZODIAC_V1 round={Revision} event={EventName} mode={Mode} pairs={Installed} clears={Cleared} sigils={Total} players={Population}")
 
     UpdateTracker() : void =
         ActiveSigils.SetValue(CompletedPairs * SigilsPerPair)
