@@ -435,6 +435,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the updated Verse in UEFN and run the private Stage 1 Fortnite co-op test. Record the retained Codex pages and first seal through each reconnect and the two-sigil award after the second seal. Connect Taurus and Scorpio once Stage 1 passes.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 Easy solo passed in Fortnite. The Tracker fix has local verification. Live two-player acceptance is pending.
 
+## Taurus and Scorpio foyer art report
+
+- **Completed** Built an original brass-and-slate astrolabe for the second foyer, inspired by the cover art's zodiac wheel. Twelve engraved signs surround the center, and gold and blue plaques guide players to Taurus and Scorpio. Blender verified both plaques from the arrival area, the wall fit, the FBX, and the existing clue sightlines.
+- **Next** Compile the current Verse and finish the private Stage 1 two-player test. Install the astrolabe when connecting Taurus and Scorpio, then read both wing directions from the Fortnite player camera.
+- **Overall completion** 10% of the Zodiac release roadmap. The foyer art is ready to import. Stage 1 Easy solo passed in Fortnite, and the next milestone requires live two-player acceptance.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
