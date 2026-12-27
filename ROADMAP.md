@@ -597,6 +597,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Fit the estate to the existing UEFN island and test the entry rift, roof, and walls in Fortnite. Verify both Stage 1 co-op solve orders and a mid-pair reconnect. Extend the five-pair native preview with Virgo and Pisces, then verify the twelve-sigil route to the Serpent Court.
 - **Overall completion** 18% of the Zodiac release roadmap. The estate has Blender verification. The release candidate requires native verification of the enclosure and full-wing playtests.
 
+## Virgo, Pisces, and Serpent Court integration
+
+- **Completed** Prepared the import package for extending the native ten-sigil build through the sixth pair and the Serpent Court. The package includes both difficulty overlays, the moving apparatuses and sanctuary doors, assignments for 32 tags, and the four rift routes between Stage 5, Stage 6, and the Court. Blender checked both chamber approaches, the paired exits, and the Court return. Local campaign replays reached twelve sigils and recorded one finish request in each of the six difficulty and party combinations.
+- **Next** Install the sixth pair and the Court in UEFN. In Fortnite, verify the `10/12` entry, the second seal opening the outer threshold at `12/12`, the return rift, both sanctuary seals, and the cooperative victory. Fit and test the estate and finish Stage 1 co-op acceptance before recording the six full-wing playtests.
+- **Overall completion** 18% of the Zodiac release roadmap. The existing native preview covers five pairs. The sixth pair and finale have local verification and are ready for native integration.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
