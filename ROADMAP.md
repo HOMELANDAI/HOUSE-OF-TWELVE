@@ -2,7 +2,7 @@
 
 The first Fortnite release is the full Zodiac Wing. It has twelve chambers in six Day and Night pairs, solo and two-player co-op, the split Codex bridge, three difficulty paths, twelve sigils, the Ophiuchus finale, and the optional relic collection and projection room. The finish line is a published island that can be joined and completed in Fortnite.
 
-The House of Twelve brief and Codex handoff govern the puzzle structure. The cover art sets the look of the house. The full Libra lock, the other original Zodiac lock chains, and the solo teammate roster still need source recovery. Prototype answers and room layouts are development decisions recorded where they are used.
+The House of Twelve brief and Codex handoff govern the puzzle structure. The cover art sets the look of the house. The twelve chambers, finale, and projection room sit inside a connected observatory estate with a roofed arrival court and landscaped grounds. The full Libra lock, the other original Zodiac lock chains, and the solo teammate roster still need source recovery. Prototype answers and room layouts are development decisions recorded where they are used.
 
 The native Easy preview now spans ten of the twelve Zodiac chambers. See the [Leo and Aquarius playtest](#native-leo-and-aquarius-easy-build) for the latest Fortnite result.
 
@@ -21,7 +21,7 @@ The native Easy preview now spans ten of the twelve Zodiac chambers. See the [Le
 | 9. Virgo and Pisces | The sixth pair, including its room art, locks, clues, bridge, sigils, and difficulty layers. | Complete the pair in Fortnite in both play modes and verify the clues at each difficulty. | 9 |
 | 10. Solo and difficulty finish | Three-teammate switching, onboarding, and the full Easy, Intermediate, and Expert routes across all pairs. | Finish the Zodiac Wing solo using the authored teammate abilities. Confirm that difficulty changes the reasoning path and preserves puzzle answers. | 6 |
 | 11. Ophiuchus and relics | The thirteenth door, Ophiuchus finale, 26 relics, and the optional projection room. | Complete the finale with twelve sigils. Verify the projection room unlock separately with all relics. | 6 |
-| 12. Release candidate | Full-campaign playtests, controller and text readability checks, performance and memory passes, and final listing media based on the playable island. | Reproduce the release tests through Fortnite and clear UEFN validation and Creator Portal requirements for the build. | 7 |
+| 12. Release candidate | The enclosed observatory estate and its exterior setting, full-campaign playtests, controller and text readability checks, performance and memory passes, and final listing media based on the playable island. | Verify that every intended arrival and route stays inside the playable enclosure. Reproduce the release tests through Fortnite and clear UEFN validation and Creator Portal requirements for the build. | 7 |
 | 13. Fortnite release | Publish the island through Creator Portal and verify the published version. | Join through the published island code in Fortnite and verify the start, progression, and finale. | 4 |
 
 The weights total 100. Points are earned when their stated evidence is recorded. Each session report states what was completed, what comes next, and the percentage of the Zodiac release earned so far.
@@ -590,6 +590,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Apparatus** The live test confirmed that the mirror turns, the lens bracket slides 132 cm to the Amber position, the vent shutter rises 42 cm to High, and the flume trace shifts 124 cm to the side channel. The first run caught a missing assignment for the primed water prop. The retest confirmed the water display was hidden before priming and visible afterward.
 - **Project state** Removed the temporary test driver, verified all 28 installed Verse files against the repository, and compiled the regular build in UEFN. A fresh Fortnite round started at 0/10.
 - **Overall completion** 18% of the Zodiac release roadmap. Session 8 points require both live play modes and all three difficulty paths.
+
+## Zodiac estate exterior and enclosure
+
+- **Completed** Built a limestone observatory with a lit zodiac clock, Day and Night banners, eight covered galleries, gardens, and a landscaped approach. The asset kit covers all six pairs, the Serpent Court, and the projection room. The roofed arrival court has two spawn points and an entrance rift into the Stage 1 foyer. Blender checked both spawn approaches, all eight room enclosures, and exterior clearance on the planned layout.
+- **Next** Fit the estate to the existing UEFN island and test the entry rift, roof, and walls in Fortnite. Verify both Stage 1 co-op solve orders and a mid-pair reconnect. Extend the five-pair native preview with Virgo and Pisces, then verify the twelve-sigil route to the Serpent Court.
+- **Overall completion** 18% of the Zodiac release roadmap. The estate has Blender verification. The release candidate requires native verification of the enclosure and full-wing playtests.
 
 ## Later editions
 
