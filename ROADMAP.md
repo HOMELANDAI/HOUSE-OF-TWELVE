@@ -629,6 +629,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Record both Stage 1 seal orders and reconnects in native Fortnite. Save each complete round, verify the report alongside footage of both HUDs and exits, and continue the Serpent Court and Projection Room checks on the same build.
 - **Overall completion** 18% of the Zodiac release roadmap. Stage 1 still needs the live two-player evidence.
 
+## Serpent Court and Projection Room audio
+
+- **Completed** Authored two original sound effects for the sanctuary release and projector advance. The import kit maps them to the existing sanctuary Trigger and Next Reel Button. Local checks verified the audio files, the Court's one-time release event, and reel access after all 26 relics are collected.
+- **Next** Bind both Audio Players in UEFN. Verify the sanctuary cue after the second seal, the reel cue at each advance, and the mix from both players' positions in Fortnite. Record the Court victory, the Projection Room unlock, and Stage 1 co-op acceptance in the native build.
+- **Overall completion** 18% of the Zodiac release roadmap. The cues are ready to import. Their timing and mix still need the native playtest.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
