@@ -611,6 +611,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Project state** Removed the temporary test driver, verified all 28 native Verse files against the repository, and compiled the regular build in UEFN. A fresh Fortnite round started at 0/12 under the pavilion, and the player followed the forecourt rift into the enclosed foyer.
 - **Overall completion** 18% of the Zodiac release roadmap. Session 9 requires both live play modes and all three difficulty paths. The native Ophiuchus finale and relic projection room are still pending.
 
+## Estate calibration and endgame integration
+
+- **Completed** The import kit now calibrates the reference estate and arrival devices from the Stage 1 transform. It compares all eight room pivots against the verified footprint and regenerates the finale rift endpoints from measured room placements. Blender checks covered translated, rotated, and reflected layouts. A focused upgrade for the native twelve-sigil build carries the Serpent Court, all 26 relics, and the Projection Room with its six reels.
+- **Next** Wire the Serpent Court beyond the native threshold and add the optional collection and Projection Room. In Fortnite, verify the victory at zero relics and the Projection Room unlock at 26. Complete Stage 1 co-op reconnect acceptance, enclosure checks, and all three live difficulty paths for each play mode.
+- **Overall completion** 18% of the Zodiac release roadmap. The recorded native build reached twelve sigils on Easy. The live Court ending, relic hunt, and release playtests still need verification.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
