@@ -66,6 +66,7 @@ RelicReelTitle<localizes>(Current : int, Total : int, Name : string) : message =
 RelicNextReelPrompt<localizes> : message = "Next reel"
 RelicViewReelPrompt<localizes>(Title : string) : message = "View {Title}"
 RelicReelWaiting<localizes> : message = "Collect all relics to start the projector."
+RelicReelsNeedSetup<localizes> : message = "PROJECTOR SETUP\nAssign six reel props."
 
 house_of_twelve_relics := class(creative_device):
     @editable
@@ -141,7 +142,12 @@ house_of_twelve_relics := class(creative_device):
         ReturnToFoyer.SetInteractionText(RelicProjectionReturnPrompt)
         NextReel.SetInteractionText(RelicNextReelPrompt)
         NextReel.Disable()
-        WriteZodiacBoard(ReelStatus, RelicReelWaiting)
+        ReelsInstalled := HasEveryReel()
+        if (ReelsInstalled?):
+            WriteZodiacBoard(ReelStatus, RelicReelWaiting)
+        else:
+            Print("Projection Room needs six valid reel props.")
+            WriteZodiacBoard(ReelStatus, RelicReelsNeedSetup)
         SetZodiacPropsVisible(ReelFrames, false)
         for (Relic : Relics):
             Relic.Pickup.Disable()
@@ -196,6 +202,14 @@ house_of_twelve_relics := class(creative_device):
                 return true
         false
 
+    HasEveryReel() : logic =
+        if (ReelFrames.Length <> ReelTitles.Length):
+            return false
+        for (Frame : ReelFrames):
+            if (not Frame.IsValid[]):
+                return false
+        true
+
     OnEnd<override>() : void =
         set Ready = false
         StopWatching()
@@ -216,8 +230,6 @@ house_of_twelve_relics := class(creative_device):
                 if (Collected.Length = Catalog.Length):
                     ProjectionEntry.Enable()
                     RefreshReel()
-                    if (ReelFrames.Length = ReelTitles.Length):
-                        NextReel.Enable()
                     Feedback.Show(RelicCollectionComplete, ?DisplayTime := 7.0)
                 else:
                     Feedback.Show(RelicCollection(Localize(Record.Title), Collected.Length, Catalog.Length), ?DisplayTime := 4.0)
@@ -263,14 +275,16 @@ house_of_twelve_relics := class(creative_device):
                 RefreshReel()
 
     RefreshReel() : void =
-        for (Index -> Frame : ReelFrames):
-            if (Frame.IsValid[]):
-                if (Index = ReelIndex):
-                    Frame.Show()
-                else:
-                    Frame.Hide()
-        if (Title := ReelTitles[ReelIndex]):
+        SetZodiacPropsVisible(ReelFrames, false)
+        ReelsInstalled := HasEveryReel()
+        if (ReelsInstalled?, Frame := ReelFrames[ReelIndex], Title := ReelTitles[ReelIndex]):
+            Frame.Show()
             WriteZodiacBoard(ReelStatus, RelicReelTitle(ReelIndex + 1, ReelTitles.Length, Localize(Title)))
-        Next := NextZodiacOption(ReelIndex, ReelTitles.Length)
-        if (NextTitle := ReelTitles[Next]):
-            NextReel.SetInteractionText(RelicViewReelPrompt(Localize(NextTitle)))
+            Next := NextZodiacOption(ReelIndex, ReelTitles.Length)
+            if (NextTitle := ReelTitles[Next]):
+                NextReel.SetInteractionText(RelicViewReelPrompt(Localize(NextTitle)))
+            NextReel.Enable()
+        else:
+            NextReel.Disable()
+            NextReel.SetInteractionText(RelicNextReelPrompt)
+            WriteZodiacBoard(ReelStatus, RelicReelsNeedSetup)

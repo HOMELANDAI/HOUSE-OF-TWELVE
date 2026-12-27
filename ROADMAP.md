@@ -685,6 +685,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Complete an unaided Easy run, including the two-player check. Install the 26 relic placements and verify that collecting them opens the projection room independently of finishing the Court.
 - **Overall completion** 24% of the Zodiac release roadmap. Live progression earns the remaining six points for Session 4. Session 11 also requires the live relic and projection-room check.
 
+## Relic collection and Projection Room integration
+
+- **Completed** Prepared a private collection upgrade for the installed Serpent Court. It has all 26 relics, the Projection Room and six original reels, and the placement and binding sheets for both rifts. The projector now reports missing or invalid reels and keeps the collection and room access available. Local checks covered an invalid frame, a shared frame, all six solo and co-op collection runs, and a Court finish with zero relics.
+- **Next** Install the collection upgrade on the native twelve-sigil build. In Fortnite, verify the cabinet stays locked at 25, opens at 26, and leads to six distinct reels and an enclosed return route. Complete the unaided solo and co-op runs on the same build.
+- **Overall completion** 24% of the Zodiac release roadmap. The Court victory and ordered progression have live evidence. The relic reward still needs the Fortnite playtest.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
