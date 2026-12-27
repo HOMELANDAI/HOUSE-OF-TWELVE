@@ -699,7 +699,7 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 
 ## Native relic hunt and Projection Room
 
-UEFN revision `216868932ac865dea2ac4d6af257f845ae033dd4f6e712b5d5779b5436d97b6f`. Before the production compile, all 28 native Verse files matched GitHub `main` at `6afb207d0af63f6773ea956b04eb06f633f424c4`.
+UEFN revision `21378f0b716d09937cc213a77ff28b90841944a92afac18a7cf96d1a557a15ea` was checked in after ending the private Fortnite session. Before the production compile, all 28 native Verse files matched GitHub `main` at `6afb207d0af63f6773ea956b04eb06f633f424c4`.
 
 - **Completed** Fitted the original collection kit to the live UEFN island. Installed 26 original relics with separate pickup Buttons, the shared tracker, and the foyer cabinet. The enclosed screening room has six original reels, its lighting rig, an advance cue, and receive-only teleporters for the trip from the cabinet and back to the foyer. The Serpent Frame sits between the two Day-side Court stations where it can be reached without blocking the dial.
 - **Verified in private Fortnite** A script-assisted Easy run rejected an early Court pickup and a duplicate award. At 25/26 the cabinet was locked and its clue named the Serpent Court. The player collected the Serpent Frame with the live Button and entered through the cabinet at 26/26 before using either sanctuary seal. The projector cycled all six reels and wrapped to the first. The test fixture used the return controller and verified that it landed inside the foyer. The temporary test code was removed after the run.
