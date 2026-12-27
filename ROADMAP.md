@@ -617,6 +617,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Wire the Serpent Court beyond the native threshold and add the optional collection and Projection Room. In Fortnite, verify the victory at zero relics and the Projection Room unlock at 26. Complete Stage 1 co-op reconnect acceptance, enclosure checks, and all three live difficulty paths for each play mode.
 - **Overall completion** 18% of the Zodiac release roadmap. The recorded native build reached twelve sigils on Easy. The live Court ending, relic hunt, and release playtests still need verification.
 
+## Relic pickup binding validation
+
+- **Completed** Reproduced a setup where two relic slots shared one Button and a single press collected both. The controller now checks pickup and prop locations before enabling the hunt. The local regression rejected the duplicate setup and counted one find per press after correction. The six solo and co-op relic hunts and the full-wing replay checks passed with the fix.
+- **Next** Compile the updated source in the native island. Verify the separate Court victory, the full 26-relic hunt and Projection Room, and Stage 1 co-op reconnect in Fortnite.
+- **Overall completion** 18% of the Zodiac release roadmap. The pickup fix has local verification and awaits a native Verse build and playtest.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

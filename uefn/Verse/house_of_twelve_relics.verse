@@ -55,7 +55,7 @@ RelicProjectionEntryPrompt<localizes> : message = "Enter projection room"
 RelicProjectionReturnPrompt<localizes> : message = "Return to foyer"
 RelicCollection<localizes>(Found : string, Count : int, Total : int) : message = "{Found} collected  {Count}/{Total}"
 RelicCollectionComplete<localizes> : message = "All 26 relics collected. The projection room is open in the first foyer."
-RelicSetupMissing<localizes> : message = "Connect the campaign and assign all 26 relics."
+RelicSetupMissing<localizes> : message = "Assign the campaign and 26 separate pickup buttons and props."
 RelicReelAries<localizes> : message = "Aries and Libra"
 RelicReelTaurus<localizes> : message = "Taurus and Scorpio"
 RelicReelGemini<localizes> : message = "Gemini and Sagittarius"
@@ -174,16 +174,26 @@ house_of_twelve_relics := class(creative_device):
     HasEveryRelic() : logic =
         if (Relics.Length <> Catalog.Length):
             return false
-        var Anchors : []vector3 = array{}
+        var PropAnchors : []vector3 = array{}
+        var PickupAnchors : []vector3 = array{}
         for (Relic : Relics):
             if (Prop := Relic.RelicProp[0], Prop.IsValid[]):
-                Anchor := Prop.GetTransform().Translation
-                for (Existing : Anchors):
-                    if (Existing.X = Anchor.X, Existing.Y = Anchor.Y, Existing.Z = Anchor.Z):
-                        return false
-                set Anchors = Anchors + array{Anchor}
-        if (Anchors.Length = Catalog.Length):
+                PropAnchor := Prop.GetTransform().Translation
+                PickupAnchor := Relic.Pickup.GetTransform().Translation
+                PropUsed := HasRelicAnchor(PropAnchors, PropAnchor)
+                PickupUsed := HasRelicAnchor(PickupAnchors, PickupAnchor)
+                if (PropUsed? or PickupUsed?):
+                    return false
+                set PropAnchors = PropAnchors + array{PropAnchor}
+                set PickupAnchors = PickupAnchors + array{PickupAnchor}
+        if (PropAnchors.Length = Catalog.Length):
             return true
+        false
+
+    HasRelicAnchor(Anchors : []vector3, Anchor : vector3) : logic =
+        for (Existing : Anchors):
+            if (Existing.X = Anchor.X, Existing.Y = Anchor.Y, Existing.Z = Anchor.Z):
+                return true
         false
 
     OnEnd<override>() : void =
