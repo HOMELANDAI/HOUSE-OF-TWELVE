@@ -80,7 +80,7 @@ The native Easy island begins under the observatory's arrival pavilion. The fore
 
 In the provisional Serpent Court finale, each wing shares a relief that identifies the other wing's alignment. Both seals open the sanctuary. Players can return to the wing or choose to finish the run for the team. [Ophiuchus controller](../uefn/Verse/house_of_twelve_ophiuchus.verse)
 
-The team shares a collection of 26 original relics, including two per chamber and two provisional extra placements. Players can backtrack from the Serpent Court to search earlier rooms. Finding all 26 opens the projection room and its six original illustrated stills. [Relic controller](../uefn/Verse/house_of_twelve_relics.verse)
+The native Easy island includes 26 original relics, with two in each chamber and two provisional extra placements. The shared cabinet points to the missing relic's area at 25 of 26. Finding all 26 opens the enclosed Projection Room and its six original reels through the first foyer. Players can search earlier rooms through the return rifts and visit the Projection Room before finishing the Court. [Relic controller](../uefn/Verse/house_of_twelve_relics.verse) · [Native Fortnite playtest](../ROADMAP.md#native-relic-hunt-and-projection-room)
 
 ## Later editions
 

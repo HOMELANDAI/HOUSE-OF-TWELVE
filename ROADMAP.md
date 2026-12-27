@@ -4,7 +4,7 @@ The first Fortnite release is the full Zodiac Wing. It has twelve chambers in si
 
 The House of Twelve brief and Codex handoff govern the puzzle structure. The cover art sets the look of the house. The twelve chambers, finale, and projection room sit inside a connected observatory estate with a roofed arrival court and landscaped grounds. The full Libra lock, the other original Zodiac lock chains, and the solo teammate roster still need source recovery. Prototype answers and room layouts are development decisions recorded where they are used.
 
-The native Easy preview now spans all twelve Zodiac chambers, from the observatory forecourt to the enclosed Serpent Court and its sanctuary. See the [native Serpent Court playtest](#native-serpent-court-and-live-campaign-progression) for the latest Fortnite result.
+The native Easy preview spans all twelve Zodiac chambers, from the observatory forecourt to the enclosed Serpent Court and its sanctuary. The optional relic hunt opens the Projection Room from the first foyer. See the [native relic playtest](#native-relic-hunt-and-projection-room) for the latest Fortnite result.
 
 ## Sessions
 
@@ -696,6 +696,15 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Completed** Added a clue to the shared cabinet at 25 of 26 relics. It names the missing relic's pair, the Stage 3 landing, or the Serpent Court. Refined the display with a brass frame and a slate backing. Local checks covered each of the 26 possible final finds, the unlock at 26, and the reset between rounds.
 - **Next** Install the refreshed collection kit and build Verse in UEFN. Check the cabinet from both sides of the foyer approach, follow its clue through the return rifts, and verify the entry and all six reels in Fortnite. Complete the Stage 1 co-op reconnect test and the unaided full-wing runs.
 - **Overall completion** 24% of the Zodiac release roadmap. Session 11 points depend on the live collection and Projection Room checks.
+
+## Native relic hunt and Projection Room
+
+UEFN revision `216868932ac865dea2ac4d6af257f845ae033dd4f6e712b5d5779b5436d97b6f`. Before the production compile, all 28 native Verse files matched GitHub `main` at `6afb207d0af63f6773ea956b04eb06f633f424c4`.
+
+- **Completed** Fitted the original collection kit to the live UEFN island. Installed 26 original relics with separate pickup Buttons, the shared tracker, and the foyer cabinet. The enclosed screening room has six original reels, its lighting rig, an advance cue, and receive-only teleporters for the trip from the cabinet and back to the foyer. The Serpent Frame sits between the two Day-side Court stations where it can be reached without blocking the dial.
+- **Verified in private Fortnite** A script-assisted Easy run rejected an early Court pickup and a duplicate award. At 25/26 the cabinet was locked and its clue named the Serpent Court. The player collected the Serpent Frame with the live Button and entered through the cabinet at 26/26 before using either sanctuary seal. The projector cycled all six reels and wrapped to the first. The test fixture used the return controller and verified that it landed inside the foyer. The temporary test code was removed after the run.
+- **Next** Run the full Easy route unaided in Fortnite, verify the co-op and reconnect cases with a second player, and exercise the other difficulty paths. Check the return Button during ordinary play.
+- **Overall completion** 30% of the Zodiac release roadmap. The separate native Court victory and relic unlock satisfy the six Session 11 points.
 
 ## Later editions
 
