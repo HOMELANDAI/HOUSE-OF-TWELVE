@@ -653,6 +653,13 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Bind the Audio Players in UEFN and check audibility and timing from both wings during the live Fortnite runs. Continue the native enclosure, Serpent Court, and Projection Room checks before release validation.
 - **Overall completion** 18% of the Zodiac release roadmap. The audio is ready to import. The native playtests and publication checks are pending.
 
+## Serpent Court geometry fitted to the native island
+
+- **Completed** Built the roofed Day and Night relief stations and the enclosed sanctuary beyond the existing Ophiuchus threshold. The fitted assets include the relief and dial stations, two alignment pointers, two hinged door leaves, and a connecting passage through the rear wall. The import script places the controls, clues, lights, and return rift. Installed the tracked relic-controller source update in the local UEFN project.
+- **Verified in Blender** Checked 20 Court collision hulls together with the revised Stage 6 and observatory shells. The covered routes to both relief stations, the sanctuary, and the return rift passed. Both return-rift endpoints sit on the Court side of the twelve-sigil barrier.
+- **Next** Import the fitted assets in the native editor, bind the sanctuary props and End Game device, and test the two seals and victory in Fortnite. Then install and test the optional relic hunt and projection room.
+- **Overall completion** 18% of the Zodiac release roadmap. The geometry is ready for native integration. The Court victory and Projection Room still require live verification.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
