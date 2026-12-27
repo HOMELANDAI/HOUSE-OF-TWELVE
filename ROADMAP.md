@@ -641,6 +641,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Verify the Serpent Court victory, the 26-relic route, Stage 1 co-op, and the estate enclosure in Fortnite. Capture listing media from the private release candidate after its full-wing playtests, then submit the validated build through Creator Portal.
 - **Overall completion** 18% of the Zodiac release roadmap. The listing and logo are prepared. Release points require the native playtests, validation, and published-island verification.
 
+## Full-wing playtest party verification
+
+- **Completed** Corrected the campaign log checker so a co-op run starts with two players. Both must be present at each paired clear and the finish request. The six local difficulty and party replays passed, including mid-run reconnects. In each difficulty, the checker rejected a solo start where a partner joined before the first clear.
+- **Next** Record the six native Fortnite runs with the intended party present when choosing Begin. Save each trace with the victory screen and the live observations for the estate, the Court, and the Projection Room.
+- **Overall completion** 18% of the Zodiac release roadmap. The full-wing checks still require the native Fortnite sessions.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
