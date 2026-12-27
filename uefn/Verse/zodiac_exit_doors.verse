@@ -149,4 +149,6 @@ SwingZodiacLeaf(Leaves : []creative_prop, Index : int, Angle : float)<suspends> 
         OpenRotation := Closed.Rotation.ApplyLocalRotationZ(DegreesToRadians(Angle))
         Result := Leaf.MoveTo(Closed.Translation, OpenRotation, 1.05)
         if (Result = move_to_result.WillNotReachDestination, Leaf.IsValid[]):
+            if (Leaf.TeleportTo[Closed.Translation, OpenRotation]):
+                return
             Leaf.Hide()

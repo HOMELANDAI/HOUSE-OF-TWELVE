@@ -672,6 +672,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Read the installed panels from a controller in Fortnite and verify their reach, the bridge exchanges, and the full-wing solves. Continue the native Serpent Court, relic, and enclosure checks on the fitted island.
 - **Overall completion** 18% of the Zodiac release roadmap. The clue audit covers the authored content. Live Fortnite acceptance is still pending.
 
+## Paired gate and sanctuary motion recovery
+
+- **Completed** Updated the shared Verse gate routine to try the final open transform when an animated swing fails. A refused placement hides the affected leaf so the passage can release. Local tests covered both recoveries, a partner leaving during the move, a round restart, and one reveal or clear per solve. All six local full-campaign replays passed.
+- **Next** Compile the gate update with the fitted Court in UEFN. Verify paired-gate and sanctuary opening, round reset, Stage 1 co-op, and the full finale in Fortnite.
+- **Overall completion** 18% of the Zodiac release roadmap. The gate update has local verification and awaits the native compile and playtest.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
