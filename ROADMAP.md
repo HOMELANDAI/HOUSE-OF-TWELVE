@@ -666,6 +666,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Record the placed return-rift and relic actors in the fitted UEFN project. Import the remaining Court and Projection Room assets, verify the two seals and victory, and complete the live co-op and full-wing checks.
 - **Overall completion** 18% of the Zodiac release roadmap. Native compilation and live acceptance remain the next milestones.
 
+## Expert and Intermediate clue checks
+
+- **Completed** Derived the sequences on all 24 Expert register panels and matched them to the Verse validators. Checked that all 16 engraved Intermediate records in Stages 3 through 6 supply the choices their validators expect. All six local campaign replays passed across Easy, Intermediate, and Expert in solo and co-op.
+- **Next** Read the installed panels from a controller in Fortnite and verify their reach, the bridge exchanges, and the full-wing solves. Continue the native Serpent Court, relic, and enclosure checks on the fitted island.
+- **Overall completion** 18% of the Zodiac release roadmap. The clue audit covers the authored content. Live Fortnite acceptance is still pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
