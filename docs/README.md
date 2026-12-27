@@ -42,7 +42,7 @@ The Day Wing draws from warm gold and iron. The Night Wing uses blue stone, moon
 
 Verse owns the stage state, including each wing's role, received clues, and solved locks. A stage validates both chambers before reporting completion. The Zodiac progression controller accepts each pair in order, grants two shared sigils per accepted clear, and opens both entrances to the next pair. The sixth clear opens the Ophiuchus entrance. UEFN devices present this state through the Codex boards, props, audio, and barriers.
 
-The campaign foyer offers Easy, Intermediate, and Expert. The party locks its choice for the round, and Verse enables the matching overlay props and their collision before the first pair opens. The linked campaign reaches the Ophiuchus threshold on all three difficulties in local solo and two-player tests. UEFN compilation and live Fortnite playtests are pending. [Campaign Verse source](../uefn/Verse/house_of_twelve_zodiac_progression.verse)
+The campaign foyer supports Easy, Intermediate, and Expert when their devices are installed. The party locks its choice for the round, and Verse enables the matching overlay props and their collision before the first pair opens. The native Easy island includes the first four pairs, and a scripted private Fortnite playtest with a player-operated final seal reached eight shared sigils. The full six-pair campaign has reached the Ophiuchus threshold in local solo and two-player simulations on all three difficulties. [Campaign Verse source](../uefn/Verse/house_of_twelve_zodiac_progression.verse)
 
 The solo teammate stations share one active role across the campaign. Changing role preserves puzzle progress. The progression controller assigns the Day and Night wings across all twelve chambers and the Serpent Court. When one player leaves, the other keeps their wing and can switch teammates to work both sides. A returning player fills the vacant wing and receives the current sigil count. [Campaign controller](../uefn/Verse/house_of_twelve_zodiac_progression.verse) · [Teammate controller](../uefn/Verse/zodiac_solo_team.verse)
 
@@ -54,7 +54,7 @@ On Intermediate, verifying both records opens that wing's Codex drawer. The tray
 
 On Expert, the players authenticate two engraved records per chamber and send signals across the bridge. The four registers use Sun, Moon, and Star marks. Three decoys in each wing can be ruled out from their punch marks. The two signals open the apparatus controls and supply the same answers used in the other modes. [Expert bridge source](../uefn/Verse/zodiac_expert_registers.verse)
 
-When both Stage 1 rooms are solved, the Aries and Libra doors swing toward the shared landing. The paired barriers release and the two sigils are awarded after the leaves finish opening.
+When both Stage 1 rooms are solved, the Aries and Libra doors swing toward the shared landing. The paired barriers release and the two sigils are awarded after the leaves finish opening. The native island also has the seven-day calendar and the moving copper balance, which follow the live puzzle state.
 
 Stage 2 pairs Taurus's Vault of Offerings and Scorpio's Witness Archive. Each wing holds a clue for its partner. On Intermediate, players verify two records to recover a folio before exchanging pages. The campaign carries the Day and Night assignments across pairs. [Stage 2 Verse source](../uefn/Verse/house_of_twelve_stage_two.verse)
 

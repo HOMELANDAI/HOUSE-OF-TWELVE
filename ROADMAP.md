@@ -569,6 +569,18 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Apply the verified Verse kit to the native `HouseOfTwelve` project, build Verse in UEFN, and verify both Stage 1 co-op solve orders and a mid-pair reconnect in Fortnite.
 - **Overall completion** 10% of the Zodiac release roadmap. Stage 1 live co-op acceptance remains the next milestone.
 
+## Native Cancer and Capricorn Easy build
+
+- **Native project** Installed the Tide Cistern and Summit Winch with 37 authored collision hulls, two bridge senders, four boards, nine apparatus controls, paired barriers, and a two-way rift to the third pair. Four pairs now load in sequence and share an eight-sigil tracker.
+- **Private Fortnite test** A temporary driver exercised the earlier locks and page exchanges. The player crossed the Stage 3 rift at 6/8, operated Capricorn’s Hoist control to earn the final pair of sigils, walked through the unlocked exit, and used the return rift. Cancer’s Silver inlet and level-II solution used the existing lock controls. The Cistern and Summit Winch were captured in Fortnite.
+- **Native compile fix** Moved the two playtest logger instances into their Verse devices. The updated source compiles in UEFN and retains the existing optional trace format.
+
+## Stage 1 art and interaction acceptance
+
+- **Cold Forge** Installed the seven-day calendar, working pointer, and four numbered drums. In Fortnite, a weekday input moved the pointer to Tuesday, the forge lit when Tuesday was confirmed, and the wrong drum extinguished it and returned the pointer to Monday. A subsequent correct input resolved the forge. Player-camera captures show the lit and reset states.
+- **Hall of Scales** Installed the tilting copper beam and level-hanging pans. The player-camera capture shows the lower left pan at three weights against an empty right pan. Both pans returned to the same height at three weights each. The retest verified the readable weight board, the paired doors opening after both seals, the two-sigil award, and walking through the Libra passage. The art test used a temporary driver for puzzle setup and timing.
+- **Overall completion** 18% of the Zodiac release roadmap. Session 3 earns eight points for the installed art and verified live feedback. Live two-player acceptance and a mid-pair reconnect are pending. The fourth pair’s remaining difficulty paths also need live verification.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

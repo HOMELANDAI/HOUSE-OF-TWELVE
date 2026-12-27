@@ -20,7 +20,6 @@ pair6_nightentrance := class(tag){}
 zodiac_ophiuchusentrance := class(tag){}
 
 zodiac_campaign_playtest_channel := class(log_channel){}
-ZodiacCampaignPlaytestLog : log = log{Channel := zodiac_campaign_playtest_channel}
 
 zodiac_pair_entrances := class<concrete>():
     @editable
@@ -106,6 +105,8 @@ CampaignArrivalNight<localizes>(Chamber : string) : message = "NIGHT WING\n{Cham
 CampaignSigilTitle<localizes> : message = "Zodiac sigils"
 
 house_of_twelve_zodiac_progression := class(creative_device):
+    ZodiacCampaignPlaytestLog : log = log{Channel := zodiac_campaign_playtest_channel}
+
     # Order the pairs from Aries and Libra through Virgo and Pisces.
     @editable
     Pairs : []zodiac_pair_entrances = array{}

@@ -29,7 +29,6 @@ pair1_sigils := class(tag){}
 pair1_stagecleared := class(tag){}
 
 stage_one_playtest_channel := class(log_channel){}
-StageOnePlaytestLog : log = log{Channel := stage_one_playtest_channel}
 
 cold_forge_devices := class<concrete>():
     @editable
@@ -189,6 +188,8 @@ house_of_twelve_stage_one := class(creative_device, codex_study_host):
     Difficulty : stage_one_difficulty = stage_one_difficulty.Easy
     @editable
     LogPlaytestEvents : logic = false
+
+    StageOnePlaytestLog : log = log{Channel := stage_one_playtest_channel}
 
     PairNumber : int = 1
     Weekdays : []message = array{MondayName, TuesdayName, WednesdayName, ThursdayName, FridayName, SaturdayName, SundayName}
