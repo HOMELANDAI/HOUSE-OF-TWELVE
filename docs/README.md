@@ -76,6 +76,8 @@ Stage 6 pairs Virgo's Herbarium with Pisces's Twin Current. Virgo uses specimen 
 
 Stage 6 Expert uses channel counts, river features, pressed leaves, and elemental layers to read four registers. Each wing rules out three false entries before sending its signal. The two signals unlock the original apparatuses. [Stage 6 Expert source](../uefn/Verse/stage_six_expert_evidence.verse)
 
+The native Easy island begins under the observatory's arrival pavilion. The forecourt rift leads into the foyer, and the twelve Zodiac rooms share a roof. Collecting twelve sigils opens the Serpent Court threshold. [Native build and Fortnite playtest](../ROADMAP.md#native-virgo-pisces-and-the-observatory)
+
 In the provisional Serpent Court finale, each wing shares a relief that identifies the other wing's alignment. Both seals open the sanctuary. Players can return to the wing or choose to finish the run for the team. [Ophiuchus controller](../uefn/Verse/house_of_twelve_ophiuchus.verse)
 
 The team shares a collection of 26 original relics, including two per chamber and two provisional extra placements. Players can backtrack from the Serpent Court to search earlier rooms. Finding all 26 opens the projection room and its six original illustrated stills. [Relic controller](../uefn/Verse/house_of_twelve_relics.verse)

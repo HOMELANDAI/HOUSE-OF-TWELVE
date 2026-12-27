@@ -4,7 +4,7 @@ The first Fortnite release is the full Zodiac Wing. It has twelve chambers in si
 
 The House of Twelve brief and Codex handoff govern the puzzle structure. The cover art sets the look of the house. The twelve chambers, finale, and projection room sit inside a connected observatory estate with a roofed arrival court and landscaped grounds. The full Libra lock, the other original Zodiac lock chains, and the solo teammate roster still need source recovery. Prototype answers and room layouts are development decisions recorded where they are used.
 
-The native Easy preview now spans ten of the twelve Zodiac chambers. See the [Leo and Aquarius playtest](#native-leo-and-aquarius-easy-build) for the latest Fortnite result.
+The native Easy preview now spans all twelve Zodiac chambers, from the observatory forecourt to the Serpent Court threshold. See the [Virgo and Pisces playtest](#native-virgo-pisces-and-the-observatory) for the latest Fortnite result.
 
 ## Sessions
 
@@ -602,6 +602,14 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Completed** Prepared the import package for extending the native ten-sigil build through the sixth pair and the Serpent Court. The package includes both difficulty overlays, the moving apparatuses and sanctuary doors, assignments for 32 tags, and the four rift routes between Stage 5, Stage 6, and the Court. Blender checked both chamber approaches, the paired exits, and the Court return. Local campaign replays reached twelve sigils and recorded one finish request in each of the six difficulty and party combinations.
 - **Next** Install the sixth pair and the Court in UEFN. In Fortnite, verify the `10/12` entry, the second seal opening the outer threshold at `12/12`, the return rift, both sanctuary seals, and the cooperative victory. Fit and test the estate and finish Stage 1 co-op acceptance before recording the six full-wing playtests.
 - **Overall completion** 18% of the Zodiac release roadmap. The existing native preview covers five pairs. The sixth pair and finale have local verification and are ready for native integration.
+
+## Native Virgo, Pisces, and the observatory
+
+- **Native project** Installed the Herbarium and Twin Current with 42 authored collision hulls, eight apparatus controls, four clues and status boards, moving archive drawers, a specimen frame, rotating fish, and a joined-current display. The two-way rift links the sixth pair to Leo and Aquarius. The shared Easy Tracker now awards twelve sigils across six pairs and opens the Serpent Court threshold on the landing.
+- **Observatory** Fitted a common roof and ceiling over all twelve chambers. The exterior continues through a two-tower façade with a zodiac clock, a stone forecourt, and an alpine landscape with spruces. The two spawn pads sit under the covered arrival pavilion. A two-way rift links the forecourt and the Zodiac foyer. The exterior and pavilion use 19 authored collision hulls.
+- **Private Fortnite test** A temporary test driver ran the preceding locks and set up the sixth pair. The player took the rift from the foyer into the forecourt and back, crossed into the sixth pair at 10/12, operated Join Currents to reach 12/12, and walked through the Pisces exit and into the unlocked Serpent Court threshold. The return rift brought the player back to the Leo and Aquarius landing. The retest measured 28 cm of drawer travel and confirmed the two fish turned to opposite headings.
+- **Project state** Removed the temporary test driver, verified all 28 native Verse files against the repository, and compiled the regular build in UEFN. A fresh Fortnite round started at 0/12 under the pavilion, and the player followed the forecourt rift into the enclosed foyer.
+- **Overall completion** 18% of the Zodiac release roadmap. Session 9 requires both live play modes and all three difficulty paths. The native Ophiuchus finale and relic projection room are still pending.
 
 ## Later editions
 
