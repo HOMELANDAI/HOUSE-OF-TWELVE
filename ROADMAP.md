@@ -660,6 +660,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Import the fitted assets in the native editor, bind the sanctuary props and End Game device, and test the two seals and victory in Fortnite. Then install and test the optional relic hunt and projection room.
 - **Overall completion** 18% of the Zodiac release roadmap. The geometry is ready for native integration. The Court victory and Projection Room still require live verification.
 
+## Fitted Court placement export
+
+- **Completed** Synced the fitted Court revision and added support for individually measured landmarks in the private placement exporter. The return-rift and Serpent Frame positions can follow the fitted Windows layout through the placement, binding, and finale sheets. Synthetic placement checks passed for both return endpoints and both relic actors. The existing reference layout, estate, and lighting exports passed again.
+- **Next** Record the placed return-rift and relic actors in the fitted UEFN project. Import the remaining Court and Projection Room assets, verify the two seals and victory, and complete the live co-op and full-wing checks.
+- **Overall completion** 18% of the Zodiac release roadmap. Native compilation and live acceptance remain the next milestones.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
