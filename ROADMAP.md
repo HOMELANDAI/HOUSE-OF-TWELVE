@@ -623,6 +623,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Compile the updated source in the native island. Verify the separate Court victory, the full 26-relic hunt and Projection Room, and Stage 1 co-op reconnect in Fortnite.
 - **Overall completion** 18% of the Zodiac release roadmap. The pickup fix has local verification and awaits a native Verse build and playtest.
 
+## Stage 1 co-op log verification
+
+- **Completed** The Stage 1 evidence reader accepts separate Fortnite playtest log exports and checks each round within its own file. The local regression verified both seal orders, post-clear reconnect, and delayed arrival across separate exports. It also confirmed that a wrong input during a solo window cannot satisfy co-op recovery.
+- **Next** Record both Stage 1 seal orders and reconnects in native Fortnite. Save each complete round, verify the report alongside footage of both HUDs and exits, and continue the Serpent Court and Projection Room checks on the same build.
+- **Overall completion** 18% of the Zodiac release roadmap. Stage 1 still needs the live two-player evidence.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
