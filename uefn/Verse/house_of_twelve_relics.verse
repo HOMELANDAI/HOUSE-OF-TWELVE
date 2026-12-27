@@ -13,6 +13,7 @@ zodiac_relic_installation := class<concrete>():
 zodiac_relic_record := class:
     Title : message
     ClearsNeeded : int
+    SearchArea : message
 
 zodiac_relic_listener := class:
     Hunt : house_of_twelve_relics
@@ -49,6 +50,7 @@ RelicBridgeSplice<localizes> : message = "Bridge Splice"
 RelicSerpentFrame<localizes> : message = "Serpent Frame"
 
 RelicProjectionLocked<localizes>(Count : int, Total : int) : message = "PROJECTION ROOM\nRELICS {Count}/{Total}"
+RelicProjectionLast<localizes>(Count : int, Total : int, Area : string) : message = "RELICS {Count}/{Total}\nSearch {Area}"
 RelicProjectionOpen<localizes>(Total : int) : message = "PROJECTION ROOM OPEN\nRELICS {Total}/{Total}"
 RelicPickupPrompt<localizes>(Title : string) : message = "Collect {Title}"
 RelicProjectionEntryPrompt<localizes> : message = "Enter projection room"
@@ -62,6 +64,8 @@ RelicReelGemini<localizes> : message = "Gemini and Sagittarius"
 RelicReelCancer<localizes> : message = "Cancer and Capricorn"
 RelicReelLeo<localizes> : message = "Leo and Aquarius"
 RelicReelVirgo<localizes> : message = "Virgo and Pisces"
+RelicAreaThirdLanding<localizes> : message = "Stage 3 landing"
+RelicAreaSerpentCourt<localizes> : message = "Serpent Court"
 RelicReelTitle<localizes>(Current : int, Total : int, Name : string) : message = "REEL {Current}/{Total}\n{Name}"
 RelicNextReelPrompt<localizes> : message = "Next reel"
 RelicViewReelPrompt<localizes>(Title : string) : message = "View {Title}"
@@ -96,33 +100,33 @@ house_of_twelve_relics := class(creative_device):
     ReelFrames : []creative_prop = array{}
 
     Catalog : []zodiac_relic_record = array{
-        zodiac_relic_record{Title := RelicForgeSlate, ClearsNeeded := 0},
-        zodiac_relic_record{Title := RelicEmberStrike, ClearsNeeded := 0},
-        zodiac_relic_record{Title := RelicSplitTicket, ClearsNeeded := 0},
-        zodiac_relic_record{Title := RelicBrassCounterweight, ClearsNeeded := 0},
-        zodiac_relic_record{Title := RelicVaultKey, ClearsNeeded := 1},
-        zodiac_relic_record{Title := RelicCastCoin, ClearsNeeded := 1},
-        zodiac_relic_record{Title := RelicEvidenceSeal, ClearsNeeded := 1},
-        zodiac_relic_record{Title := RelicNegativeStrip, ClearsNeeded := 1},
-        zodiac_relic_record{Title := RelicTwinExposure, ClearsNeeded := 2},
-        zodiac_relic_record{Title := RelicSplicedFrame, ClearsNeeded := 2},
-        zodiac_relic_record{Title := RelicTrailCompass, ClearsNeeded := 2},
-        zodiac_relic_record{Title := RelicHorizonBadge, ClearsNeeded := 2},
-        zodiac_relic_record{Title := RelicTidalLantern, ClearsNeeded := 3},
-        zodiac_relic_record{Title := RelicDrownedKey, ClearsNeeded := 3},
-        zodiac_relic_record{Title := RelicMissionCanister, ClearsNeeded := 3},
-        zodiac_relic_record{Title := RelicLanderToken, ClearsNeeded := 3},
-        zodiac_relic_record{Title := RelicLionMedallion, ClearsNeeded := 4},
-        zodiac_relic_record{Title := RelicSunCrown, ClearsNeeded := 4},
-        zodiac_relic_record{Title := RelicWindLens, ClearsNeeded := 4},
-        zodiac_relic_record{Title := RelicWaterFlask, ClearsNeeded := 4},
-        zodiac_relic_record{Title := RelicPressedLeaf, ClearsNeeded := 5},
-        zodiac_relic_record{Title := RelicSeedWeight, ClearsNeeded := 5},
-        zodiac_relic_record{Title := RelicSilverFish, ClearsNeeded := 5},
-        zodiac_relic_record{Title := RelicShellReel, ClearsNeeded := 5},
+        zodiac_relic_record{Title := RelicForgeSlate, ClearsNeeded := 0, SearchArea := RelicReelAries},
+        zodiac_relic_record{Title := RelicEmberStrike, ClearsNeeded := 0, SearchArea := RelicReelAries},
+        zodiac_relic_record{Title := RelicSplitTicket, ClearsNeeded := 0, SearchArea := RelicReelAries},
+        zodiac_relic_record{Title := RelicBrassCounterweight, ClearsNeeded := 0, SearchArea := RelicReelAries},
+        zodiac_relic_record{Title := RelicVaultKey, ClearsNeeded := 1, SearchArea := RelicReelTaurus},
+        zodiac_relic_record{Title := RelicCastCoin, ClearsNeeded := 1, SearchArea := RelicReelTaurus},
+        zodiac_relic_record{Title := RelicEvidenceSeal, ClearsNeeded := 1, SearchArea := RelicReelTaurus},
+        zodiac_relic_record{Title := RelicNegativeStrip, ClearsNeeded := 1, SearchArea := RelicReelTaurus},
+        zodiac_relic_record{Title := RelicTwinExposure, ClearsNeeded := 2, SearchArea := RelicReelGemini},
+        zodiac_relic_record{Title := RelicSplicedFrame, ClearsNeeded := 2, SearchArea := RelicReelGemini},
+        zodiac_relic_record{Title := RelicTrailCompass, ClearsNeeded := 2, SearchArea := RelicReelGemini},
+        zodiac_relic_record{Title := RelicHorizonBadge, ClearsNeeded := 2, SearchArea := RelicReelGemini},
+        zodiac_relic_record{Title := RelicTidalLantern, ClearsNeeded := 3, SearchArea := RelicReelCancer},
+        zodiac_relic_record{Title := RelicDrownedKey, ClearsNeeded := 3, SearchArea := RelicReelCancer},
+        zodiac_relic_record{Title := RelicMissionCanister, ClearsNeeded := 3, SearchArea := RelicReelCancer},
+        zodiac_relic_record{Title := RelicLanderToken, ClearsNeeded := 3, SearchArea := RelicReelCancer},
+        zodiac_relic_record{Title := RelicLionMedallion, ClearsNeeded := 4, SearchArea := RelicReelLeo},
+        zodiac_relic_record{Title := RelicSunCrown, ClearsNeeded := 4, SearchArea := RelicReelLeo},
+        zodiac_relic_record{Title := RelicWindLens, ClearsNeeded := 4, SearchArea := RelicReelLeo},
+        zodiac_relic_record{Title := RelicWaterFlask, ClearsNeeded := 4, SearchArea := RelicReelLeo},
+        zodiac_relic_record{Title := RelicPressedLeaf, ClearsNeeded := 5, SearchArea := RelicReelVirgo},
+        zodiac_relic_record{Title := RelicSeedWeight, ClearsNeeded := 5, SearchArea := RelicReelVirgo},
+        zodiac_relic_record{Title := RelicSilverFish, ClearsNeeded := 5, SearchArea := RelicReelVirgo},
+        zodiac_relic_record{Title := RelicShellReel, ClearsNeeded := 5, SearchArea := RelicReelVirgo},
         # Provisional extra discoveries beyond the two in each Zodiac chamber.
-        zodiac_relic_record{Title := RelicBridgeSplice, ClearsNeeded := 3},
-        zodiac_relic_record{Title := RelicSerpentFrame, ClearsNeeded := 6}
+        zodiac_relic_record{Title := RelicBridgeSplice, ClearsNeeded := 3, SearchArea := RelicAreaThirdLanding},
+        zodiac_relic_record{Title := RelicSerpentFrame, ClearsNeeded := 6, SearchArea := RelicAreaSerpentCourt}
     }
     ReelTitles : []message = array{RelicReelAries, RelicReelTaurus, RelicReelGemini, RelicReelCancer, RelicReelLeo, RelicReelVirgo}
     var Collected : [int]logic = map{}
@@ -241,11 +245,19 @@ house_of_twelve_relics := class(creative_device):
         false
 
     RefreshCollection() : void =
-        Collection.SetValue(Collected.Length)
-        if (Collected.Length = Catalog.Length):
+        Count := Collected.Length
+        Collection.SetValue(Count)
+        if (Count = Catalog.Length):
             WriteZodiacBoard(ProjectionStatus, RelicProjectionOpen(Catalog.Length))
-        else:
-            WriteZodiacBoard(ProjectionStatus, RelicProjectionLocked(Collected.Length, Catalog.Length))
+            return
+
+        if (Count = Catalog.Length - 1):
+            for (Index -> Record : Catalog):
+                if (not Collected[Index]?):
+                    WriteZodiacBoard(ProjectionStatus, RelicProjectionLast(Count, Catalog.Length, Localize(Record.SearchArea)))
+                    return
+
+        WriteZodiacBoard(ProjectionStatus, RelicProjectionLocked(Count, Catalog.Length))
 
     AssignJoiningPlayer(Member : player) : void =
         if (Ready?):

@@ -691,6 +691,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Install the collection upgrade on the native twelve-sigil build. In Fortnite, verify the cabinet stays locked at 25, opens at 26, and leads to six distinct reels and an enclosed return route. Complete the unaided solo and co-op runs on the same build.
 - **Overall completion** 24% of the Zodiac release roadmap. The Court victory and ordered progression have live evidence. The relic reward still needs the Fortnite playtest.
 
+## Foyer cabinet and final relic clue
+
+- **Completed** Added a clue to the shared cabinet at 25 of 26 relics. It names the missing relic's pair, the Stage 3 landing, or the Serpent Court. Refined the display with a brass frame and a slate backing. Local checks covered each of the 26 possible final finds, the unlock at 26, and the reset between rounds.
+- **Next** Install the refreshed collection kit and build Verse in UEFN. Check the cabinet from both sides of the foyer approach, follow its clue through the return rifts, and verify the entry and all six reels in Fortnite. Complete the Stage 1 co-op reconnect test and the unaided full-wing runs.
+- **Overall completion** 24% of the Zodiac release roadmap. Session 11 points depend on the live collection and Projection Room checks.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
