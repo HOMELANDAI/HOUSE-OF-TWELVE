@@ -635,6 +635,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Bind both Audio Players in UEFN. Verify the sanctuary cue after the second seal, the reel cue at each advance, and the mix from both players' positions in Fortnite. Record the Court victory, the Projection Room unlock, and Stage 1 co-op acceptance in the native build.
 - **Overall completion** 18% of the Zodiac release roadmap. The cues are ready to import. Their timing and mix still need the native playtest.
 
+## Creator Portal release preparation
+
+- **Completed** Drafted the Fortnite listing and loading-screen instructions. Created a transparent island logo in Blender using the cover art's gold lettering and Zodiac dial. Prepared the landscape and portrait capture requirements for the covered arrival court and Zodiac foyer.
+- **Next** Verify the Serpent Court victory, the 26-relic route, Stage 1 co-op, and the estate enclosure in Fortnite. Capture listing media from the private release candidate after its full-wing playtests, then submit the validated build through Creator Portal.
+- **Overall completion** 18% of the Zodiac release roadmap. The listing and logo are prepared. Release points require the native playtests, validation, and published-island verification.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
