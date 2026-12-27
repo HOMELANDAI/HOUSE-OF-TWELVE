@@ -4,7 +4,7 @@ The first Fortnite release is the full Zodiac Wing. It has twelve chambers in si
 
 The House of Twelve brief and Codex handoff govern the puzzle structure. The cover art sets the look of the house. The twelve chambers, finale, and projection room sit inside a connected observatory estate with a roofed arrival court and landscaped grounds. The full Libra lock, the other original Zodiac lock chains, and the solo teammate roster still need source recovery. Prototype answers and room layouts are development decisions recorded where they are used.
 
-The native Easy preview now spans all twelve Zodiac chambers, from the observatory forecourt to the Serpent Court threshold. See the [Virgo and Pisces playtest](#native-virgo-pisces-and-the-observatory) for the latest Fortnite result.
+The native Easy preview now spans all twelve Zodiac chambers, from the observatory forecourt to the enclosed Serpent Court and its sanctuary. See the [native Serpent Court playtest](#native-serpent-court-and-live-campaign-progression) for the latest Fortnite result.
 
 ## Sessions
 
@@ -677,6 +677,13 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Completed** Updated the shared Verse gate routine to try the final open transform when an animated swing fails. A refused placement hides the affected leaf so the passage can release. Local tests covered both recoveries, a partner leaving during the move, a round restart, and one reveal or clear per solve. All six local full-campaign replays passed.
 - **Next** Compile the gate update with the fitted Court in UEFN. Verify paired-gate and sanctuary opening, round reset, Stage 1 co-op, and the full finale in Fortnite.
 - **Overall completion** 18% of the Zodiac release roadmap. The gate update has local verification and awaits the native compile and playtest.
+
+## Native Serpent Court and live campaign progression
+
+- **Completed** Installed the roofed Serpent Court as an extension of the observatory estate. The enclosed entrance, Day and Night relief stations, and sanctuary have fitted collision. Both return rifts are beyond the twelve-sigil barrier. The two dials turn their alignment pointers, two hinged doors guard the sanctuary, and the finish pedestal uses the island's End Game device. Lowered the clue boards to player height and verified the higher-contrast text in Fortnite.
+- **Verified in private Fortnite** An instrumented Easy run started at zero, accepted each pair in order, and rejected early and duplicate clears. The shared count advanced by two per pair. The entrance stayed closed at ten and the player walked through both arches at twelve. The test exchanged both reliefs and rejected a wrong alignment. The first seal held the sanctuary closed. The player used the second seal, watched both doors swing open, entered the sanctuary, and used the pedestal to end the match. A second launch reset the sigils and sanctuary. The production controller was restored after testing.
+- **Next** Complete an unaided Easy run, including the two-player check. Install the 26 relic placements and verify that collecting them opens the projection room independently of finishing the Court.
+- **Overall completion** 24% of the Zodiac release roadmap. Live progression earns the remaining six points for Session 4. Session 11 also requires the live relic and projection-room check.
 
 ## Later editions
 
