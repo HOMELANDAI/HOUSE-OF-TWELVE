@@ -647,6 +647,12 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Next** Record the six native Fortnite runs with the intended party present when choosing Begin. Save each trace with the victory screen and the live observations for the estate, the Court, and the Projection Room.
 - **Overall completion** 18% of the Zodiac release roadmap. The full-wing checks still require the native Fortnite sessions.
 
+## Paired-gate sound effects
+
+- **Completed** Created five original gate-release sounds for the pairs from Taurus and Scorpio through Virgo and Pisces. The import guide maps each sound to its pair's existing clear Trigger. In local solo and co-op replays across all three difficulties, each Trigger fired once after both exit barriers released. Reference measurements placed both seal controls within the intended sound range for each pair.
+- **Next** Bind the Audio Players in UEFN and check audibility and timing from both wings during the live Fortnite runs. Continue the native enclosure, Serpent Court, and Projection Room checks before release validation.
+- **Overall completion** 18% of the Zodiac release roadmap. The audio is ready to import. The native playtests and publication checks are pending.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
