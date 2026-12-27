@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 23325)
-Total output lines: 596
-
 # The House of Twelve Fortnite roadmap
 
 The first Fortnite release is the full Zodiac Wing. It has twelve chambers in six Day and Night pairs, solo and two-player co-op, the split Codex bridge, three difficulty paths, twelve sigils, the Ophiuchus finale, and the optional relic collection and projection room. The finish line is a published island that can be joined and completed in Fortnite.
@@ -266,7 +263,42 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 ## Foyer and Stage 1 onboarding report
 
 - **Completed** Added mode-specific instructions to the foyer selector and the Stage 1 solo and co-op greetings. The guidance directs players to the bridge on Easy, records on Intermediate, and registers on Expert. Local tests verified the selector before and after Begin, both wing assignments, partner departure and rejoin, and the effective mode in a standalone test. Built a provisional bronze slate frame and checked all six readouts from both foyer spawn approaches in Blender. The campaign, finale, and relic simulations passed again.
-- **Next** Create `HouseOfTwelve` in native UEFN, record the version, and …1325 tokens truncated…moving 2,254 zero-area or near-zero-area triangles and repairing collapsed UVs. Compared the reimports against the previous kit and verified the visible surfaces, existing valid UVs, material assignments, pivots, and 285 collision hulls. Added the cleanup to the Blender exporter for future revisions.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the version, and compile the current Verse. Play Stage 1 solo first and verify the starting prompt, wing signs, and first puzzle action at each difficulty. Bring in a second player after solo passes.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verified publication are still pending.
+
+## Stage 1 restart report
+
+- **Completed** Added explicit cleanup and reset for Stage 1. Six consecutive local runs on the same devices covered Easy, Intermediate, Expert, and a new roster. The round reset restores the forge, scales, pages, registers, and doors, removes the prior button handlers, and resets the standalone sigil tracker. Local tests stopped a round before Begin, during a Codex drawer move, and partway through a paired gate opening. The next run cleared once. The campaign, relic, sanctuary, and shared gate simulations passed again.
+- **Next** Create the native `HouseOfTwelve` island, record its UEFN version, and compile Verse. In the first solo Fortnite session, restart during a drawer reveal and gate opening, then check the replay and invite a second player after solo passes. Extend the same restart checks to the later pairs during full-wing integration.
+- **Overall completion** 10% of the Zodiac release roadmap. The first native build, live playtests, release checks, and verified publication are still pending.
+
+## Full Zodiac replay report
+
+- **Completed** Extended round cleanup to Taurus through Pisces and restored the Ophiuchus door poses on restart. Six consecutive local campaigns on the same devices covered all three difficulties and both play counts. Each run reset the relic count, chamber controls, and finale, awarded twelve sigils, and finished once. Local motion tests restarted every later pair and the sanctuary during a door move and then cleared the new run. Blender rechecked the packaged gate and sanctuary meshes.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile Verse. Start with the Stage 1 solo playtest, then add the second player. Verify the same-session restart and full-wing progression in Fortnite after assembling the rest of the island.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verification of the published island remain pending.
+
+## Campaign resume report
+
+- **Completed** Added a prototype **Resume the run** console to the first foyer. The console sends a player to the current pair's foyer once the team clears Stage 1, and to the Serpent Court at twelve sigils. Local checks covered all six destinations and a Stage 4 co-op rejoin with six sigils and one seal already set. The player kept their wing assignment and the pair cleared once. Blender verified the console approach from both spawn pads across all three difficulty layouts.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile the 28 Verse files. Run Stage 1 solo in Fortnite before bringing in a second player. During full-wing integration, verify the resume console after a co-op rejoin and a solo visit to the Projection Room.
+- **Overall completion** 10% of the Zodiac release roadmap. The native build, live Fortnite playtests, release checks, and published-island verification are pending.
+
+## Stage 1 split clue report
+
+- **Completed** Built two engraved rule plates into the Cold Forge and the Hall of Scales and revised the pages exchanged at the bridge. The Cold Forge uses the recovered Tuesday and Emperor IV lore. The plate presentation and Libra's copper balance are prototypes. Blender verified both plates from player height, and local campaign, replay, rejoin, and relic tests passed.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and build Verse. Run Stage 1 solo first and confirm both plates and incoming pages can be read with the Fortnite camera. Then run co-op and verify both players can derive their answers from the rule and the page their partner sends.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, solo and co-op Fortnite playtests, release checks, and verification of the published island are pending.
+
+## Campaign arrival guidance report
+
+- **Completed** Added personal directions at the six active arrivals from Taurus and Scorpio through the Serpent Court. Normal portal travel and the foyer resume console reuse the existing Stage 1 HUD. Local tests covered both co-op assignments, solo travel, round resets, and a Stage 4 rejoin where the returning Night player got the Summit Winch direction and kept the team's progress. The device audit verified the HUD assignment and all six receivers.
+- **Next** Create `HouseOfTwelve` in native UEFN, record the editor version, and compile Verse. Run Stage 1 solo first, then co-op. After connecting the full wing, verify the directions on both normal portal travel and the resume route in Fortnite.
+- **Overall completion** 10% of the Zodiac release roadmap. Native compilation, live Fortnite playtests, release checks, and verification of the published island are pending.
+
+## Zodiac asset import report
+
+- **Completed** Audited all 100 Zodiac FBXs in Blender. Cleaned 43 exports, removing 2,254 zero-area or near-zero-area triangles and repairing collapsed UVs. Compared the reimports against the previous kit and verified the visible surfaces, existing valid UVs, material assignments, pivots, and 285 collision hulls. Added the cleanup to the Blender exporter for future revisions.
 - **Next** Create `HouseOfTwelve` in native UEFN and record the editor version. Import the Stage 1 shell, overlays, and moving props from the refreshed kit. Verify the materials, collision, and hinges in the editor, compile Verse, and playtest Stage 1 solo before co-op.
 - **Overall completion** 10% of the Zodiac release roadmap. Native import and compilation, both Fortnite play modes, release checks, and published-island verification are pending.
 
@@ -556,7 +588,7 @@ The weights total 100. Points are earned when their stated evidence is recorded.
 - **Native project** Installed the Sun Gallery and Windwell with 34 authored collision hulls, six puzzle controls, two Codex senders, four boards, paired barriers, and a two-way rift to Cancer and Capricorn. The shared Easy preview now tracks ten sigils across five pairs.
 - **Private Fortnite test** A temporary driver exercised the earlier locks and page exchanges and confirmed that premature seals kept the tally at eight. The player crossed into the fifth pair, used the Windwell's Prime button to earn the last two sigils, walked through the Windwell exit, and took the return rift to the fourth pair.
 - **Apparatus** The live test confirmed that the mirror turns, the lens bracket slides 132 cm to the Amber position, the vent shutter rises 42 cm to High, and the flume trace shifts 124 cm to the side channel. The first run caught a missing assignment for the primed water prop. The retest confirmed the water display was hidden before priming and visible afterward.
-- **Project state** Removed the temporary test driver, verified all 28 installed Verse files against the repository, and compiled the regular build in UEFN.
+- **Project state** Removed the temporary test driver, verified all 28 installed Verse files against the repository, and compiled the regular build in UEFN. A fresh Fortnite round started at 0/10.
 - **Overall completion** 18% of the Zodiac release roadmap. Session 8 points require both live play modes and all three difficulty paths.
 
 ## Later editions
