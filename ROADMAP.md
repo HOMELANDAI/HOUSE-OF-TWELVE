@@ -706,6 +706,12 @@ UEFN revision `21378f0b716d09937cc213a77ff28b90841944a92afac18a7cf96d1a557a15ea`
 - **Next** Run the full Easy route unaided in Fortnite, verify the co-op and reconnect cases with a second player, and exercise the other difficulty paths. Check the return Button during ordinary play.
 - **Overall completion** 30% of the Zodiac release roadmap. The separate native Court victory and relic unlock satisfy the six Session 11 points.
 
+## Projection Room solo and co-op verification
+
+- **Completed** Added optional playtest logs for the cabinet and Return to Foyer buttons, both receivers, and each reel advance. The log matches a button press to the same player's arrival. Local checks covered a full reel cycle and a player continuing to watch after their partner returned to the foyer. The update uses the installed devices.
+- **Next** Apply the Verse update to the checked-in UEFN project. In Fortnite, complete an unaided solo run through the relic clue, all six reels, and the physical Return to Foyer button. Then repeat with two players and verify that each can return independently.
+- **Overall completion** 30% of the Zodiac release roadmap. The unaided runs and release validation still need native evidence.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

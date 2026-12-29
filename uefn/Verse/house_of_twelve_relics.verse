@@ -1,8 +1,17 @@
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
+using { /UnrealEngine.com/Temporary/Diagnostics }
 using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /Verse.org/Simulation }
 using { /Verse.org/Verse }
+
+zodiac_projection_playtest_channel := class(log_channel){}
+
+zodiac_projection_departure := class:
+    RoundNumber : int
+    Entering : logic
+    RequestedAt : float
+    var AwaitingArrival : logic = true
 
 zodiac_relic_installation := class<concrete>():
     @editable
@@ -134,6 +143,9 @@ house_of_twelve_relics := class(creative_device):
     var Ready : logic = false
     var TrackerResetForRound : logic = false
     var Subscriptions : []cancelable = array{}
+    ProjectionPlaytestLog : log = log{Channel := zodiac_projection_playtest_channel}
+    var ProjectionPlayers : [player]int = map{}
+    var ProjectionDepartures : [player]zodiac_projection_departure = map{}
 
     OnBegin<override>()<suspends> : void =
         StopWatching()
@@ -141,6 +153,8 @@ house_of_twelve_relics := class(creative_device):
         set Collected = map{}
         set ReelIndex = 0
         set TrackerResetForRound = false
+        set ProjectionPlayers = map{}
+        set ProjectionDepartures = map{}
         ProjectionEntry.SetInteractionText(RelicProjectionEntryPrompt)
         ProjectionEntry.Disable()
         ReturnToFoyer.SetInteractionText(RelicProjectionReturnPrompt)
@@ -158,17 +172,22 @@ house_of_twelve_relics := class(creative_device):
             SetZodiacPropsVisible(Relic.RelicProp, true)
 
         Valid := HasEveryRelic()
-        if (Campaign[0], Valid?):
+        if (Progression := Campaign[0], Valid?):
             Collection.SetTarget(Catalog.Length)
             for (Member : GetPlayspace().GetPlayers()):
                 Collection.Reset(Member)
                 Collection.Assign(Member)
                 set TrackerResetForRound = true
             Joined := GetPlayspace().PlayerAddedEvent().Subscribe(AssignJoiningPlayer)
-            Enter := ProjectionEntry.InteractedWithEvent.Subscribe(EnterProjectionRoom)
-            Leave := ReturnToFoyer.InteractedWithEvent.Subscribe(LeaveProjectionRoom)
+            Enter := ProjectionEntry.InteractedWithEvent.Subscribe(UseProjectionEntry)
+            Leave := ReturnToFoyer.InteractedWithEvent.Subscribe(UseProjectionReturn)
             Advance := NextReel.InteractedWithEvent.Subscribe(AdvanceReel)
             set Subscriptions = array{Joined, Enter, Leave, Advance}
+            if (Progression.LogCampaignPlaytestEvents?):
+                Entered := ProjectionArrival.TeleportedEvent.Subscribe(ArriveInProjectionRoom)
+                Returned := FoyerArrival.TeleportedEvent.Subscribe(ArriveInFoyer)
+                Left := GetPlayspace().PlayerRemovedEvent().Subscribe(ClearProjectionDeparture)
+                set Subscriptions = Subscriptions + array{Entered, Returned, Left}
             set Ready = true
             for (Index -> Relic : Relics):
                 if (Record := Catalog[Index]):
@@ -268,16 +287,83 @@ house_of_twelve_relics := class(creative_device):
             Collection.SetValue(Collected.Length)
 
     EnterProjectionRoom(Actor : agent) : void =
-        if (Ready?, Collected.Length = Catalog.Length, Member := player[Actor]):
-            Present := IsPresent(Member)
-            if (Present?):
-                ProjectionArrival.Teleport(Member)
+        TravelToProjectionDestination(Actor, ProjectionArrival, true, false)
 
     LeaveProjectionRoom(Actor : agent) : void =
+        TravelToProjectionDestination(Actor, FoyerArrival, false, false)
+
+    UseProjectionEntry(Actor : agent) : void =
+        TravelToProjectionDestination(Actor, ProjectionArrival, true, true)
+
+    UseProjectionReturn(Actor : agent) : void =
+        TravelToProjectionDestination(Actor, FoyerArrival, false, true)
+
+    TravelToProjectionDestination(Actor : agent, Destination : teleporter_device, Entering : logic, FromButton : logic) : void =
+        if (Entering? and (not Ready? or Collected.Length <> Catalog.Length)):
+            return
         if (Member := player[Actor]):
             Present := IsPresent(Member)
             if (Present?):
-                FoyerArrival.Teleport(Member)
+                ClearProjectionDeparture(Member)
+                if (FromButton?):
+                    RecordProjectionDeparture(Member, Entering)
+                Destination.Teleport(Member)
+
+    ClearProjectionDeparture(Member : player) : void =
+        if (Departure := ProjectionDepartures[Member]):
+            set Departure.AwaitingArrival = false
+
+    ProjectionTraceRound() : int =
+        if (Ready?, Collected.Length = Catalog.Length, Progression := Campaign[0], Progression.LogCampaignPlaytestEvents?, Progression.DifficultyLocked?):
+            return Progression.PlaytestRound
+        0
+
+    RecordProjectionDeparture(Member : player, Entering : logic) : void =
+        Revision := ProjectionTraceRound()
+        if (Revision > 0):
+            Now := GetSimulationElapsedTime()
+            Departure := zodiac_projection_departure{RoundNumber := Revision, Entering := Entering, RequestedAt := Now}
+            if (set ProjectionDepartures[Member] = Departure):
+                if (Entering?):
+                    RecordProjectionEvent(Member, Revision, "enter_pressed")
+                else:
+                    RecordProjectionEvent(Member, Revision, "return_pressed")
+
+    ArriveInProjectionRoom(Actor : agent) : void =
+        RecordProjectionArrival(Actor, true)
+
+    ArriveInFoyer(Actor : agent) : void =
+        RecordProjectionArrival(Actor, false)
+
+    RecordProjectionArrival(Actor : agent, Entering : logic) : void =
+        Revision := ProjectionTraceRound()
+        if (Revision > 0, Member := player[Actor], Departure := ProjectionDepartures[Member], Departure.AwaitingArrival?, Departure.RoundNumber = Revision, Departure.Entering = Entering):
+            set Departure.AwaitingArrival = false
+            Elapsed := GetSimulationElapsedTime() - Departure.RequestedAt
+            Present := IsPresent(Member)
+            if (Present?, Elapsed <= 8.0):
+                if (Entering?):
+                    RecordProjectionEvent(Member, Revision, "enter_arrived")
+                else:
+                    RecordProjectionEvent(Member, Revision, "return_arrived")
+
+    ProjectionPlayerNumber(Member : player) : int =
+        if (Existing := ProjectionPlayers[Member]):
+            return Existing
+        NextPlayer := ProjectionPlayers.Length + 1
+        if (set ProjectionPlayers[Member] = NextPlayer):
+            return NextPlayer
+        0
+
+    RecordProjectionEvent(Member : player, Revision : int, EventName : string) : void =
+        PlayerSlot := ProjectionPlayerNumber(Member)
+        if (PlayerSlot > 0):
+            Count := Collected.Length
+            ReelReady := HasEveryReel()
+            var VisibleReel : int = 0
+            if (ReelReady?):
+                set VisibleReel = ReelIndex + 1
+            ProjectionPlaytestLog.Print("HOT_PROJECTION_V1 round={Revision} player={PlayerSlot} event={EventName} relics={Count} reel={VisibleReel}")
 
     AdvanceReel(Actor : agent) : void =
         if (Ready?, Collected.Length = Catalog.Length, ReelFrames.Length = ReelTitles.Length, Member := player[Actor]):
@@ -285,6 +371,9 @@ house_of_twelve_relics := class(creative_device):
             if (Present?):
                 set ReelIndex = NextZodiacOption(ReelIndex, ReelTitles.Length)
                 RefreshReel()
+                Revision := ProjectionTraceRound()
+                if (Revision > 0):
+                    RecordProjectionEvent(Member, Revision, "reel_advanced")
 
     RefreshReel() : void =
         SetZodiacPropsVisible(ReelFrames, false)
