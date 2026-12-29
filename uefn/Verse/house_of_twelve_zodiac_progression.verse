@@ -81,6 +81,8 @@ CampaignResumeFirstPair<localizes> : message = "CURRENT CHAMBERS\nAries and Libr
 CampaignResumeUnavailable<localizes> : message = "RESUME UNAVAILABLE\nUse the chamber passages."
 CampaignResumeDestination<localizes>(Destination : string) : message = "RESUME AT\n{Destination}"
 CampaignResumePreviewComplete<localizes>(Count : int) : message = "PREVIEW COMPLETE\n{Count} sigils collected"
+CampaignJoinResume<localizes>(Destination : string) : message = "Continue at {Destination}.\nUse Resume the run in the first foyer."
+CampaignPartnerLeft<localizes> : message = "Your partner left. You can work both wings."
 ResumeTaurusScorpio<localizes> : message = "Taurus and Scorpio"
 ResumeGeminiSagittarius<localizes> : message = "Gemini and Sagittarius"
 ResumeCancerCapricorn<localizes> : message = "Cancer and Capricorn"
@@ -464,12 +466,28 @@ house_of_twelve_zodiac_progression := class(creative_device):
                 set TrackerResetForRound = true
             ActiveSigils.Assign(Member)
             UpdateTracker()
+            AnnounceResumeForJoin(Member)
             RecordCampaignPlaytestEvent("joined")
+
+    AnnounceResumeForJoin(Member : player) : void =
+        Index := CompletedPairs - 1
+        ExpectedArrivals := ResumeArrivalCount()
+        if (DifficultyLocked?, Index >= 0, Index < ExpectedArrivals, Controls := ResumeControls[0], Controls.Arrivals.Length = ExpectedArrivals, Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
+            Guide.Show(Member, CampaignJoinResume(Localize(Destination.Pair)), ?DisplayTime := 8.0)
 
     RemoveLeavingPlayer(Member : player) : void =
         if (Ready?):
             Wings.Remove(Member)
+            AnnouncePartnerDeparture()
             RecordCampaignPlaytestEvent("left")
+
+    AnnouncePartnerDeparture() : void =
+        ExpectedArrivals := ResumeArrivalCount()
+        if (DifficultyLocked?, CompletedPairs > 0, CompletedPairs <= ExpectedArrivals, Controls := ResumeControls[0], Guide := Controls.ArrivalGuide[0]):
+            if (DayOwner := Wings.Day?, not Wings.Night?):
+                Guide.Show(DayOwner, CampaignPartnerLeft, ?DisplayTime := 5.0)
+            else if (NightOwner := Wings.Night?, not Wings.Day?):
+                Guide.Show(NightOwner, CampaignPartnerLeft, ?DisplayTime := 5.0)
 
     RecordCampaignPlaytestEvent(EventName : string) : void =
         if (LogCampaignPlaytestEvents?, Ready?, DifficultyLocked?):

@@ -713,6 +713,12 @@ UEFN revision `21378f0b716d09937cc213a77ff28b90841944a92afac18a7cf96d1a557a15ea`
 - **Next** Complete a full unaided Easy run in Fortnite. Then repeat with two players, check that each can return independently, and verify the co-op reconnect.
 - **Overall completion** 30% of the Zodiac release roadmap. The unaided runs and release validation still need native evidence.
 
+## Co-op reconnect guidance
+
+- **Completed** Added a HUD cue for a returning player that names the active chambers and directs them to **Resume the run** in the first foyer. After a partner leaves beyond Stage 1, the remaining player gets a reminder that they can work both wings. Local checks retained the Stage 4 pages, sealed apparatus, and six sigils through a rejoin. They also covered solo returns through the Serpent Court and a completed short preview.
+- **Next** Compile the updated campaign controller in UEFN. Complete the unaided Easy solo route, then test both Day and Night disconnects in Fortnite. Check the HUD cues, have the returning player use Resume, and complete the interrupted pair together.
+- **Overall completion** 30% of the Zodiac release roadmap. Co-op reconnect and full-wing acceptance still require live verification.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.
