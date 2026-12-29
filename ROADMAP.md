@@ -719,6 +719,12 @@ UEFN revision `21378f0b716d09937cc213a77ff28b90841944a92afac18a7cf96d1a557a15ea`
 - **Next** Compile the updated campaign controller in UEFN. Complete the unaided Easy solo route, then test both Day and Night disconnects in Fortnite. Check the HUD cues, have the returning player use Resume, and complete the interrupted pair together.
 - **Overall completion** 30% of the Zodiac release roadmap. Co-op reconnect and full-wing acceptance still require live verification.
 
+## Projection Room return to the Serpent Court
+
+- **Completed** Connected the Projection Room's foyer receiver to the campaign's Resume guidance. The arriving player sees where to continue after the return completes. Local solo and co-op runs went through the foyer and back to the Court with 26 relics, twelve sigils, and the first seal intact, then finished the finale. The playtest checker can also verify a co-op departure and return at a specified sigil checkpoint.
+- **Next** Compile the update in UEFN and play the full Easy route unaided. From the Projection Room, verify the Return to Foyer landing, the personal cue, and Resume back to the Court. Repeat the trip in co-op and test a Stage 4 reconnect.
+- **Overall completion** 30% of the Zodiac release roadmap. The new return guidance and full-wing playtests still need live verification.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

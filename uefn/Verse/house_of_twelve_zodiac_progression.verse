@@ -81,7 +81,7 @@ CampaignResumeFirstPair<localizes> : message = "CURRENT CHAMBERS\nAries and Libr
 CampaignResumeUnavailable<localizes> : message = "RESUME UNAVAILABLE\nUse the chamber passages."
 CampaignResumeDestination<localizes>(Destination : string) : message = "RESUME AT\n{Destination}"
 CampaignResumePreviewComplete<localizes>(Count : int) : message = "PREVIEW COMPLETE\n{Count} sigils collected"
-CampaignJoinResume<localizes>(Destination : string) : message = "Continue at {Destination}.\nUse Resume the run in the first foyer."
+CampaignResumeGuidance<localizes>(Destination : string) : message = "Continue at {Destination}.\nUse Resume the run in the first foyer."
 CampaignPartnerLeft<localizes> : message = "Your partner left. You can work both wings."
 ResumeTaurusScorpio<localizes> : message = "Taurus and Scorpio"
 ResumeGeminiSagittarius<localizes> : message = "Gemini and Sagittarius"
@@ -466,14 +466,14 @@ house_of_twelve_zodiac_progression := class(creative_device):
                 set TrackerResetForRound = true
             ActiveSigils.Assign(Member)
             UpdateTracker()
-            AnnounceResumeForJoin(Member)
+            AnnounceResume(Member)
             RecordCampaignPlaytestEvent("joined")
 
-    AnnounceResumeForJoin(Member : player) : void =
+    AnnounceResume(Member : player) : void =
         Index := CompletedPairs - 1
         ExpectedArrivals := ResumeArrivalCount()
-        if (DifficultyLocked?, Index >= 0, Index < ExpectedArrivals, Controls := ResumeControls[0], Controls.Arrivals.Length = ExpectedArrivals, Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
-            Guide.Show(Member, CampaignJoinResume(Localize(Destination.Pair)), ?DisplayTime := 8.0)
+        if (Ready?, DifficultyLocked?, Index >= 0, Index < ExpectedArrivals, Controls := ResumeControls[0], Controls.Arrivals.Length = ExpectedArrivals, Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
+            Guide.Show(Member, CampaignResumeGuidance(Localize(Destination.Pair)), ?DisplayTime := 8.0)
 
     RemoveLeavingPlayer(Member : player) : void =
         if (Ready?):

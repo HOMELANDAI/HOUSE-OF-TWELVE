@@ -185,12 +185,12 @@ house_of_twelve_relics := class(creative_device):
             Enter := ProjectionEntry.InteractedWithEvent.Subscribe(UseProjectionEntry)
             Leave := ReturnToFoyer.InteractedWithEvent.Subscribe(UseProjectionReturn)
             Advance := NextReel.InteractedWithEvent.Subscribe(AdvanceReel)
-            set Subscriptions = array{Joined, Enter, Leave, Advance}
+            Returned := FoyerArrival.TeleportedEvent.Subscribe(ArriveInFoyer)
+            set Subscriptions = array{Joined, Enter, Leave, Advance, Returned}
             if (Progression.LogCampaignPlaytestEvents?):
                 Entered := ProjectionArrival.TeleportedEvent.Subscribe(ArriveInProjectionRoom)
-                Returned := FoyerArrival.TeleportedEvent.Subscribe(ArriveInFoyer)
                 Left := GetPlayspace().PlayerRemovedEvent().Subscribe(ClearProjectionDeparture)
-                set Subscriptions = Subscriptions + array{Entered, Returned, Left}
+                set Subscriptions = Subscriptions + array{Entered, Left}
             set Ready = true
             for (Index -> Relic : Relics):
                 if (Record := Catalog[Index]):
@@ -337,6 +337,10 @@ house_of_twelve_relics := class(creative_device):
 
     ArriveInFoyer(Actor : agent) : void =
         RecordProjectionArrival(Actor, false)
+        if (Ready?, Collected.Length = Catalog.Length, Member := player[Actor], Progression := Campaign[0]):
+            Present := IsPresent(Member)
+            if (Present?):
+                Progression.AnnounceResume(Member)
 
     RecordProjectionArrival(Actor : agent, Entering : logic) : void =
         Revision := ProjectionTraceRound()
