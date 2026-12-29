@@ -709,7 +709,8 @@ UEFN revision `21378f0b716d09937cc213a77ff28b90841944a92afac18a7cf96d1a557a15ea`
 ## Projection Room solo and co-op verification
 
 - **Completed** Added optional playtest logs for the cabinet and Return to Foyer buttons, both receivers, and each reel advance. The log matches a button press to the same player's arrival. Local checks covered a full reel cycle and a player continuing to watch after their partner returned to the foyer. The update uses the installed devices.
-- **Next** Apply the Verse update to the checked-in UEFN project. In Fortnite, complete an unaided solo run through the relic clue, all six reels, and the physical Return to Foyer button. Then repeat with two players and verify that each can return independently.
+- **Verified in private Fortnite** The staged solo run started with the cabinet locked at 25/26. The player used the actual Serpent Frame pickup and cabinet button to enter at 26/26. A Next Reel press could be reported twice, including on consecutive simulation updates. The projector now ignores repeat events from the same player for 0.1 seconds. Six separate presses advanced through reels 2, 3, 4, 5, 6, and 1 in order. The physical Return to Foyer button landed the same player inside the foyer with all 26 relics. The temporary staging code was removed and the production Verse compiled in UEFN.
+- **Next** Complete a full unaided Easy run in Fortnite. Then repeat with two players, check that each can return independently, and verify the co-op reconnect.
 - **Overall completion** 30% of the Zodiac release roadmap. The unaided runs and release validation still need native evidence.
 
 ## Later editions

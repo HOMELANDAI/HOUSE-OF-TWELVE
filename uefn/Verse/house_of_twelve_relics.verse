@@ -138,8 +138,10 @@ house_of_twelve_relics := class(creative_device):
         zodiac_relic_record{Title := RelicSerpentFrame, ClearsNeeded := 6, SearchArea := RelicAreaSerpentCourt}
     }
     ReelTitles : []message = array{RelicReelAries, RelicReelTaurus, RelicReelGemini, RelicReelCancer, RelicReelLeo, RelicReelVirgo}
+    ReelRepeatWindowSeconds : float = 0.1
     var Collected : [int]logic = map{}
     var ReelIndex : int = 0
+    var ReelAdvanceTimes : [player]float = map{}
     var Ready : logic = false
     var TrackerResetForRound : logic = false
     var Subscriptions : []cancelable = array{}
@@ -152,6 +154,7 @@ house_of_twelve_relics := class(creative_device):
         set Ready = false
         set Collected = map{}
         set ReelIndex = 0
+        set ReelAdvanceTimes = map{}
         set TrackerResetForRound = false
         set ProjectionPlayers = map{}
         set ProjectionDepartures = map{}
@@ -368,7 +371,11 @@ house_of_twelve_relics := class(creative_device):
     AdvanceReel(Actor : agent) : void =
         if (Ready?, Collected.Length = Catalog.Length, ReelFrames.Length = ReelTitles.Length, Member := player[Actor]):
             Present := IsPresent(Member)
-            if (Present?):
+            Now := GetSimulationElapsedTime()
+            # The button can report the same press again on the next simulation update.
+            if (Previous := ReelAdvanceTimes[Member], Now - Previous < ReelRepeatWindowSeconds):
+                return
+            if (Present?, set ReelAdvanceTimes[Member] = Now):
                 set ReelIndex = NextZodiacOption(ReelIndex, ReelTitles.Length)
                 RefreshReel()
                 Revision := ProjectionTraceRound()
