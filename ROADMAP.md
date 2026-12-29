@@ -725,6 +725,13 @@ UEFN revision `21378f0b716d09937cc213a77ff28b90841944a92afac18a7cf96d1a557a15ea`
 - **Next** Compile the update in UEFN and play the full Easy route unaided. From the Projection Room, verify the Return to Foyer landing, the personal cue, and Resume back to the Court. Repeat the trip in co-op and test a Stage 4 reconnect.
 - **Overall completion** 30% of the Zodiac release roadmap. The new return guidance and full-wing playtests still need live verification.
 
+## Native foyer Resume console
+
+- **Completed** Installed the brass-and-blue Resume console opposite the Projection Room cabinet in the first foyer. The screen names the active destination after a pair clears. The native island has a personal HUD guide and six separate receive-only rifts, with the final one in the Serpent Court’s central aisle. The campaign keeps using manually assigned Resume devices in projects that already have them.
+- **Verified** Checked floor and headroom at all six arrivals and at the console approach in UEFN. In a staged solo Fortnite session, the physical Return to Foyer button showed the Serpent Court directions. The physical Resume button landed inside the Court with all 26 relics, twelve sigils, both reliefs, the first seal, and the Tail alignment intact. The player used the second seal, opened the sanctuary, and activated Finish Run. The temporary setup was removed and the compiled production island was checked in as UEFN revision 176.
+- **Next** Complete a full unaided Easy route and verify both mid-pair reconnect cases with a second Fortnite player. Check that each player can leave the Projection Room independently and pick up the active pair from the foyer.
+- **Overall completion** 30% of the Zodiac release roadmap. The full unaided and two-player runs still need native evidence.
+
 ## Later editions
 
 The handoff preserves Twelve Lunar Seals, Twelve Keys of Alchemy, The Great Race, Twelve Lost Dispatches, the Tarot Wing, the Elements Wing, the Pantheon Wing, and the Thirteenth Floor as later work. Each edition can use its own room structure and mechanics.

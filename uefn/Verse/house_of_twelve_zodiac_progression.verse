@@ -18,6 +18,15 @@ pair5_nightentrance := class(tag){}
 pair6_dayentrance := class(tag){}
 pair6_nightentrance := class(tag){}
 zodiac_ophiuchusentrance := class(tag){}
+zodiac_resume_button := class(tag){}
+zodiac_resume_status := class(tag){}
+zodiac_resume_guide := class(tag){}
+zodiac_resume_taurus_scorpio := class(tag){}
+zodiac_resume_gemini_sagittarius := class(tag){}
+zodiac_resume_cancer_capricorn := class(tag){}
+zodiac_resume_leo_aquarius := class(tag){}
+zodiac_resume_virgo_pisces := class(tag){}
+zodiac_resume_serpent_court := class(tag){}
 
 zodiac_campaign_playtest_channel := class(log_channel){}
 
@@ -159,6 +168,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
     var ActivePairs : []zodiac_pair_entrances = array{}
     var ActiveSigils : tracker_device = tracker_device{}
     var ActiveOphiuchusEntrance : barrier_device = barrier_device{}
+    var ActiveResumeControls : ?zodiac_resume_controls = false
 
     CloseTaggedEntrance(Tag : subtype(tag), Label : string) : ?barrier_device =
         var Entrance : ?barrier_device = false
@@ -218,6 +228,35 @@ house_of_twelve_zodiac_progression := class(creative_device):
             return true
         false
 
+    ResolveResumeControls() : ?zodiac_resume_controls =
+        if (Assigned := ResumeControls[0]):
+            return option{Assigned}
+        Buttons := for (ObjectRef : FindCreativeObjectsWithTag(zodiac_resume_button), Button := button_device[ObjectRef]):
+            Button
+        for (Button : Buttons):
+            Button.Disable()
+        if (Buttons.Length = 0):
+            return false
+        StatusBoards := for (ObjectRef : FindCreativeObjectsWithTag(zodiac_resume_status), Status := billboard_device[ObjectRef]):
+            Status
+        Guides := for (ObjectRef : FindCreativeObjectsWithTag(zodiac_resume_guide), Guide := hud_message_device[ObjectRef]):
+            Guide
+        ArrivalTags : []subtype(tag) = array{
+            zodiac_resume_taurus_scorpio, zodiac_resume_gemini_sagittarius, zodiac_resume_cancer_capricorn,
+            zodiac_resume_leo_aquarius, zodiac_resume_virgo_pisces, zodiac_resume_serpent_court
+        }
+        ExpectedArrivals := ResumeArrivalCount()
+        var Arrivals : []teleporter_device = array{}
+        for (Index -> ArrivalTag : ArrivalTags, Index < ExpectedArrivals):
+            Receivers := for (ObjectRef : FindCreativeObjectsWithTag(ArrivalTag), Receiver := teleporter_device[ObjectRef]):
+                Receiver
+            if (Receivers.Length = 1, Receiver := Receivers[0]):
+                set Arrivals = Arrivals + array{Receiver}
+        if (Buttons.Length = 1, StatusBoards.Length = 1, Guides.Length = 1, Arrivals.Length = ExpectedArrivals, Button := Buttons[0], Status := StatusBoards[0]):
+            return option{zodiac_resume_controls{ResumeButton := Button, Status := Status, Arrivals := Arrivals, ArrivalGuide := Guides}}
+        Print("House of Twelve Resume needs one tagged button, status board, HUD guide, and receiver per destination.")
+        false
+
     OnBegin<override>()<suspends> : void =
         StopWatchingPlayers()
         StopWatchingRoundInputs()
@@ -236,6 +275,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set ActiveSigils = Sigils
         set ActiveOphiuchusEntrance = OphiuchusEntrance
         UsingTags := BindTaggedCampaign()
+        set ActiveResumeControls = ResolveResumeControls()
         if (ActivePairs.Length = PairCount):
             ActiveOphiuchusEntrance.Enable()
         for (Pair : ActivePairs):
@@ -263,7 +303,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
             else:
                 LockDifficulty()
             ExpectedArrivals := ResumeArrivalCount()
-            if (Controls := ResumeControls[0], Controls.Arrivals.Length = ExpectedArrivals):
+            if (Controls := ActiveResumeControls?, Controls.Arrivals.Length = ExpectedArrivals):
                 SetUpArrivals(Controls)
         else:
             Print("House of Twelve progression needs six assigned pairs or at least two consecutive tagged pairs with one shared Tracker.")
@@ -278,7 +318,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         set DifficultyLocked = false
         StopWatchingPlayers()
         StopWatchingRoundInputs()
-        if (Controls := ResumeControls[0]):
+        if (Controls := ActiveResumeControls?):
             Controls.ResumeButton.Disable()
 
     SetUpDifficulty(Controls : zodiac_difficulty_controls) : void =
@@ -376,7 +416,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
                 set RoundSubscriptions = RoundSubscriptions + array{Arrived}
 
     RefreshResumeStatus() : void =
-        if (Controls := ResumeControls[0]):
+        if (Controls := ActiveResumeControls?):
             Controls.ResumeButton.Disable()
             var Status : message = CampaignResumeWaiting
             ExpectedArrivals := ResumeArrivalCount()
@@ -395,7 +435,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
 
     ResumeRun(Actor : agent) : void =
         # A completed pair opens the next foyer. At twelve sigils the last receiver is in the Court.
-        if (Ready?, DifficultyLocked?, Member := player[Actor], Controls := ResumeControls[0]):
+        if (Ready?, DifficultyLocked?, Member := player[Actor], Controls := ActiveResumeControls?):
             Index := CompletedPairs - 1
             ExpectedArrivals := ResumeArrivalCount()
             if (Controls.Arrivals.Length = ExpectedArrivals, Arrival := Controls.Arrivals[Index]):
@@ -409,7 +449,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
         ExpectedArrivals := ResumeArrivalCount()
         if (not Ready? or not DifficultyLocked? or CompletedPairs <> Index + 1 or Index >= ExpectedArrivals):
             return
-        if (Member := player[Actor], Controls := ResumeControls[0], Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
+        if (Member := player[Actor], Controls := ActiveResumeControls?, Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
             Players := GetPlayspace().GetPlayers()
             for (Present : Players):
                 if (Present = Member):
@@ -472,7 +512,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
     AnnounceResume(Member : player) : void =
         Index := CompletedPairs - 1
         ExpectedArrivals := ResumeArrivalCount()
-        if (Ready?, DifficultyLocked?, Index >= 0, Index < ExpectedArrivals, Controls := ResumeControls[0], Controls.Arrivals.Length = ExpectedArrivals, Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
+        if (Ready?, DifficultyLocked?, Index >= 0, Index < ExpectedArrivals, Controls := ActiveResumeControls?, Controls.Arrivals.Length = ExpectedArrivals, Guide := Controls.ArrivalGuide[0], Destination := Destinations[Index]):
             Guide.Show(Member, CampaignResumeGuidance(Localize(Destination.Pair)), ?DisplayTime := 8.0)
 
     RemoveLeavingPlayer(Member : player) : void =
@@ -483,7 +523,7 @@ house_of_twelve_zodiac_progression := class(creative_device):
 
     AnnouncePartnerDeparture() : void =
         ExpectedArrivals := ResumeArrivalCount()
-        if (DifficultyLocked?, CompletedPairs > 0, CompletedPairs <= ExpectedArrivals, Controls := ResumeControls[0], Guide := Controls.ArrivalGuide[0]):
+        if (DifficultyLocked?, CompletedPairs > 0, CompletedPairs <= ExpectedArrivals, Controls := ActiveResumeControls?, Guide := Controls.ArrivalGuide[0]):
             if (DayOwner := Wings.Day?, not Wings.Night?):
                 Guide.Show(DayOwner, CampaignPartnerLeft, ?DisplayTime := 5.0)
             else if (NightOwner := Wings.Night?, not Wings.Day?):
